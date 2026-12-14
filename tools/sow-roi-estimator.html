@@ -28,7 +28,7 @@
           <span class="muted">Load realistic SOW profiles or customize parameters below</span>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn-preset" data-preset="benchmark">10-Dev Brief Benchmark</button>
+          <button type="button" class="btn-preset" data-preset="benchmark">10-Dev Brief Benchmark (Illustrative &gt;$350 Cap)</button>
           <button type="button" class="btn-preset" data-preset="legacy_cold">Legacy Fixed-Bid SOW (Cold Start)</button>
           <button type="button" class="btn-preset" data-preset="modern_steady">Modern Product Expansion (Steady State)</button>
         </div>
@@ -131,22 +131,37 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label for="aiCostPerDevMo">AI Code Gen Spend / Dev / Mo</label>
-            <input type="number" id="aiCostPerDevMo" min="0" step="10" value="300">
+            <label for="aiCostPerDevMo">Code Gen Spend / Dev / Mo (60% share -&gt; $210 = $350 total)</label>
+            <input type="number" id="aiCostPerDevMo" min="0" step="10" value="210">
           </div>
           <div class="form-group">
             <label for="enablementSplitPct">Platform/QA Budget Split (%)</label>
             <input type="number" id="enablementSplitPct" min="0" max="70" step="5" value="40">
           </div>
         </div>
+
+        <div id="finopsStrip" class="finops-chip">
+          <span id="finopsStripText">Total AI/Dev/Mo: $350 (60/40)</span>
+          <span id="finopsStripBadge" class="badge badge-GREEN">PASS &lt;= $350</span>
+        </div>
       </section>
 
       <!-- Right Column: Outputs -->
       <section>
+        <div id="validationBanner" class="validation-box hidden">
+          <strong>Invalid Commercial Inputs — Fix highlighted fields before exporting or quoting:</strong>
+          <ul id="validationList" class="list-tight"></ul>
+        </div>
+
         <div id="decisionBanner" class="banner banner-green">
           <div class="banner-title" id="verdictTitle">Loading...</div>
           <div id="verdictHeadline" class="muted" style="color:inherit; font-size:13.5px;"></div>
           <ul id="verdictReasons" class="list-tight"></ul>
+        </div>
+
+        <div id="commercialExceptionBox" class="banner banner-amber hidden">
+          <div class="banner-title">Commercial Exception Required at Baseline Price</div>
+          <div id="commercialExceptionText" style="font-size:13px;"></div>
         </div>
 
         <div class="grid-cards-4" style="margin-bottom:16px;">
@@ -161,9 +176,9 @@
             <div class="kpi-sub" id="kpiSavingsPct">0% vs. baseline labor</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">Max Safe Discount</div>
-            <div class="kpi-value" id="kpiDiscount">0%</div>
-            <div class="kpi-sub" id="kpiQuotePrice">Quote: $0</div>
+            <div class="kpi-label">Recommended Quote</div>
+            <div class="kpi-value" id="kpiQuotePrice">$0</div>
+            <div class="kpi-sub" id="kpiDiscountSub">Discount: 0% | Min Margin: $0</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-label">Projected Margin</div>
@@ -178,7 +193,7 @@
             <div class="btn-row no-print">
               <button type="button" id="btnCopyMd" class="btn-primary">Copy SOW Brief (MD)</button>
               <button type="button" id="btnDownloadMd">Download .md</button>
-              <button type="button" onclick="window.print()">Print / Save PDF</button>
+              <button type="button" id="btnPrint" onclick="window.print()">Print / Save PDF</button>
               <span id="copyToast" class="toast hidden">Copied!</span>
             </div>
           </div>
@@ -193,6 +208,9 @@
             </thead>
             <tbody id="comparisonBody"></tbody>
           </table>
+          <p class="formula-note">
+            <strong>Project Cost-Saving ROI</strong> = (Labor Saved − Rework Reserve − AI Enablement) / AI Enablement (fixed-scope SOW cost model).
+          </p>
         </div>
 
         <div class="grid-cards-2">
@@ -206,7 +224,7 @@
 
           <div class="card">
             <div class="card-header">
-              <h3>Team Annual ROI Sanity Check</h3>
+              <h3>Annual Capacity-Value ROI (Portfolio Model)</h3>
               <span class="muted" id="benchmarkSubtitle">10-dev benchmark equivalent</span>
             </div>
             <table>
@@ -219,6 +237,9 @@
               </thead>
               <tbody id="benchmarkBody"></tbody>
             </table>
+            <p class="formula-note">
+              <strong>Portfolio ROI</strong> = (Extra +30% Project Value − Rework − AI &amp; QA Investment) / Investment (annual throughput model, distinct from fixed-scope SOW ROI above).
+            </p>
           </div>
         </div>
 
@@ -269,7 +290,7 @@
           rolloutStage: 'cold_start',
           codingSpeedup: 3.0,
           beyondCodingEnabled: false,
-          aiCostPerDevMo: 350,
+          aiCostPerDevMo: 210,
           enablementSplitPct: 40
         },
         modern_steady: {
@@ -285,7 +306,7 @@
           rolloutStage: 'steady_state',
           codingSpeedup: 3.0,
           beyondCodingEnabled: true,
-          aiCostPerDevMo: 300,
+          aiCostPerDevMo: 210,
           enablementSplitPct: 40
         }
       };
@@ -296,6 +317,11 @@
         'rolloutStage', 'codingSpeedup', 'beyondCodingEnabled', 'aiCostPerDevMo', 'enablementSplitPct'
       ];
 
+      var NUMERIC_FIELD_IDS = [
+        'baselineEffortPM', 'teamSize', 'monthlyLoadedRate',
+        'targetMarginPct', 'riskContingencyPct', 'codingSpeedup', 'aiCostPerDevMo', 'enablementSplitPct'
+      ];
+
       function el(id) {
         return document.getElementById(id);
       }
@@ -304,27 +330,92 @@
         return {
           sowName: el('sowName').value,
           currency: el('currency').value,
-          baselineEffortPM: Number(el('baselineEffortPM').value),
-          teamSize: Number(el('teamSize').value),
-          monthlyLoadedRate: Number(el('monthlyLoadedRate').value),
-          targetMarginPct: Number(el('targetMarginPct').value),
-          riskContingencyPct: Number(el('riskContingencyPct').value),
+          baselineEffortPM: el('baselineEffortPM').value,
+          teamSize: el('teamSize').value,
+          monthlyLoadedRate: el('monthlyLoadedRate').value,
+          targetMarginPct: el('targetMarginPct').value,
+          riskContingencyPct: el('riskContingencyPct').value,
           codebaseType: el('codebaseType').value,
           pipelineMaturity: el('pipelineMaturity').value,
           rolloutStage: el('rolloutStage').value,
-          codingSpeedup: Number(el('codingSpeedup').value),
+          codingSpeedup: el('codingSpeedup').value,
           beyondCodingEnabled: el('beyondCodingEnabled').checked,
-          aiCostPerDevMo: Number(el('aiCostPerDevMo').value),
-          enablementSplitPct: Number(el('enablementSplitPct').value)
+          aiCostPerDevMo: el('aiCostPerDevMo').value,
+          enablementSplitPct: el('enablementSplitPct').value
         };
+      }
+
+      function setExportEnabled(enabled) {
+        el('btnCopyMd').disabled = !enabled;
+        el('btnDownloadMd').disabled = !enabled;
+        el('btnPrint').disabled = !enabled;
+      }
+
+      function clearInvalidOutputs() {
+        latestSow = null;
+        el('decisionBanner').className = 'banner banner-red';
+        el('verdictTitle').textContent = 'TPM Decision: BLOCKED (INVALID INPUTS)';
+        el('verdictHeadline').textContent = 'Correct highlighted commercial fields above to compute SOW pricing.';
+        el('verdictReasons').innerHTML = '';
+        el('commercialExceptionBox').classList.add('hidden');
+        el('finopsStripText').textContent = 'Total AI/Dev/Mo: —';
+        el('finopsStripBadge').className = 'badge badge-RED';
+        el('finopsStripBadge').textContent = 'INVALID';
+        el('kpiThroughput').textContent = '—';
+        el('kpiCycleTime').textContent = '—';
+        el('kpiSavings').textContent = '—';
+        el('kpiSavingsPct').textContent = '—';
+        el('kpiQuotePrice').textContent = '—';
+        el('kpiDiscountSub').textContent = '—';
+        el('kpiMargin').textContent = '—';
+        el('kpiTargetMargin').textContent = '—';
+        el('comparisonBody').innerHTML = '<tr><td colspan="4" class="muted">Awaiting valid SOW inputs.</td></tr>';
+        el('amdahlBars').innerHTML = '<p class="muted">Awaiting valid SOW inputs.</p>';
+        el('benchmarkBody').innerHTML = '<tr><td colspan="3" class="muted">Awaiting valid SOW inputs.</td></tr>';
+        el('assumptionsList').innerHTML = '';
       }
 
       function render() {
         var params = readParams();
-        el('codingSpeedupLabel').textContent = params.codingSpeedup.toFixed(1) + 'x';
+        var rawSpeedup = Number(params.codingSpeedup);
+        el('codingSpeedupLabel').textContent = (Number.isFinite(rawSpeedup) ? rawSpeedup.toFixed(1) : '—') + 'x';
+
+        NUMERIC_FIELD_IDS.forEach(function (id) {
+          el(id).classList.remove('input-invalid');
+        });
+
+        var validation = E.validateSowInputs(params);
+        if (!validation.valid) {
+          validation.errors.forEach(function (err) {
+            if (el(err.field)) {
+              el(err.field).classList.add('input-invalid');
+            }
+          });
+          el('validationList').innerHTML = validation.errors.map(function (err) {
+            return '<li>' + escapeHtml(err.message) + '</li>';
+          }).join('');
+          el('validationBanner').classList.remove('hidden');
+          setExportEnabled(false);
+          clearInvalidOutputs();
+          return;
+        }
+
+        el('validationBanner').classList.add('hidden');
+        setExportEnabled(true);
+
         var sow = E.calculateSowEstimate(params);
         latestSow = sow;
         var c = sow.currency;
+
+        // FinOps strip
+        el('finopsStripText').textContent =
+          'Total AI/Dev/Mo: ' + E.formatCurrency(sow.finops.totalProgramPerDevMo, c) +
+          ' (' + E.formatCurrency(sow.finops.codeGenPerDevMo, c) + ' code + ' +
+          E.formatCurrency(sow.finops.platformQaPerDevMo, c) + ' QA · ' + sow.finops.allocationLabel + ')';
+        el('finopsStripBadge').className = 'badge ' + (sow.finops.exceedsCap ? 'badge-RED' : 'badge-GREEN');
+        el('finopsStripBadge').textContent = sow.finops.exceedsCap
+          ? 'OVER CAP (+' + sow.finops.overagePct + '%)'
+          : 'PASS <= ' + E.formatCurrency(sow.finops.capPerDevMo, c);
 
         // Banner
         var banner = el('decisionBanner');
@@ -341,15 +432,27 @@
         }
         el('verdictReasons').innerHTML = reasonsHtml;
 
+        // Commercial exception box
+        if (sow.pricing.requiresCommercialExceptionAtBaseline) {
+          el('commercialExceptionBox').classList.remove('hidden');
+          el('commercialExceptionText').textContent =
+            'Holding baseline quote ' + E.formatCurrency(sow.pricing.baselineClientPrice, c) +
+            ' yields only ' + sow.pricing.marginAtBaselinePricePct + '% margin (below ' +
+            sow.inputs.targetMarginPct + '% target) — requires executive exception. Minimum quote to preserve ' +
+            sow.inputs.targetMarginPct + '% margin is ' + E.formatCurrency(sow.pricing.minMarginPreservingQuote, c) + '.';
+        } else {
+          el('commercialExceptionBox').classList.add('hidden');
+        }
+
         // KPIs
         el('kpiThroughput').textContent = '+' + sow.amdahl.throughputGainPct + '%';
         el('kpiCycleTime').textContent = 'Cycle: ' + sow.amdahl.newCycleTime + 'x (' + sow.inputs.effectiveCodingSpeedup + 'x eff. coding)';
         el('kpiSavings').textContent = E.formatCurrency(sow.disciplined.netSavings, c);
         el('kpiSavingsPct').textContent = sow.disciplined.savingsPct + '% vs. baseline labor';
-        el('kpiDiscount').textContent = sow.pricing.safeClientDiscountPct + '%';
-        el('kpiQuotePrice').textContent = 'Quote: ' + E.formatCurrency(sow.pricing.recommendedClientPrice, c);
+        el('kpiQuotePrice').textContent = E.formatCurrency(sow.pricing.recommendedClientPrice, c);
+        el('kpiDiscountSub').textContent = 'Discount: ' + sow.pricing.safeClientDiscountPct + '% | Min Margin: ' + E.formatCurrency(sow.pricing.minMarginPreservingQuote, c);
         el('kpiMargin').textContent = sow.pricing.projectedGrossMarginPct + '%';
-        el('kpiTargetMargin').textContent = 'Target: ' + sow.inputs.targetMarginPct + '%';
+        el('kpiTargetMargin').textContent = 'Target: ' + sow.inputs.targetMarginPct + '% (Baseline: ' + sow.pricing.marginAtBaselinePricePct + '%)';
 
         // Comparison table
         var rows = [
@@ -360,8 +463,8 @@
           ['Platform / QA Enablement', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.enablementCost, c), E.formatCurrency(0, c)],
           ['Defect / Rework Cost', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.reworkReserve, c), E.formatCurrency(sow.uncontrolled.reworkCost, c)],
           ['Total Delivery Cost', '<strong>' + E.formatCurrency(sow.baseline.laborCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.disciplined.totalCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.uncontrolled.totalCost, c) + '</strong>'],
-          ['Net Cost Savings', '$0', '<strong style="color:var(--green)">' + E.formatCurrency(sow.disciplined.netSavings, c) + ' (' + sow.disciplined.savingsPct + '%)</strong>', '<strong style="color:var(--red)">' + E.formatCurrency(sow.uncontrolled.netSavings, c) + '</strong>'],
-          ['AI Enablement ROI', '—', '<strong>' + sow.disciplined.roiPct + '%</strong>', '<strong>' + sow.uncontrolled.roiPct + '%</strong>']
+          ['Net Cost Savings', E.formatCurrency(0, c), '<strong style="color:var(--green)">' + E.formatCurrency(sow.disciplined.netSavings, c) + ' (' + sow.disciplined.savingsPct + '%)</strong>', '<strong style="color:var(--red)">' + E.formatCurrency(sow.uncontrolled.netSavings, c) + '</strong>'],
+          ['Project Cost-Saving ROI', '—', '<strong>' + sow.disciplined.roiPct + '%</strong>', '<strong>' + sow.uncontrolled.roiPct + '%</strong>']
         ];
         el('comparisonBody').innerHTML = rows.map(function (r) {
           return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
@@ -391,9 +494,9 @@
 
         // Annual benchmark sanity check
         var bench = E.calculateBenchmarkComparison({
-          teamSize: params.teamSize,
-          annualLoadedCostPerDev: params.monthlyLoadedRate * 12,
-          baselineProjectsPerYear: params.teamSize
+          teamSize: Number(params.teamSize),
+          annualLoadedCostPerDev: Number(params.monthlyLoadedRate) * 12,
+          baselineProjectsPerYear: Number(params.teamSize)
         });
         el('benchmarkSubtitle').textContent = params.teamSize + '-dev annual run-rate (+30% project model)';
         var bRows = [
@@ -402,7 +505,7 @@
           ['AI + QA Investment', E.formatCurrency(bench.disciplined.totalInvestment, c), E.formatCurrency(bench.uncontrolled.totalInvestment, c)],
           ['Escaped Rework Cost', E.formatCurrency(bench.disciplined.reworkCost, c), E.formatCurrency(bench.uncontrolled.reworkCost, c)],
           ['Net Annual Value', '<strong style="color:var(--green)">' + E.formatCurrency(bench.disciplined.netFinancialValue, c) + '</strong>', '<strong style="color:var(--red)">' + E.formatCurrency(bench.uncontrolled.netFinancialValue, c) + '</strong>'],
-          ['Net ROI', '<strong>' + bench.disciplined.netRoiPct + '%</strong>', '<strong style="color:var(--red)">' + bench.uncontrolled.netRoiPct + '%</strong>']
+          ['Portfolio Capacity ROI', '<strong>' + bench.disciplined.netRoiPct + '%</strong>', '<strong style="color:var(--red)">' + bench.uncontrolled.netRoiPct + '%</strong>']
         ];
         el('benchmarkBody').innerHTML = bRows.map(function (r) {
           return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';

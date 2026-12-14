@@ -7,6 +7,19 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  var AI_SPEND_CAP_USD_PER_DEV_MO = 350;
+
+  var SOW_DEFAULTS = {
+    baselineEffortPM: 24,
+    teamSize: 6,
+    monthlyLoadedRate: 12500,
+    targetMarginPct: 25,
+    riskContingencyPct: 10,
+    codingSpeedup: 3.0,
+    aiCostPerDevMo: 210,
+    enablementSplitPct: 40
+  };
+
   var CURRENCY_CONFIG = {
     USD: { symbol: '$', locale: 'en-US', fxPerUsd: 1 },
     INR: { symbol: '₹', locale: 'en-IN', fxPerUsd: 84 },
@@ -35,6 +48,63 @@
     balanced_tiered: { tier1Pct: 60, tier2Pct: 30, tier3Pct: 10, label: 'Balanced Tiered (Recommended)' },
     cost_optimized: { tier1Pct: 75, tier2Pct: 20, tier3Pct: 5, label: 'Cost-Optimized' }
   };
+
+  function parseStrictNumber(val) {
+    if (val === undefined || val === null || typeof val === 'boolean') return NaN;
+    if (typeof val === 'string' && val.trim() === '') return NaN;
+    var n = Number(val);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function validateSowInputs(rawParams) {
+    var p = rawParams || {};
+    var errors = [];
+
+    var effort = parseStrictNumber(p.baselineEffortPM);
+    if (!Number.isFinite(effort) || effort <= 0 || effort > 10000) {
+      errors.push({ field: 'baselineEffortPM', message: 'Baseline Effort (Person-Months) must be between 0.1 and 10,000.' });
+    }
+
+    var team = parseStrictNumber(p.teamSize);
+    if (!Number.isFinite(team) || !Number.isInteger(team) || team < 1 || team > 500) {
+      errors.push({ field: 'teamSize', message: 'Team Size must be a whole number between 1 and 500.' });
+    }
+
+    var rate = parseStrictNumber(p.monthlyLoadedRate);
+    if (!Number.isFinite(rate) || rate <= 0) {
+      errors.push({ field: 'monthlyLoadedRate', message: 'Monthly Loaded Cost per developer must be greater than 0.' });
+    }
+
+    var margin = parseStrictNumber(p.targetMarginPct);
+    if (!Number.isFinite(margin) || margin < 0 || margin > 70) {
+      errors.push({ field: 'targetMarginPct', message: 'Target Gross Margin (%) must be between 0 and 70.' });
+    }
+
+    var contingency = parseStrictNumber(p.riskContingencyPct);
+    if (!Number.isFinite(contingency) || contingency < 0 || contingency > 40) {
+      errors.push({ field: 'riskContingencyPct', message: 'Rework Contingency (%) must be between 0 and 40.' });
+    }
+
+    var speedup = parseStrictNumber(p.codingSpeedup);
+    if (!Number.isFinite(speedup) || speedup < 1.0 || speedup > 6.0) {
+      errors.push({ field: 'codingSpeedup', message: 'Raw AI Coding Speedup must be between 1.0x and 6.0x.' });
+    }
+
+    var aiCost = parseStrictNumber(p.aiCostPerDevMo);
+    if (!Number.isFinite(aiCost) || aiCost < 0) {
+      errors.push({ field: 'aiCostPerDevMo', message: 'AI Code Gen Spend / Dev / Mo must be 0 or greater.' });
+    }
+
+    var split = parseStrictNumber(p.enablementSplitPct);
+    if (!Number.isFinite(split) || split < 0 || split > 70) {
+      errors.push({ field: 'enablementSplitPct', message: 'Platform/QA Budget Split (%) must be between 0 and 70.' });
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors: errors
+    };
+  }
 
   function toPositiveNumber(val, fallback) {
     var n = Number(val);
@@ -220,22 +290,35 @@
    */
   function calculateSowEstimate(input) {
     var params = input || {};
+    var mergedForValidation = {};
+    var defaultKeys = Object.keys(SOW_DEFAULTS);
+    for (var dk = 0; dk < defaultKeys.length; dk++) {
+      var dKey = defaultKeys[dk];
+      mergedForValidation[dKey] = params[dKey] === undefined ? SOW_DEFAULTS[dKey] : params[dKey];
+    }
+    var validation = validateSowInputs(mergedForValidation);
+    if (!validation.valid) {
+      var valErr = new Error('Invalid SOW input parameters: ' + validation.errors.map(function (e) { return e.message; }).join('; '));
+      valErr.validationErrors = validation.errors;
+      throw valErr;
+    }
+
     var sowName = (params.sowName && String(params.sowName).trim()) || 'Untitled SOW Engagement';
     var currency = CURRENCY_CONFIG[params.currency] ? params.currency : 'USD';
-    var baselineEffortPM = toPositiveNumber(params.baselineEffortPM, 24);
-    var teamSize = Math.max(1, Math.round(toPositiveNumber(params.teamSize, 6)));
-    var monthlyLoadedRate = toPositiveNumber(params.monthlyLoadedRate, 12500);
-    var targetMarginPct = clamp(params.targetMarginPct !== undefined ? params.targetMarginPct : 25, 0, 70);
+    var baselineEffortPM = parseStrictNumber(mergedForValidation.baselineEffortPM);
+    var teamSize = parseStrictNumber(mergedForValidation.teamSize);
+    var monthlyLoadedRate = parseStrictNumber(mergedForValidation.monthlyLoadedRate);
+    var targetMarginPct = parseStrictNumber(mergedForValidation.targetMarginPct);
 
     var codebaseType = params.codebaseType || 'modern';
     var pipelineMaturity = params.pipelineMaturity || 'medium';
     var rolloutStage = params.rolloutStage || 'ramping';
 
-    var rawCodingSpeedup = clamp(params.codingSpeedup !== undefined ? params.codingSpeedup : 3.0, 1.0, 6.0);
+    var rawCodingSpeedup = parseStrictNumber(mergedForValidation.codingSpeedup);
     var beyondCodingEnabled = Boolean(params.beyondCodingEnabled);
-    var aiCostPerDevMo = toNonNegativeNumber(params.aiCostPerDevMo, 320);
-    var enablementSplitPct = clamp(params.enablementSplitPct !== undefined ? params.enablementSplitPct : 40, 0, 70);
-    var riskContingencyPct = clamp(params.riskContingencyPct !== undefined ? params.riskContingencyPct : 10, 0, 40);
+    var aiCostPerDevMo = parseStrictNumber(mergedForValidation.aiCostPerDevMo);
+    var enablementSplitPct = parseStrictNumber(mergedForValidation.enablementSplitPct);
+    var riskContingencyPct = parseStrictNumber(mergedForValidation.riskContingencyPct);
 
     var codebaseFactorMap = { greenfield: 1.0, modern: 0.90, legacy: 0.72 };
     var pipelineFactorMap = { high: 1.0, medium: 0.85, low: 0.65 };
@@ -292,6 +375,27 @@
     var totalProgramPerDevMo = enablementSplitPct > 0 && aiCostPerDevMo > 0
       ? aiCostPerDevMo / (codeGenSharePct / 100)
       : aiCostPerDevMo;
+    var codeGenPerDevMo = roundTo(aiCostPerDevMo, 2);
+    var roundedTotalProgramPerDevMo = roundTo(totalProgramPerDevMo, 2);
+    var platformQaPerDevMo = roundTo(Math.max(0, totalProgramPerDevMo - aiCostPerDevMo), 2);
+    var capPerDevMo = roundTo(AI_SPEND_CAP_USD_PER_DEV_MO * CURRENCY_CONFIG[currency].fxPerUsd, 0);
+    var exceedsCap = roundedTotalProgramPerDevMo > capPerDevMo;
+    var overagePct = capPerDevMo > 0 && exceedsCap
+      ? roundTo(((roundedTotalProgramPerDevMo - capPerDevMo) / capPerDevMo) * 100, 1)
+      : 0;
+    var allocationLabel = roundTo(codeGenSharePct, 0) + '/' + roundTo(enablementSplitPct, 0);
+    var isStandard6040Split = enablementSplitPct === 40;
+    var finops = {
+      capPerDevMo: capPerDevMo,
+      codeGenPerDevMo: codeGenPerDevMo,
+      platformQaPerDevMo: platformQaPerDevMo,
+      totalProgramPerDevMo: roundedTotalProgramPerDevMo,
+      exceedsCap: exceedsCap,
+      overagePct: overagePct,
+      allocationLabel: allocationLabel,
+      isStandard6040Split: isStandard6040Split
+    };
+
     var disciplinedAiToolCost = roundTo(aiCostPerDevMo * teamSize * disciplinedDurationMonths, 0);
     var disciplinedEnablementCost = roundTo(Math.max(0, totalProgramPerDevMo - aiCostPerDevMo) * teamSize * disciplinedDurationMonths, 0);
     var disciplinedReworkReserve = roundTo(disciplinedLaborCost * (riskContingencyPct / 100) * (pipelineMaturity === 'low' ? 1.1 : 0.65), 0);
@@ -330,7 +434,13 @@
     if (disciplinedSavingsPct > 4 && rolloutStage !== 'cold_start') {
       safeClientDiscountPct = roundTo(Math.min(12, disciplinedSavingsPct * maxPassThroughRatio), 1);
     }
-    var recommendedClientPrice = roundTo(baselinePrice * (1 - safeClientDiscountPct / 100), 0);
+    var minMarginPreservingQuote = roundTo(disciplinedTotalCost / marginDivisor, 0);
+    var discountedBaselineQuote = roundTo(baselinePrice * (1 - safeClientDiscountPct / 100), 0);
+    var marginAtBaselinePricePct = baselinePrice > 0
+      ? roundTo(((baselinePrice - disciplinedTotalCost) / baselinePrice) * 100, 1)
+      : 0;
+    var requiresCommercialExceptionAtBaseline = baselinePrice < minMarginPreservingQuote;
+    var recommendedClientPrice = Math.max(discountedBaselineQuote, minMarginPreservingQuote);
     var projectedGrossMarginPct = recommendedClientPrice > 0
       ? roundTo(((recommendedClientPrice - disciplinedTotalCost) / recommendedClientPrice) * 100, 1)
       : 0;
@@ -340,7 +450,11 @@
     var headline = 'Commit AI efficiency with platform guardrails';
     var reasons = [];
 
-    if (rolloutStage === 'cold_start' || (baselineDurationMonths <= 3 && pipelineMaturity === 'low')) {
+    if (requiresCommercialExceptionAtBaseline) {
+      verdict = 'CAUTION_NO_DISCOUNT';
+      headline = 'Delivery cost exceeds baseline — quote >= ' + formatCurrency(minMarginPreservingQuote, currency) + ' to hold ' + targetMarginPct + '% margin';
+      reasons.push('Holding baseline price (' + formatCurrency(baselinePrice, currency) + ') yields only ' + marginAtBaselinePricePct + '% margin (below ' + targetMarginPct + '% target) and requires an explicit commercial exception.');
+    } else if (rolloutStage === 'cold_start' || (baselineDurationMonths <= 3 && pipelineMaturity === 'low')) {
       verdict = 'CAUTION_NO_DISCOUNT';
       headline = 'Price at 1.0x baseline — J-Curve absorbs early gains';
       reasons.push('Months 1–3 learning curve and PR ramp typically produce flat or negative net velocity.');
@@ -352,15 +466,27 @@
       reasons.push('Pipeline maturity and rollout stage support ' + roundTo(disciplinedAmdahl.throughputGainPct, 1) + '% theoretical SDLC throughput lift.');
     }
 
+    if (finops.exceedsCap) {
+      if (verdict === 'GO') {
+        verdict = 'GO_WITH_GUARDRAILS';
+        headline = 'AI spend exceeds FinOps cap — apply tiered routing or approve exception';
+      }
+      reasons.push('Total AI spend (' + formatCurrency(finops.totalProgramPerDevMo, currency) + '/dev/mo = ' + formatCurrency(finops.codeGenPerDevMo, currency) + ' code gen + ' + formatCurrency(finops.platformQaPerDevMo, currency) + ' platform/QA) exceeds ' + formatCurrency(finops.capPerDevMo, currency) + '/dev/mo cap by ' + finops.overagePct + '%.');
+    }
+
+    if (!finops.isStandard6040Split) {
+      reasons.push('Budget allocation (' + finops.allocationLabel + ') differs from the standard 60/40 code-gen vs. platform/QA split.');
+    }
+
     if (codebaseType === 'legacy') {
       reasons.push('Legacy codebase constraint caps effective AI coding lift; prioritize automated regression tests and repo context files.');
     }
     if (!beyondCodingEnabled) {
       reasons.push('Enable beyond-coding AI (PRDs, test generation, PR pre-review) to compress the 65% non-coding SDLC phases.');
     }
-    if (safeClientDiscountPct > 0) {
+    if (safeClientDiscountPct > 0 && !requiresCommercialExceptionAtBaseline) {
       reasons.push('Pass at most ' + safeClientDiscountPct + '% discount to client (<= ' + (maxPassThroughRatio * 100) + '% of conservative net savings) to protect ' + projectedGrossMarginPct + '% gross margin.');
-    } else {
+    } else if (!requiresCommercialExceptionAtBaseline) {
       reasons.push('Offer 0% upfront SOW fee discount; reinvest any realized internal capacity into defect prevention.');
     }
 
@@ -422,9 +548,14 @@
       },
       pricing: {
         safeClientDiscountPct: safeClientDiscountPct,
+        baselineClientPrice: baselinePrice,
+        minMarginPreservingQuote: minMarginPreservingQuote,
         recommendedClientPrice: recommendedClientPrice,
-        projectedGrossMarginPct: projectedGrossMarginPct
+        projectedGrossMarginPct: projectedGrossMarginPct,
+        marginAtBaselinePricePct: marginAtBaselinePricePct,
+        requiresCommercialExceptionAtBaseline: requiresCommercialExceptionAtBaseline
       },
+      finops: finops,
       decision: {
         verdict: verdict,
         headline: headline,
@@ -737,15 +868,29 @@
       '| Duration (Months) | ' + sow.baseline.durationMonths + ' | ' + sow.disciplined.durationMonths + ' | ' + sow.uncontrolled.durationMonths + ' |',
       '| Total Delivery Cost | ' + formatCurrency(sow.baseline.laborCost, c) + ' | ' + formatCurrency(sow.disciplined.totalCost, c) + ' | ' + formatCurrency(sow.uncontrolled.totalCost, c) + ' |',
       '| Net Cost Savings | $0 | ' + formatCurrency(sow.disciplined.netSavings, c) + ' (' + sow.disciplined.savingsPct + '%) | ' + formatCurrency(sow.uncontrolled.netSavings, c) + ' |',
-      '| Enablement ROI | N/A | ' + sow.disciplined.roiPct + '% | ' + sow.uncontrolled.roiPct + '% |',
+      '| Project Cost-Saving ROI | N/A | ' + sow.disciplined.roiPct + '% | ' + sow.uncontrolled.roiPct + '% |',
+      '',
+      '> *Project Cost-Saving ROI = (Labor Saved − Rework Reserve − AI Enablement) / AI Enablement (fixed-scope SOW cost model, distinct from Annual Portfolio Capacity-Value ROI).*',
+      '',
+      '## AI FinOps & Spend Cap Check',
+      '- **Code Gen / Dev / Mo:** ' + formatCurrency(sow.finops.codeGenPerDevMo, c),
+      '- **Platform & QA / Dev / Mo:** ' + formatCurrency(sow.finops.platformQaPerDevMo, c),
+      '- **Total AI Program / Dev / Mo:** ' + formatCurrency(sow.finops.totalProgramPerDevMo, c) + ' (Allocation `' + sow.finops.allocationLabel + '`)',
+      '- **FinOps Cap Status (vs. $350 USD equiv. ' + formatCurrency(sow.finops.capPerDevMo, c) + '/dev/mo):** ' + (sow.finops.exceedsCap ? 'OVER CAP (+' + sow.finops.overagePct + '%)' : 'PASS'),
       '',
       '## Commercial & Margin Guidance',
-      '- **Baseline Client Price (' + sow.inputs.targetMarginPct + '% margin):** ' + formatCurrency(sow.baseline.clientPrice, c),
+      '- **Baseline Client Price (' + sow.inputs.targetMarginPct + '% target margin):** ' + formatCurrency(sow.pricing.baselineClientPrice, c),
+      '- **Minimum Margin-Preserving Quote:** ' + formatCurrency(sow.pricing.minMarginPreservingQuote, c),
       '- **Max Safe Client Discount:** ' + sow.pricing.safeClientDiscountPct + '%',
-      '- **Recommended Client Quote:** ' + formatCurrency(sow.pricing.recommendedClientPrice, c) + ' (Projected Gross Margin: ' + sow.pricing.projectedGrossMarginPct + '%)',
-      '',
-      '## Decision Rationale'
+      '- **Recommended Client Quote:** ' + formatCurrency(sow.pricing.recommendedClientPrice, c) + ' (Projected Gross Margin: ' + sow.pricing.projectedGrossMarginPct + '%)'
     ];
+
+    if (sow.pricing.requiresCommercialExceptionAtBaseline) {
+      lines.push('- **Commercial Exception Warning:** Holding baseline price (' + formatCurrency(sow.pricing.baselineClientPrice, c) + ') yields only ' + sow.pricing.marginAtBaselinePricePct + '% margin; executive approval is required unless quoting >= ' + formatCurrency(sow.pricing.minMarginPreservingQuote, c) + '.');
+    }
+
+    lines.push('');
+    lines.push('## Decision Rationale');
 
     for (var i = 0; i < sow.decision.reasons.length; i++) {
       lines.push('- ' + sow.decision.reasons[i]);
@@ -811,10 +956,12 @@
   }
 
   return {
+    AI_SPEND_CAP_USD_PER_DEV_MO: AI_SPEND_CAP_USD_PER_DEV_MO,
     CURRENCY_CONFIG: CURRENCY_CONFIG,
     DEFAULT_PHASES: DEFAULT_PHASES,
     ROUTING_PROFILES: ROUTING_PROFILES,
     formatCurrency: formatCurrency,
+    validateSowInputs: validateSowInputs,
     calculateAmdahlDelivery: calculateAmdahlDelivery,
     calculateBenchmarkComparison: calculateBenchmarkComparison,
     calculateSowEstimate: calculateSowEstimate,

@@ -58,11 +58,11 @@ test('calculateBenchmarkComparison matches 10-dev brief benchmark (+300% vs nega
   assert.ok(res.uncontrolled.unitCostAllIn > res.baselineUnitCost);
 });
 
-test('calculateSowEstimate triggers CAUTION_NO_DISCOUNT and 0% client discount on cold-start short SOW', () => {
+test('calculateSowEstimate triggers CAUTION_NO_DISCOUNT, 0% discount, and preserves target margin on cold-start short SOW', () => {
   const res = engine.calculateSowEstimate({
     sowName: 'Short Legacy Migration',
     currency: 'USD',
-    baselineEffortPM: 12,
+    baselineEffortPM: 14,
     teamSize: 4,
     monthlyLoadedRate: 12500,
     targetMarginPct: 25,
@@ -71,15 +71,23 @@ test('calculateSowEstimate triggers CAUTION_NO_DISCOUNT and 0% client discount o
     rolloutStage: 'cold_start',
     codingSpeedup: 3.0,
     beyondCodingEnabled: false,
-    aiCostPerDevMo: 350
+    aiCostPerDevMo: 210,
+    enablementSplitPct: 40,
+    riskContingencyPct: 15
   });
 
+  const expectedMinQuote = Math.round(res.disciplined.totalCost / 0.75);
   assert.equal(res.decision.verdict, 'CAUTION_NO_DISCOUNT');
   assert.equal(res.pricing.safeClientDiscountPct, 0);
-  assert.equal(res.pricing.recommendedClientPrice, res.baseline.clientPrice);
+  assert.equal(res.pricing.minMarginPreservingQuote, expectedMinQuote);
+  assert.equal(res.pricing.recommendedClientPrice, expectedMinQuote);
+  assert.equal(res.pricing.requiresCommercialExceptionAtBaseline, true);
+  assert.ok(res.pricing.marginAtBaselinePricePct < 25);
+  assert.ok(res.pricing.projectedGrossMarginPct >= 24.9);
+  assert.equal(res.finops.exceedsCap, false);
 });
 
-test('calculateSowEstimate returns GO with positive savings and safer margin on steady-state modern SOW', () => {
+test('calculateSowEstimate returns GO with compliant $350 cap on steady-state modern SOW', () => {
   const modernSteady = engine.calculateSowEstimate({
     sowName: 'Modern Platform Expansion',
     currency: 'USD',
@@ -92,7 +100,7 @@ test('calculateSowEstimate returns GO with positive savings and safer margin on 
     rolloutStage: 'steady_state',
     codingSpeedup: 3.0,
     beyondCodingEnabled: true,
-    aiCostPerDevMo: 300,
+    aiCostPerDevMo: 210,
     enablementSplitPct: 40
   });
 
@@ -104,14 +112,79 @@ test('calculateSowEstimate returns GO with positive savings and safer margin on 
     pipelineMaturity: 'high',
     rolloutStage: 'steady_state',
     codingSpeedup: 3.0,
-    beyondCodingEnabled: true
+    beyondCodingEnabled: true,
+    aiCostPerDevMo: 210,
+    enablementSplitPct: 40
   });
 
   assert.equal(modernSteady.decision.verdict, 'GO');
+  assert.equal(modernSteady.finops.totalProgramPerDevMo, 350);
+  assert.equal(modernSteady.finops.exceedsCap, false);
   assert.ok(modernSteady.disciplined.netSavings > 0);
   assert.ok(modernSteady.disciplined.totalCost < modernSteady.uncontrolled.totalCost);
   assert.ok(modernSteady.pricing.safeClientDiscountPct > 0 && modernSteady.pricing.safeClientDiscountPct <= 12);
   assert.ok(modernSteady.inputs.effectiveCodingSpeedup > legacySteady.inputs.effectiveCodingSpeedup);
+});
+
+test('validateSowInputs rejects invalid commercial inputs and calculateSowEstimate throws instead of defaulting', () => {
+  const invalid = engine.validateSowInputs({
+    baselineEffortPM: 0,
+    teamSize: 0,
+    monthlyLoadedRate: -500,
+    targetMarginPct: 85,
+    riskContingencyPct: 10,
+    codingSpeedup: 3.0,
+    aiCostPerDevMo: 210,
+    enablementSplitPct: 40
+  });
+
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.errors.some((e) => e.field === 'baselineEffortPM'));
+  assert.ok(invalid.errors.some((e) => e.field === 'teamSize'));
+  assert.ok(invalid.errors.some((e) => e.field === 'monthlyLoadedRate'));
+  assert.ok(invalid.errors.some((e) => e.field === 'targetMarginPct'));
+
+  assert.equal(engine.validateSowInputs({
+    baselineEffortPM: '',
+    teamSize: 4,
+    monthlyLoadedRate: 10000,
+    targetMarginPct: 25,
+    riskContingencyPct: 10,
+    codingSpeedup: 3.0,
+    aiCostPerDevMo: 210,
+    enablementSplitPct: 40
+  }).valid, false);
+
+  assert.throws(() => engine.calculateSowEstimate({ baselineEffortPM: 0 }), /Invalid SOW input parameters/);
+  assert.throws(() => engine.calculateSowEstimate({ baselineEffortPM: '' }), /Invalid SOW input parameters/);
+});
+
+test('calculateSowEstimate enforces $350/dev/mo FinOps cap and downgrades GO to GO_WITH_GUARDRAILS', () => {
+  const overCap = engine.calculateSowEstimate({
+    sowName: '10-Dev Annual Portfolio Benchmark',
+    currency: 'USD',
+    baselineEffortPM: 120,
+    teamSize: 10,
+    monthlyLoadedRate: 12500,
+    targetMarginPct: 25,
+    riskContingencyPct: 10,
+    codebaseType: 'modern',
+    pipelineMaturity: 'high',
+    rolloutStage: 'steady_state',
+    codingSpeedup: 3.0,
+    beyondCodingEnabled: false,
+    aiCostPerDevMo: 583,
+    enablementSplitPct: 30
+  });
+
+  assert.equal(overCap.finops.exceedsCap, true);
+  assert.ok(overCap.finops.totalProgramPerDevMo > 800);
+  assert.equal(overCap.decision.verdict, 'GO_WITH_GUARDRAILS');
+  assert.ok(overCap.decision.reasons.some((r) => /exceeds .* cap/i.test(r)));
+
+  const md = engine.generateSowMarkdown(overCap);
+  assert.match(md, /AI FinOps & Spend Cap Check/);
+  assert.match(md, /OVER CAP/);
 });
 
 test('calculateTokenFinOps balanced tiered routing stays <= $350/dev/mo and saves >50%', () => {
@@ -181,6 +254,9 @@ test('Markdown generators and formatCurrency produce structured outputs', () => 
   const sow = engine.calculateSowEstimate({ sowName: 'Checkout Rewrite' });
   const sowMd = engine.generateSowMarkdown(sow);
   assert.match(sowMd, /Checkout Rewrite/);
+  assert.match(sowMd, /Project Cost-Saving ROI/);
+  assert.match(sowMd, /AI FinOps & Spend Cap Check/);
+  assert.match(sowMd, /Minimum Margin-Preserving Quote/);
   assert.match(sowMd, /SOW Assumptions & Exclusions/);
 
   const diag = engine.evaluateProcessDiagnostic({ teamSize: 10 });
