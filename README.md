@@ -40,3 +40,9 @@ Requires Node.js (tested on Node v26):
 ```bash
 node --test tests/roi-engine.test.mjs
 ```
+
+---
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
