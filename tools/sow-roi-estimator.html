@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tool 1: TPM Short-Term SOW Estimator &amp; AI ROI Workbench</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1>Tool 1: Short-Term SOW Estimator &amp; AI ROI Workbench</h1>
+      <p>Horizon 1 TPM Decision Support — Margin Protection, J-Curve Adjustments &amp; Amdahl SDLC Realism</p>
+    </div>
+    <nav class="nav-links">
+      <a href="../index.html">Hub</a>
+      <a href="sow-roi-estimator.html" class="active">SOW Estimator</a>
+      <a href="process-finops-advisor.html">Process &amp; FinOps Advisor</a>
+      <a href="../docs/SOLUTION_APPROACH.md">TPM Playbook</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="card no-print">
+      <div class="card-header">
+        <div>
+          <h3>Quick Demo Presets</h3>
+          <span class="muted">Load realistic SOW profiles or customize parameters below</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-preset" data-preset="benchmark">10-Dev Brief Benchmark</button>
+          <button type="button" class="btn-preset" data-preset="legacy_cold">Legacy Fixed-Bid SOW (Cold Start)</button>
+          <button type="button" class="btn-preset" data-preset="modern_steady">Modern Product Expansion (Steady State)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left Column: Inputs -->
+      <section class="card no-print">
+        <div class="card-header">
+          <h2>SOW Parameters</h2>
+          <span class="muted">Live calculation</span>
+        </div>
+
+        <div class="form-group">
+          <label for="sowName">SOW / Engagement Name</label>
+          <input type="text" id="sowName" value="Modern Platform Expansion">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="currency">Currency</label>
+            <select id="currency">
+              <option value="USD" selected>USD ($)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="baselineEffortPM">Baseline Effort (Person-Mo)</label>
+            <input type="number" id="baselineEffortPM" min="1" max="500" step="1" value="48">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="teamSize">Team Size (Devs)</label>
+            <input type="number" id="teamSize" min="1" max="200" step="1" value="8">
+          </div>
+          <div class="form-group">
+            <label for="monthlyLoadedRate">Loaded Cost / Dev / Mo</label>
+            <input type="number" id="monthlyLoadedRate" min="100" step="100" value="12500">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="targetMarginPct">Target Gross Margin (%)</label>
+            <input type="number" id="targetMarginPct" min="0" max="65" step="1" value="25">
+          </div>
+          <div class="form-group">
+            <label for="riskContingencyPct">Rework Contingency (%)</label>
+            <input type="number" id="riskContingencyPct" min="0" max="40" step="1" value="10">
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="codebaseType">Codebase Profile</label>
+            <select id="codebaseType">
+              <option value="greenfield">Greenfield (1.0x)</option>
+              <option value="modern" selected>Modern Modular (0.90x)</option>
+              <option value="legacy">Legacy / Monolith (0.72x)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pipelineMaturity">CI / Test Automation</label>
+            <select id="pipelineMaturity">
+              <option value="high">High (Auto CI + Pre-Review)</option>
+              <option value="medium" selected>Medium (Basic CI)</option>
+              <option value="low">Low (Manual QA / Weak CI)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="rolloutStage">Team AI Rollout Stage (J-Curve)</label>
+          <select id="rolloutStage">
+            <option value="cold_start">Months 1–3: Cold Start (J-Curve Dip)</option>
+            <option value="ramping" selected>Months 4–6: Ramping (Break-Even)</option>
+            <option value="steady_state">Month 6+: Steady State (Mature)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="codingSpeedup">Raw AI Coding Speedup: <strong id="codingSpeedupLabel">3.0x</strong></label>
+          <input type="range" id="codingSpeedup" min="1.0" max="5.0" step="0.1" value="3.0">
+          <div class="range-meta"><span>1.0x (No AI)</span><span>3.0x (Brief Target)</span><span>5.0x</span></div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="beyondCodingEnabled" checked>
+            Enable Beyond-Coding AI (PRDs, Test Gen, AI Pre-Review)
+          </label>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="aiCostPerDevMo">AI Code Gen Spend / Dev / Mo</label>
+            <input type="number" id="aiCostPerDevMo" min="0" step="10" value="300">
+          </div>
+          <div class="form-group">
+            <label for="enablementSplitPct">Platform/QA Budget Split (%)</label>
+            <input type="number" id="enablementSplitPct" min="0" max="70" step="5" value="40">
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Outputs -->
+      <section>
+        <div id="decisionBanner" class="banner banner-green">
+          <div class="banner-title" id="verdictTitle">Loading...</div>
+          <div id="verdictHeadline" class="muted" style="color:inherit; font-size:13.5px;"></div>
+          <ul id="verdictReasons" class="list-tight"></ul>
+        </div>
+
+        <div class="grid-cards-4" style="margin-bottom:16px;">
+          <div class="kpi-box">
+            <div class="kpi-label">Amdahl SDLC Lift</div>
+            <div class="kpi-value" id="kpiThroughput">+0%</div>
+            <div class="kpi-sub" id="kpiCycleTime">Cycle time: 1.0x</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Disciplined Savings</div>
+            <div class="kpi-value" id="kpiSavings">$0</div>
+            <div class="kpi-sub" id="kpiSavingsPct">0% vs. baseline labor</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Max Safe Discount</div>
+            <div class="kpi-value" id="kpiDiscount">0%</div>
+            <div class="kpi-sub" id="kpiQuotePrice">Quote: $0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Projected Margin</div>
+            <div class="kpi-value" id="kpiMargin">0%</div>
+            <div class="kpi-sub" id="kpiTargetMargin">Target: 25%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Scenario Comparison: Baseline vs. Disciplined AI vs. Uncontrolled Brute-Force</h3>
+            <div class="btn-row no-print">
+              <button type="button" id="btnCopyMd" class="btn-primary">Copy SOW Brief (MD)</button>
+              <button type="button" id="btnDownloadMd">Download .md</button>
+              <button type="button" onclick="window.print()">Print / Save PDF</button>
+              <span id="copyToast" class="toast hidden">Copied!</span>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Baseline (No AI)</th>
+                <th>Disciplined AI (+Guardrails)</th>
+                <th>Uncontrolled AI (No Pipeline)</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-cards-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Amdahl SDLC Phase Compression</h3>
+              <span class="muted">35% coding vs. 65% non-coding</span>
+            </div>
+            <div id="amdahlBars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Team Annual ROI Sanity Check</h3>
+              <span class="muted" id="benchmarkSubtitle">10-dev benchmark equivalent</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Annual Metric</th>
+                  <th>Disciplined</th>
+                  <th>Uncontrolled</th>
+                </tr>
+              </thead>
+              <tbody id="benchmarkBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Mandatory SOW Assumptions &amp; Exclusions</h3>
+            <span class="muted">Paste directly into SOW Commercial / Delivery Terms</span>
+          </div>
+          <ol id="assumptionsList" class="list-tight"></ol>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../src/core/roi-engine.js"></script>
+  <script>
+    (function () {
+      var E = window.AiRoiEngine;
+      var latestSow = null;
+
+      var PRESETS = {
+        benchmark: {
+          sowName: '10-Dev Annual Portfolio Benchmark',
+          currency: 'USD',
+          baselineEffortPM: 120,
+          teamSize: 10,
+          monthlyLoadedRate: 12500,
+          targetMarginPct: 25,
+          riskContingencyPct: 10,
+          codebaseType: 'modern',
+          pipelineMaturity: 'high',
+          rolloutStage: 'steady_state',
+          codingSpeedup: 3.0,
+          beyondCodingEnabled: false,
+          aiCostPerDevMo: 583,
+          enablementSplitPct: 30
+        },
+        legacy_cold: {
+          sowName: 'Legacy Core Billing Upgrade (Cold Start)',
+          currency: 'USD',
+          baselineEffortPM: 14,
+          teamSize: 4,
+          monthlyLoadedRate: 12500,
+          targetMarginPct: 25,
+          riskContingencyPct: 15,
+          codebaseType: 'legacy',
+          pipelineMaturity: 'low',
+          rolloutStage: 'cold_start',
+          codingSpeedup: 3.0,
+          beyondCodingEnabled: false,
+          aiCostPerDevMo: 350,
+          enablementSplitPct: 40
+        },
+        modern_steady: {
+          sowName: 'Modern SaaS Feature Expansion (Steady State)',
+          currency: 'USD',
+          baselineEffortPM: 48,
+          teamSize: 8,
+          monthlyLoadedRate: 12500,
+          targetMarginPct: 25,
+          riskContingencyPct: 10,
+          codebaseType: 'modern',
+          pipelineMaturity: 'high',
+          rolloutStage: 'steady_state',
+          codingSpeedup: 3.0,
+          beyondCodingEnabled: true,
+          aiCostPerDevMo: 300,
+          enablementSplitPct: 40
+        }
+      };
+
+      var FIELD_IDS = [
+        'sowName', 'currency', 'baselineEffortPM', 'teamSize', 'monthlyLoadedRate',
+        'targetMarginPct', 'riskContingencyPct', 'codebaseType', 'pipelineMaturity',
+        'rolloutStage', 'codingSpeedup', 'beyondCodingEnabled', 'aiCostPerDevMo', 'enablementSplitPct'
+      ];
+
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function readParams() {
+        return {
+          sowName: el('sowName').value,
+          currency: el('currency').value,
+          baselineEffortPM: Number(el('baselineEffortPM').value),
+          teamSize: Number(el('teamSize').value),
+          monthlyLoadedRate: Number(el('monthlyLoadedRate').value),
+          targetMarginPct: Number(el('targetMarginPct').value),
+          riskContingencyPct: Number(el('riskContingencyPct').value),
+          codebaseType: el('codebaseType').value,
+          pipelineMaturity: el('pipelineMaturity').value,
+          rolloutStage: el('rolloutStage').value,
+          codingSpeedup: Number(el('codingSpeedup').value),
+          beyondCodingEnabled: el('beyondCodingEnabled').checked,
+          aiCostPerDevMo: Number(el('aiCostPerDevMo').value),
+          enablementSplitPct: Number(el('enablementSplitPct').value)
+        };
+      }
+
+      function render() {
+        var params = readParams();
+        el('codingSpeedupLabel').textContent = params.codingSpeedup.toFixed(1) + 'x';
+        var sow = E.calculateSowEstimate(params);
+        latestSow = sow;
+        var c = sow.currency;
+
+        // Banner
+        var banner = el('decisionBanner');
+        banner.className = 'banner ' + (
+          sow.decision.verdict === 'GO'
+            ? 'banner-green'
+            : (sow.decision.verdict === 'GO_WITH_GUARDRAILS' ? 'banner-amber' : 'banner-red')
+        );
+        el('verdictTitle').textContent = 'TPM Decision: ' + sow.decision.verdict.replace(/_/g, ' ');
+        el('verdictHeadline').textContent = sow.decision.headline;
+        var reasonsHtml = '';
+        for (var i = 0; i < sow.decision.reasons.length; i++) {
+          reasonsHtml += '<li>' + escapeHtml(sow.decision.reasons[i]) + '</li>';
+        }
+        el('verdictReasons').innerHTML = reasonsHtml;
+
+        // KPIs
+        el('kpiThroughput').textContent = '+' + sow.amdahl.throughputGainPct + '%';
+        el('kpiCycleTime').textContent = 'Cycle: ' + sow.amdahl.newCycleTime + 'x (' + sow.inputs.effectiveCodingSpeedup + 'x eff. coding)';
+        el('kpiSavings').textContent = E.formatCurrency(sow.disciplined.netSavings, c);
+        el('kpiSavingsPct').textContent = sow.disciplined.savingsPct + '% vs. baseline labor';
+        el('kpiDiscount').textContent = sow.pricing.safeClientDiscountPct + '%';
+        el('kpiQuotePrice').textContent = 'Quote: ' + E.formatCurrency(sow.pricing.recommendedClientPrice, c);
+        el('kpiMargin').textContent = sow.pricing.projectedGrossMarginPct + '%';
+        el('kpiTargetMargin').textContent = 'Target: ' + sow.inputs.targetMarginPct + '%';
+
+        // Comparison table
+        var rows = [
+          ['Effort (Person-Months)', sow.baseline.effortPM + ' PM', sow.disciplined.effortPM + ' PM', sow.uncontrolled.effortPM + ' PM'],
+          ['Duration (Months)', sow.baseline.durationMonths + ' mo', sow.disciplined.durationMonths + ' mo', sow.uncontrolled.durationMonths + ' mo'],
+          ['Delivery Labor Cost', E.formatCurrency(sow.baseline.laborCost, c), E.formatCurrency(sow.disciplined.laborCost, c), E.formatCurrency(sow.uncontrolled.laborCost, c)],
+          ['AI Code Gen Spend', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.aiToolCost, c), E.formatCurrency(sow.uncontrolled.aiCost, c)],
+          ['Platform / QA Enablement', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.enablementCost, c), E.formatCurrency(0, c)],
+          ['Defect / Rework Cost', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.reworkReserve, c), E.formatCurrency(sow.uncontrolled.reworkCost, c)],
+          ['Total Delivery Cost', '<strong>' + E.formatCurrency(sow.baseline.laborCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.disciplined.totalCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.uncontrolled.totalCost, c) + '</strong>'],
+          ['Net Cost Savings', '$0', '<strong style="color:var(--green)">' + E.formatCurrency(sow.disciplined.netSavings, c) + ' (' + sow.disciplined.savingsPct + '%)</strong>', '<strong style="color:var(--red)">' + E.formatCurrency(sow.uncontrolled.netSavings, c) + '</strong>'],
+          ['AI Enablement ROI', '—', '<strong>' + sow.disciplined.roiPct + '%</strong>', '<strong>' + sow.uncontrolled.roiPct + '%</strong>']
+        ];
+        el('comparisonBody').innerHTML = rows.map(function (r) {
+          return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
+        }).join('');
+
+        // Amdahl bars
+        var phaseNames = {
+          spec: 'Spec & Architecture (15%)',
+          coding: 'Implementation / Coding (35%)',
+          review: 'PR Review & Collab (20%)',
+          qa: 'QA & Verification (20%)',
+          release: 'Release & Deploy (10%)'
+        };
+        var barsHtml = '';
+        Object.keys(phaseNames).forEach(function (k) {
+          var b = sow.amdahl.breakdown[k];
+          var basePct = Math.round(b.baselineShare * 1000) / 10;
+          var newPct = Math.round(b.newShare * 1000) / 10;
+          var widthPct = Math.min(100, Math.round((b.newShare / 0.40) * 100));
+          var fillClass = k === 'coding' ? 'bar-fill-green' : 'bar-fill-primary';
+          barsHtml += '<div class="phase-row">' +
+            '<div class="phase-label"><span>' + phaseNames[k] + '</span><span>' + basePct + '% → ' + newPct + '% (' + b.speedup + 'x)</span></div>' +
+            '<div class="bar-track"><div class="' + fillClass + '" style="width:' + widthPct + '%"></div></div>' +
+            '</div>';
+        });
+        el('amdahlBars').innerHTML = barsHtml;
+
+        // Annual benchmark sanity check
+        var bench = E.calculateBenchmarkComparison({
+          teamSize: params.teamSize,
+          annualLoadedCostPerDev: params.monthlyLoadedRate * 12,
+          baselineProjectsPerYear: params.teamSize
+        });
+        el('benchmarkSubtitle').textContent = params.teamSize + '-dev annual run-rate (+30% project model)';
+        var bRows = [
+          ['Projects Shipped / Yr', bench.disciplined.projects + ' (+30%)', bench.uncontrolled.projects + ' (+15% stalled)'],
+          ['Realized Capacity Value', E.formatCurrency(bench.disciplined.realizedValue, c), E.formatCurrency(bench.uncontrolled.realizedValue, c)],
+          ['AI + QA Investment', E.formatCurrency(bench.disciplined.totalInvestment, c), E.formatCurrency(bench.uncontrolled.totalInvestment, c)],
+          ['Escaped Rework Cost', E.formatCurrency(bench.disciplined.reworkCost, c), E.formatCurrency(bench.uncontrolled.reworkCost, c)],
+          ['Net Annual Value', '<strong style="color:var(--green)">' + E.formatCurrency(bench.disciplined.netFinancialValue, c) + '</strong>', '<strong style="color:var(--red)">' + E.formatCurrency(bench.uncontrolled.netFinancialValue, c) + '</strong>'],
+          ['Net ROI', '<strong>' + bench.disciplined.netRoiPct + '%</strong>', '<strong style="color:var(--red)">' + bench.uncontrolled.netRoiPct + '%</strong>']
+        ];
+        el('benchmarkBody').innerHTML = bRows.map(function (r) {
+          return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
+        }).join('');
+
+        // Assumptions
+        el('assumptionsList').innerHTML = sow.decision.sowAssumptions.map(function (a) {
+          return '<li>' + escapeHtml(a) + '</li>';
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function applyPreset(name) {
+        var p = PRESETS[name];
+        if (!p) return;
+        FIELD_IDS.forEach(function (id) {
+          var node = el(id);
+          if (node.type === 'checkbox') {
+            node.checked = Boolean(p[id]);
+          } else {
+            node.value = p[id];
+          }
+        });
+        render();
+      }
+
+      FIELD_IDS.forEach(function (id) {
+        el(id).addEventListener('input', render);
+        el(id).addEventListener('change', render);
+      });
+
+      document.querySelectorAll('[data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyPreset(btn.getAttribute('data-preset'));
+        });
+      });
+
+      el('btnCopyMd').addEventListener('click', function () {
+        if (!latestSow) return;
+        var md = E.generateSowMarkdown(latestSow);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(showToast);
+        }
+      });
+
+      el('btnDownloadMd').addEventListener('click', function () {
+        if (!latestSow) return;
+        var md = E.generateSowMarkdown(latestSow);
+        var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'sow-roi-brief.md';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      function showToast() {
+        var t = el('copyToast');
+        t.classList.remove('hidden');
+        setTimeout(function () { t.classList.add('hidden'); }, 1800);
+      }
+
+      render();
+    }());
+  </script>
+</body>
+</html>

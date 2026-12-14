@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tool 2: TPM Long-Term Process Readiness &amp; AI FinOps Advisor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1>Tool 2: Process Readiness, 6-Month Roadmap &amp; AI FinOps Advisor</h1>
+      <p>Horizon 2 TPM Decision Support — Eliminate Bottlenecks, Scale +30% Projects &amp; Keep Spend &lt;= $350/dev/mo</p>
+    </div>
+    <nav class="nav-links">
+      <a href="../index.html">Hub</a>
+      <a href="sow-roi-estimator.html">SOW Estimator</a>
+      <a href="process-finops-advisor.html" class="active">Process &amp; FinOps Advisor</a>
+      <a href="../docs/SOLUTION_APPROACH.md">TPM Playbook</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="card no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+      <div class="tabs" style="margin:0;">
+        <button type="button" class="tab-btn active" data-tab="diagnostic">Module A: 6-Pillar Readiness &amp; Roadmap</button>
+        <button type="button" class="tab-btn" data-tab="finops">Module B: Cost-Effective AI FinOps &amp; Routing</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btnCopyRoadmap" class="btn-primary">Copy Full Plan (MD)</button>
+        <button type="button" id="btnDownloadRoadmap">Download .md</button>
+        <button type="button" onclick="window.print()">Print / Save PDF</button>
+        <span id="copyToast" class="toast hidden">Copied!</span>
+      </div>
+    </div>
+
+    <!-- MODULE A: PROCESS DIAGNOSTIC -->
+    <div id="tab-diagnostic" class="grid-2">
+      <section class="card no-print">
+        <div class="card-header">
+          <h2>Team &amp; Platform Maturity</h2>
+          <span class="muted">0 = None, 3 = Mature</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="diagTeamSize">Engineering Team Size</label>
+            <input type="number" id="diagTeamSize" min="1" max="500" value="10">
+          </div>
+          <div class="form-group">
+            <label for="kpiAiSpend">Current AI Spend / Dev / Mo ($)</label>
+            <input type="number" id="kpiAiSpend" min="0" step="10" value="420">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="pVerification">1. Automated CI &amp; Changed-Line Coverage: <strong id="lblVerification">1</strong>/3</label>
+          <input type="range" id="pVerification" min="0" max="3" step="1" value="1">
+        </div>
+        <div class="form-group">
+          <label for="pPrControls">2. PR Size Caps (&lt;350 LOC) &amp; Ephemeral Previews: <strong id="lblPrControls">0</strong>/3</label>
+          <input type="range" id="pPrControls" min="0" max="3" step="1" value="0">
+        </div>
+        <div class="form-group">
+          <label for="pGoldenPaths">3. Golden Paths &amp; Context (AGENTS.md / MCP): <strong id="lblGoldenPaths">1</strong>/3</label>
+          <input type="range" id="pGoldenPaths" min="0" max="3" step="1" value="1">
+        </div>
+        <div class="form-group">
+          <label for="pAiGateway">4. Centralized AI Gateway &amp; Spend Caps: <strong id="lblAiGateway">1</strong>/3</label>
+          <input type="range" id="pAiGateway" min="0" max="3" step="1" value="1">
+        </div>
+        <div class="form-group">
+          <label for="pBlastRadius">5. Scoped Agent IDs, Flags &amp; Auto-Rollback: <strong id="lblBlastRadius">1</strong>/3</label>
+          <input type="range" id="pBlastRadius" min="0" max="3" step="1" value="1">
+        </div>
+        <div class="form-group">
+          <label for="pTelemetry">6. AI Provenance &amp; DORA Telemetry: <strong id="lblTelemetry">0</strong>/3</label>
+          <input type="range" id="pTelemetry" min="0" max="3" step="1" value="0">
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
+        <h3 style="margin:0 0 10px; font-size:14px;">Current Monthly Delivery KPIs</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="kpiShippedLift">Shipped Projects Lift (%)</label>
+            <input type="number" id="kpiShippedLift" min="-20" max="100" step="1" value="12">
+          </div>
+          <div class="form-group">
+            <label for="kpiPrWait">PR Review Wait (Hours)</label>
+            <input type="number" id="kpiPrWait" min="1" max="200" step="1" value="34">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="kpiCfr">Change Failure Rate (%)</label>
+            <input type="number" id="kpiCfr" min="0" max="50" step="0.5" value="4.5">
+          </div>
+          <div class="form-group">
+            <label for="kpiRework">Defect Rework (% Eng Time)</label>
+            <input type="number" id="kpiRework" min="0" max="60" step="1" value="14">
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div id="bottleneckBanner" class="banner banner-amber">
+          <div class="banner-title" id="bottleneckTitle">Primary Bottleneck</div>
+          <div id="bottleneckText"></div>
+        </div>
+
+        <div class="grid-cards-3" style="margin-bottom:16px;">
+          <div class="kpi-box">
+            <div class="kpi-label">Platform Readiness</div>
+            <div class="kpi-value" id="diagScore">0 / 100</div>
+            <div class="kpi-sub" id="diagTier">—</div>
+            <div class="bar-track" style="margin-top:8px;">
+              <div id="diagScoreBar" class="bar-fill-primary" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Buy vs. Build Strategy</div>
+            <div class="kpi-value" style="font-size:16px;" id="diagStrategyMode">—</div>
+            <div class="kpi-sub" id="diagStrategyGuidance">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Beyond-Coding Focus</div>
+            <div class="kpi-value" style="font-size:16px;">Compress 65% Non-Coding</div>
+            <div class="kpi-sub">AI for PRDs, test scaffolding, advisory PR pre-review &amp; AI Champions</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Monthly TPM Health &amp; ROI Scorecard</h3>
+            <span class="muted">Targets at Month 6</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Actual</th>
+                <th>Target</th>
+                <th>Status</th>
+                <th>Recommended TPM Action</th>
+              </tr>
+            </thead>
+            <tbody id="scorecardBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Prioritized 6-Month Self-Funding Roadmap</h3>
+            <span class="muted">Ordered by ROI payback &amp; dependency tier</span>
+          </div>
+          <div id="roadmapContainer"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- MODULE B: FINOPS & MODEL ROUTING -->
+    <div id="tab-finops" class="grid-2 hidden">
+      <section class="card no-print">
+        <div class="card-header">
+          <h2>AI FinOps &amp; Routing Controls</h2>
+          <span class="muted">Target &lt;= $350/dev/mo</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="finTeamSize">Team Size (Devs)</label>
+            <input type="number" id="finTeamSize" min="1" max="500" value="10">
+          </div>
+          <div class="form-group">
+            <label for="finWorkdays">Workdays / Month</label>
+            <input type="number" id="finWorkdays" min="10" max="26" value="21">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="finSalary">Annual Loaded Salary ($)</label>
+            <input type="number" id="finSalary" min="20000" step="5000" value="150000">
+          </div>
+          <div class="form-group">
+            <label for="finSeatCost">Base IDE Seat / Dev / Mo ($)</label>
+            <input type="number" id="finSeatCost" min="0" step="5" value="20">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="routingProfile">Model Routing Profile</label>
+          <select id="routingProfile">
+            <option value="balanced_tiered" selected>Balanced Tiered (60% Small / 30% Mid / 10% Frontier)</option>
+            <option value="cost_optimized">Cost-Optimized (75% Small / 20% Mid / 5% Frontier)</option>
+            <option value="all_frontier">Uncontrolled All-Frontier (0% / 0% / 100%)</option>
+            <option value="custom">Custom Tier Mix</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tier1Pct">Tier 1 Small ($4/day) %</label>
+            <input type="number" id="tier1Pct" min="0" max="100" value="60">
+          </div>
+          <div class="form-group">
+            <label for="tier2Pct">Tier 2 Mid ($14/day) %</label>
+            <input type="number" id="tier2Pct" min="0" max="100" value="30">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tier3Pct">Tier 3 Frontier ($60/day) %</label>
+          <input type="number" id="tier3Pct" min="0" max="100" value="10">
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="contextHygiene" checked>
+            Shared Context Hygiene (AGENTS.md + Approved MCP: -25% retry waste)
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <div id="finopsBanner" class="banner banner-green">
+          <div class="banner-title" id="finopsBannerTitle">FinOps Status</div>
+          <div id="finopsBannerSub"></div>
+        </div>
+
+        <div class="grid-cards-4" style="margin-bottom:16px;">
+          <div class="kpi-box">
+            <div class="kpi-label">Monthly Cost / Dev</div>
+            <div class="kpi-value" id="finMonthlyDev">$0</div>
+            <div class="kpi-sub">Target &lt;= $350/mo</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Savings vs. Frontier</div>
+            <div class="kpi-value" id="finSavingsPct">0%</div>
+            <div class="kpi-sub" id="finAnnualSavings">$0 / yr team saved</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">75% Soft / 100% Hard Cap</div>
+            <div class="kpi-value" id="finCaps">$0 / $0</div>
+            <div class="kpi-sub">Per developer monthly alerts</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">60/40 Total vs. Hiring</div>
+            <div class="kpi-value" id="finHiringRatio">0%</div>
+            <div class="kpi-sub">Target &lt; 35% of +30% hiring value</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Monthly Cost Comparison: Selected Routing vs. Uncapped Frontier</h3>
+            <span class="muted">Per-developer monthly spend (seats + tokens)</span>
+          </div>
+          <div class="phase-row">
+            <div class="phase-label"><span>Selected Routing Mix</span><span id="barSelectedLbl">$0/dev/mo</span></div>
+            <div class="bar-track"><div id="barSelected" class="bar-fill-green" style="width:20%"></div></div>
+          </div>
+          <div class="phase-row">
+            <div class="phase-label"><span>Uncapped All-Frontier Baseline</span><span id="barFrontierLbl">$0/dev/mo</span></div>
+            <div class="bar-track"><div class="bar-fill-red" style="width:100%"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>60 / 40 AI Program Budget &amp; Task Routing Matrix</h3>
+            <span class="muted">Annualized team view</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Budget / Routing Layer</th>
+                <th>Allocation / Daily Rate</th>
+                <th>Annual Team Spend</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody id="finopsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../src/core/roi-engine.js"></script>
+  <script>
+    (function () {
+      var E = window.AiRoiEngine;
+      var latestDiag = null;
+      var latestFinops = null;
+
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          el('tab-diagnostic').classList.toggle('hidden', target !== 'diagnostic');
+          el('tab-finops').classList.toggle('hidden', target !== 'finops');
+        });
+      });
+
+      // Module A render
+      var diagInputs = [
+        'diagTeamSize', 'kpiAiSpend', 'pVerification', 'pPrControls', 'pGoldenPaths',
+        'pAiGateway', 'pBlastRadius', 'pTelemetry', 'kpiShippedLift', 'kpiPrWait', 'kpiCfr', 'kpiRework'
+      ];
+
+      function renderDiag() {
+        el('lblVerification').textContent = el('pVerification').value;
+        el('lblPrControls').textContent = el('pPrControls').value;
+        el('lblGoldenPaths').textContent = el('pGoldenPaths').value;
+        el('lblAiGateway').textContent = el('pAiGateway').value;
+        el('lblBlastRadius').textContent = el('pBlastRadius').value;
+        el('lblTelemetry').textContent = el('pTelemetry').value;
+
+        var diag = E.evaluateProcessDiagnostic({
+          teamSize: Number(el('diagTeamSize').value),
+          pillars: {
+            verificationGates: Number(el('pVerification').value),
+            prControls: Number(el('pPrControls').value),
+            goldenPaths: Number(el('pGoldenPaths').value),
+            aiGateway: Number(el('pAiGateway').value),
+            blastRadius: Number(el('pBlastRadius').value),
+            telemetry: Number(el('pTelemetry').value)
+          },
+          kpis: {
+            shippedLiftPct: Number(el('kpiShippedLift').value),
+            prWaitHours: Number(el('kpiPrWait').value),
+            changeFailureRatePct: Number(el('kpiCfr').value),
+            defectReworkPct: Number(el('kpiRework').value),
+            monthlyAiSpendPerDev: Number(el('kpiAiSpend').value)
+          }
+        });
+        latestDiag = diag;
+
+        var banner = el('bottleneckBanner');
+        var hasRed = diag.scorecard.some(function (s) { return s.status === 'RED'; });
+        banner.className = 'banner ' + (hasRed ? 'banner-red' : (diag.readinessScore >= 75 ? 'banner-green' : 'banner-amber'));
+        el('bottleneckTitle').textContent = 'Primary Bottleneck & Priority Focus';
+        el('bottleneckText').textContent = diag.primaryBottleneck;
+
+        el('diagScore').textContent = diag.readinessScore + ' / 100';
+        el('diagTier').textContent = diag.readinessTier;
+        var bar = el('diagScoreBar');
+        bar.style.width = diag.readinessScore + '%';
+        bar.className = diag.readinessScore >= 75 ? 'bar-fill-green' : (diag.readinessScore >= 45 ? 'bar-fill-amber' : 'bar-fill-red');
+
+        el('diagStrategyMode').textContent = diag.deliveryStrategy.mode;
+        el('diagStrategyGuidance').textContent = diag.deliveryStrategy.guidance;
+
+        el('scorecardBody').innerHTML = diag.scorecard.map(function (row) {
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(row.metric) + '</strong></td>' +
+            '<td>' + escapeHtml(row.actual) + '</td>' +
+            '<td>' + escapeHtml(row.target) + '</td>' +
+            '<td><span class="badge badge-' + row.status + '">' + row.status + '</span></td>' +
+            '<td>' + escapeHtml(row.action) + '</td>' +
+            '</tr>';
+        }).join('');
+
+        if (diag.roadmapTiers.length === 0) {
+          el('roadmapContainer').innerHTML = '<p class="muted">All 6 platform pillars are at Level 3 (Mature). Focus on continuous telemetry optimization.</p>';
+        } else {
+          el('roadmapContainer').innerHTML = diag.roadmapTiers.map(function (t) {
+            var itemsHtml = t.items.map(function (item) {
+              return '<li><strong>' + escapeHtml(item.name) + '</strong> (L' + item.currentLevel + '/3 · ' + escapeHtml(item.timeline) + ' · ' + escapeHtml(item.costProfile) + '): ' + escapeHtml(item.roiLever) + '</li>';
+            }).join('');
+            return '<div style="margin-bottom:12px;"><strong>' + escapeHtml(t.title) + '</strong><ul class="list-tight">' + itemsHtml + '</ul></div>';
+          }).join('');
+        }
+      }
+
+      diagInputs.forEach(function (id) {
+        el(id).addEventListener('input', renderDiag);
+        el(id).addEventListener('change', renderDiag);
+      });
+
+      // Module B render
+      var finInputs = [
+        'finTeamSize', 'finWorkdays', 'finSalary', 'finSeatCost',
+        'routingProfile', 'tier1Pct', 'tier2Pct', 'tier3Pct', 'contextHygiene'
+      ];
+
+      el('routingProfile').addEventListener('change', function () {
+        var prof = E.ROUTING_PROFILES[el('routingProfile').value];
+        if (prof) {
+          el('tier1Pct').value = prof.tier1Pct;
+          el('tier2Pct').value = prof.tier2Pct;
+          el('tier3Pct').value = prof.tier3Pct;
+        }
+        renderFinops();
+      });
+
+      ['tier1Pct', 'tier2Pct', 'tier3Pct'].forEach(function (id) {
+        el(id).addEventListener('input', function () {
+          el('routingProfile').value = 'custom';
+        });
+      });
+
+      function renderFinops() {
+        var fin = E.calculateTokenFinOps({
+          teamSize: Number(el('finTeamSize').value),
+          workdaysPerMonth: Number(el('finWorkdays').value),
+          loadedSalaryAnnual: Number(el('finSalary').value),
+          baseSeatCostPerDevMo: Number(el('finSeatCost').value),
+          routingProfile: el('routingProfile').value,
+          tier1Pct: Number(el('tier1Pct').value),
+          tier2Pct: Number(el('tier2Pct').value),
+          tier3Pct: Number(el('tier3Pct').value),
+          contextHygieneEnabled: el('contextHygiene').checked
+        });
+        latestFinops = fin;
+
+        var b = el('finopsBanner');
+        b.className = 'banner ' + (fin.withinTarget350 && fin.budget6040.within35PctRule ? 'banner-green' : 'banner-amber');
+        el('finopsBannerTitle').textContent = fin.withinTarget350
+          ? 'PASS: Within <= $350/dev/mo FinOps Target ($' + fin.monthlyCostPerDev + '/dev/mo)'
+          : 'OVER BUDGET: Exceeds $350/dev/mo Target ($' + fin.monthlyCostPerDev + '/dev/mo)';
+        el('finopsBannerSub').textContent = 'Mix: ' + fin.tierMix.tier1Pct + '% Small / ' + fin.tierMix.tier2Pct + '% Mid / ' + fin.tierMix.tier3Pct + '% Frontier · ' +
+          (fin.contextHygieneEnabled ? 'AGENTS.md + MCP hygiene active (-25% retry overhead)' : 'No shared context hygiene (25% higher token waste)');
+
+        el('finMonthlyDev').textContent = '$' + fin.monthlyCostPerDev;
+        el('finSavingsPct').textContent = fin.savingsPct + '%';
+        el('finAnnualSavings').textContent = E.formatCurrency(fin.annualTeamSavings, 'USD') + ' / yr saved';
+        el('finCaps').textContent = '$' + fin.softAlertCapPerDev + ' / $' + fin.hardCapPerDev;
+        el('finHiringRatio').textContent = fin.budget6040.programPctOfAvoidedHiring + '%';
+
+        var maxBar = Math.max(fin.uncappedFrontierPerDevMo, fin.monthlyCostPerDev, 1);
+        el('barSelectedLbl').textContent = '$' + fin.monthlyCostPerDev + '/dev/mo';
+        el('barFrontierLbl').textContent = '$' + fin.uncappedFrontierPerDevMo + '/dev/mo';
+        el('barSelected').style.width = Math.min(100, Math.round((fin.monthlyCostPerDev / maxBar) * 100)) + '%';
+        el('barSelected').className = fin.withinTarget350 ? 'bar-fill-green' : 'bar-fill-amber';
+
+        var rows = [
+          ['Tier 1: Small / Fast', fin.tierMix.tier1Pct + '% ($4/day)', 'Included in code gen', 'Autocomplete, boilerplate, unit tests, docstrings'],
+          ['Tier 2: Mid-Tier', fin.tierMix.tier2Pct + '% ($14/day)', 'Included in code gen', 'Multi-file features, advisory PR pre-review, PRDs'],
+          ['Tier 3: Frontier', fin.tierMix.tier3Pct + '% ($60/day)', 'Included in code gen', 'Architecture, complex refactoring, deep debugging'],
+          ['<strong>60% Code Generation Budget</strong>', '$' + fin.monthlyCostPerDev + '/dev/mo', '<strong>' + E.formatCurrency(fin.budget6040.codeGenerationAnnual, 'USD') + '/yr</strong>', 'IDE seats + tiered token spend (75%/100% capped)'],
+          ['<strong>40% Platform Safety &amp; QA</strong>', 'Matched 40% split', '<strong>' + E.formatCurrency(fin.budget6040.platformSafetyAnnual, 'USD') + '/yr</strong>', 'CI automation, AI gateway, pre-review, feature flags'],
+          ['<strong>Total AI Program vs. +30% Hiring Value</strong>', fin.budget6040.programPctOfAvoidedHiring + '% of hiring value', '<strong>' + E.formatCurrency(fin.budget6040.totalProgramAnnual, 'USD') + '/yr</strong> vs. ' + E.formatCurrency(fin.budget6040.avoidedHiringValueAnnual, 'USD'), 'Rule of thumb: keep total program < 35% of avoided salaries']
+        ];
+        el('finopsTableBody').innerHTML = rows.map(function (r) {
+          return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
+        }).join('');
+      }
+
+      finInputs.forEach(function (id) {
+        el(id).addEventListener('input', renderFinops);
+        el(id).addEventListener('change', renderFinops);
+      });
+
+      el('btnCopyRoadmap').addEventListener('click', function () {
+        if (!latestDiag || !latestFinops) return;
+        var md = E.generateRoadmapMarkdown(latestDiag, latestFinops);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(function () {
+            var t = el('copyToast');
+            t.classList.remove('hidden');
+            setTimeout(function () { t.classList.add('hidden'); }, 1800);
+          });
+        }
+      });
+
+      el('btnDownloadRoadmap').addEventListener('click', function () {
+        if (!latestDiag || !latestFinops) return;
+        var md = E.generateRoadmapMarkdown(latestDiag, latestFinops);
+        var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'tpm-roadmap-finops-plan.md';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      renderDiag();
+      renderFinops();
+    }());
+  </script>
+</body>
+</html>
