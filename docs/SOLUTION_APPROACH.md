@@ -41,7 +41,7 @@ Use **[Tool 1: SOW Estimator & ROI Workbench](../tools/sow-roi-estimator.html)**
 
 ### 2.1 Four Pricing & Margin Guardrails
 1. **Apply the J-Curve Maturity Haircut:**
-   - **Cold Start (Months 1–3):** Expect **flat or negative net velocity** (learning curve, trial-and-error token loops, PR spikes). **Offer 0% client discount** on SOWs under 3–4 months.
+   - **Cold Start (Months 1–3):** Expect **flat or negative net velocity** (learning curve, trial-and-error token loops, PR spikes). **Offer 0% client discount** on SOWs under 3–4 months, and quote at least the minimum margin-preserving floor whenever J-Curve ramp + enablement costs exceed baseline labor.
    - **Ramping (Months 4–6):** Break-even to ~15%–20% net cycle compression as CI gates and `AGENTS.md` stabilize.
    - **Steady State (Month 6+):** Reliable +20%–30% delivery capacity when beyond-coding AI (specs + test gen + AI pre-review) is active.
 2. **Discount for Codebase & Pipeline Maturity:**
@@ -147,3 +147,16 @@ Track these five numbers monthly. If the first two improve while the bottom thre
 | **Productivity gains vanish into scope creep** | Lock SOW/sprint scope up front and formally pull incremental roadmap projects into the backlog. |
 | **Leadership cancels program during Month 2 J-Curve dip** | Set expectations at kickoff that Months 1–3 are setup/learning; hold a formal pilot gate review at Week 14. |
 | **Coding agents weaken tests or leak secrets** | Enforce scoped non-human agent identities (feature branches only), secret scanning, and review checks on modified test assertions. |
+
+---
+
+## 7. CFO-Grade 4-Stage Phase-Weighted Value Funnel ([Tool 3](../tools/value-funnel-estimator.html))
+
+For executive and CFO reviews, avoid multiplying total developer payroll by a flat coding-speedup percentage. Instead, model how LLM speedups survive the SDLC pipeline:
+
+$$\text{Net Value} = \sum_{p \in \text{SDLC}} \left(N \cdot A_{\text{active}} \cdot W_p \cdot G_p \cdot R_{\text{recapture}} \cdot C_{\text{hr}}\right) + S_{\text{hard}} - C_{\text{rework}}(M) - C_{\text{TCO}}$$
+
+1. **SDLC Phase-Weighted Effort Funnel:** Apply phase-specific AI compression ($G_p$) and weekly active adoption ($A_{\text{active}}$, 50–65% WAU) separately to Coding & Analysis (`34%`), Testing & QA (`20%`), Code Review (`16%`), Specs & Docs (`15%`), and Ops/Maintenance (`15%`).
+2. **Recapture & Maturity Ramp Haircut:** Apply a configurable Productivity Recapture Factor ($R_{\text{recapture}}$, default `50%` per Forrester TEI), a `-10%` risk haircut, and a 3-year adoption ramp (`45%` → `85%` → `100%`).
+3. **Downstream Friction Tax ($C_{\text{rework}}(M)$):** Subtract senior PR review overload and defect/refactoring debt calibrated by `Low` / `Moderate` / `High` CI maturity, exposing pyramid-to-diamond senior review bottlenecks.
+4. **Full-Stack TCO & Dual-Bucket Output:** Price seats, active token overages, CI/PR tooling, training, and governance ($C_{\text{TCO}}$), and separate anti-double-counted **Hard Cash** ($S_{\text{hard}}$: avoided junior hires, contractor reduction, tool consolidation) from **Soft Capacity** (redeployed engineering hours). Compare **Product Org** (3-Yr NPV, Payback, Break-Even WAU %) vs. **IT Services** (T&M revenue erosion vs. Fixed-Price & Outcome Pod margins).

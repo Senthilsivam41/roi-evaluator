@@ -49,6 +49,57 @@
     cost_optimized: { tier1Pct: 75, tier2Pct: 20, tier3Pct: 5, label: 'Cost-Optimized' }
   };
 
+  var DEFAULT_FUNNEL_PHASES = {
+    coding: { label: 'Coding & Analysis', sharePct: 34, compressionPct: 25 },
+    testing: { label: 'Testing & QA', sharePct: 20, compressionPct: 18 },
+    review: { label: 'Code Review & PRs', sharePct: 16, compressionPct: 8 },
+    specs: { label: 'Specs & Documentation', sharePct: 15, compressionPct: 15 },
+    ops: { label: 'Ops, Triage & Maintenance', sharePct: 15, compressionPct: 5 }
+  };
+
+  var FUNNEL_MATURITY_PROFILES = {
+    low: { label: 'Low (Manual QA / Weak CI)', reworkDragPct: 28, seniorReviewExtraPerGenHr: 0.22 },
+    moderate: { label: 'Moderate (Standard CI / Human PRs)', reworkDragPct: 14, seniorReviewExtraPerGenHr: 0.10 },
+    high: { label: 'High (Auto Gates + AI PR Pre-Review)', reworkDragPct: 5, seniorReviewExtraPerGenHr: 0.03 }
+  };
+
+  var FUNNEL_DEFAULTS = {
+    seniorCount: 15,
+    midCount: 20,
+    juniorCount: 15,
+    seniorAnnualCost: 190000,
+    midAnnualCost: 150000,
+    juniorAnnualCost: 110000,
+    annualHoursPerFte: 2000,
+    wauPct: 60,
+    recapturePct: 50,
+    riskHaircutPct: 10,
+    deliveryMaturity: 'moderate',
+    seatCostPerUserMo: 39,
+    tokenOveragePerActiveMo: 140,
+    ciToolingPerUserMo: 35,
+    trainingEnablementAnnual: 30000,
+    governanceAnnual: 20000,
+    avoidedJuniorHires: 2,
+    avoidedContractorAnnual: 60000,
+    toolConsolidationAnnual: 15000,
+    year1RampPct: 45,
+    year2RampPct: 85,
+    year3RampPct: 100,
+    discountRatePct: 10,
+    billableHourlyRate: 150,
+    codingSharePct: 34,
+    testingSharePct: 20,
+    reviewSharePct: 16,
+    specsSharePct: 15,
+    opsSharePct: 15,
+    codingCompPct: 25,
+    testingCompPct: 18,
+    reviewCompPct: 8,
+    specsCompPct: 15,
+    opsCompPct: 5
+  };
+
   function parseStrictNumber(val) {
     if (val === undefined || val === null || typeof val === 'boolean') return NaN;
     if (typeof val === 'string' && val.trim() === '') return NaN;
@@ -428,18 +479,31 @@
       ? roundTo(((baselineLaborCost - uncontrolledLaborCost - uncontrolledReworkCost - uncontrolledAiCost) / uncontrolledAiCost) * 100, 1)
       : 0;
 
-    // Margin protection: never pass > 40-50% of conservative realized savings to client; 0% during cold start
+    // Margin protection: never pass > 40-50% of conservative realized savings to client;
+    // client discounts are ONLY permitted when all GO prerequisites hold.
     var maxPassThroughRatio = pipelineMaturity === 'high' ? 0.50 : 0.40;
-    var safeClientDiscountPct = 0;
-    if (disciplinedSavingsPct > 4 && rolloutStage !== 'cold_start') {
-      safeClientDiscountPct = roundTo(Math.min(12, disciplinedSavingsPct * maxPassThroughRatio), 1);
-    }
     var minMarginPreservingQuote = roundTo(disciplinedTotalCost / marginDivisor, 0);
-    var discountedBaselineQuote = roundTo(baselinePrice * (1 - safeClientDiscountPct / 100), 0);
     var marginAtBaselinePricePct = baselinePrice > 0
       ? roundTo(((baselinePrice - disciplinedTotalCost) / baselinePrice) * 100, 1)
       : 0;
     var requiresCommercialExceptionAtBaseline = baselinePrice < minMarginPreservingQuote;
+    var priceUpliftOverBaselinePct = requiresCommercialExceptionAtBaseline && baselinePrice > 0
+      ? roundTo(((minMarginPreservingQuote - baselinePrice) / baselinePrice) * 100, 1)
+      : 0;
+
+    var canOfferClientDiscount =
+      !requiresCommercialExceptionAtBaseline &&
+      rolloutStage !== 'cold_start' &&
+      pipelineMaturity !== 'low' &&
+      !(baselineDurationMonths <= 3 && pipelineMaturity === 'low') &&
+      !finops.exceedsCap &&
+      disciplinedSavingsPct > 4;
+
+    var safeClientDiscountPct = canOfferClientDiscount
+      ? roundTo(Math.min(12, disciplinedSavingsPct * maxPassThroughRatio), 1)
+      : 0;
+
+    var discountedBaselineQuote = roundTo(baselinePrice * (1 - safeClientDiscountPct / 100), 0);
     var recommendedClientPrice = Math.max(discountedBaselineQuote, minMarginPreservingQuote);
     var projectedGrossMarginPct = recommendedClientPrice > 0
       ? roundTo(((recommendedClientPrice - disciplinedTotalCost) / recommendedClientPrice) * 100, 1)
@@ -447,21 +511,25 @@
 
     // TPM Decision Verdict
     var verdict = 'GO';
-    var headline = 'Commit AI efficiency with platform guardrails';
+    var headline = 'Commit AI efficiency with platform guardrails (up to ' + safeClientDiscountPct + '% client discount)';
     var reasons = [];
+    var discountRationale = '';
 
     if (requiresCommercialExceptionAtBaseline) {
       verdict = 'CAUTION_NO_DISCOUNT';
-      headline = 'Delivery cost exceeds baseline — quote >= ' + formatCurrency(minMarginPreservingQuote, currency) + ' to hold ' + targetMarginPct + '% margin';
+      headline = 'Delivery cost exceeds baseline — 0% discount; quote >= ' + formatCurrency(minMarginPreservingQuote, currency) + ' (+' + priceUpliftOverBaselinePct + '%) to hold ' + targetMarginPct + '% margin';
       reasons.push('Holding baseline price (' + formatCurrency(baselinePrice, currency) + ') yields only ' + marginAtBaselinePricePct + '% margin (below ' + targetMarginPct + '% target) and requires an explicit commercial exception.');
+      discountRationale = 'Offer 0% client discount; quote >= ' + formatCurrency(minMarginPreservingQuote, currency) + ' (+' + priceUpliftOverBaselinePct + '% over baseline) to preserve ' + targetMarginPct + '% target margin.';
     } else if (rolloutStage === 'cold_start' || (baselineDurationMonths <= 3 && pipelineMaturity === 'low')) {
       verdict = 'CAUTION_NO_DISCOUNT';
-      headline = 'Price at 1.0x baseline — J-Curve absorbs early gains';
+      headline = 'Price at 1.0x baseline (0% discount) — J-Curve absorbs early gains';
       reasons.push('Months 1–3 learning curve and PR ramp typically produce flat or negative net velocity.');
+      discountRationale = 'Offer 0% upfront SOW fee discount; hold 1.0x baseline quote (' + formatCurrency(baselinePrice, currency) + ') and reinvest internal capacity into defect prevention.';
     } else if (pipelineMaturity === 'low' || disciplinedSavingsPct <= 4) {
       verdict = 'GO_WITH_GUARDRAILS';
-      headline = 'Internal margin upside only — fund CI/QA before client discounts';
+      headline = 'Internal margin upside only (0% client discount) — fund CI/QA before discounting';
       reasons.push('Low CI/pipeline maturity traps coding speed inside PR review and QA rework queues.');
+      discountRationale = 'Offer 0% upfront client discount; retain internal savings at 1.0x baseline quote (' + formatCurrency(baselinePrice, currency) + ') to fund CI/QA automation.';
     } else {
       reasons.push('Pipeline maturity and rollout stage support ' + roundTo(disciplinedAmdahl.throughputGainPct, 1) + '% theoretical SDLC throughput lift.');
     }
@@ -469,7 +537,8 @@
     if (finops.exceedsCap) {
       if (verdict === 'GO') {
         verdict = 'GO_WITH_GUARDRAILS';
-        headline = 'AI spend exceeds FinOps cap — apply tiered routing or approve exception';
+        headline = 'AI spend exceeds FinOps cap (0% client discount) — enforce tiered routing or approve exception';
+        discountRationale = 'Offer 0% upfront client discount while AI spend exceeds ' + formatCurrency(finops.capPerDevMo, currency) + '/dev/mo; enforce tiered routing before sharing savings.';
       }
       reasons.push('Total AI spend (' + formatCurrency(finops.totalProgramPerDevMo, currency) + '/dev/mo = ' + formatCurrency(finops.codeGenPerDevMo, currency) + ' code gen + ' + formatCurrency(finops.platformQaPerDevMo, currency) + ' platform/QA) exceeds ' + formatCurrency(finops.capPerDevMo, currency) + '/dev/mo cap by ' + finops.overagePct + '%.');
     }
@@ -484,9 +553,11 @@
     if (!beyondCodingEnabled) {
       reasons.push('Enable beyond-coding AI (PRDs, test generation, PR pre-review) to compress the 65% non-coding SDLC phases.');
     }
-    if (safeClientDiscountPct > 0 && !requiresCommercialExceptionAtBaseline) {
-      reasons.push('Pass at most ' + safeClientDiscountPct + '% discount to client (<= ' + (maxPassThroughRatio * 100) + '% of conservative net savings) to protect ' + projectedGrossMarginPct + '% gross margin.');
-    } else if (!requiresCommercialExceptionAtBaseline) {
+    if (canOfferClientDiscount) {
+      reasons.push('Pass at most ' + safeClientDiscountPct + '% discount to client (<= ' + (maxPassThroughRatio * 100) + '% of conservative net savings) while protecting ' + projectedGrossMarginPct + '% gross margin.');
+    } else if (discountRationale) {
+      reasons.push(discountRationale);
+    } else {
       reasons.push('Offer 0% upfront SOW fee discount; reinvest any realized internal capacity into defect prevention.');
     }
 
@@ -548,6 +619,7 @@
       },
       pricing: {
         safeClientDiscountPct: safeClientDiscountPct,
+        priceUpliftOverBaselinePct: priceUpliftOverBaselinePct,
         baselineClientPrice: baselinePrice,
         minMarginPreservingQuote: minMarginPreservingQuote,
         recommendedClientPrice: recommendedClientPrice,
@@ -881,7 +953,9 @@
       '## Commercial & Margin Guidance',
       '- **Baseline Client Price (' + sow.inputs.targetMarginPct + '% target margin):** ' + formatCurrency(sow.pricing.baselineClientPrice, c),
       '- **Minimum Margin-Preserving Quote:** ' + formatCurrency(sow.pricing.minMarginPreservingQuote, c),
-      '- **Max Safe Client Discount:** ' + sow.pricing.safeClientDiscountPct + '%',
+      '- **Max Safe Client Discount:** ' + (sow.pricing.priceUpliftOverBaselinePct > 0
+        ? '0% (+' + sow.pricing.priceUpliftOverBaselinePct + '% margin-preserving uplift over baseline)'
+        : sow.pricing.safeClientDiscountPct + '%'),
       '- **Recommended Client Quote:** ' + formatCurrency(sow.pricing.recommendedClientPrice, c) + ' (Projected Gross Margin: ' + sow.pricing.projectedGrossMarginPct + '%)'
     ];
 
@@ -955,19 +1029,665 @@
     return lines.join('\n');
   }
 
+  /**
+   * Validates inputs for the 4-Stage Phase-Weighted Value Funnel.
+   */
+  function validateFunnelInputs(rawParams) {
+    var p = rawParams || {};
+    var errors = [];
+
+    var sc = parseStrictNumber(p.seniorCount);
+    var mc = parseStrictNumber(p.midCount);
+    var jc = parseStrictNumber(p.juniorCount);
+    if (!Number.isFinite(sc) || !Number.isInteger(sc) || sc < 0) {
+      errors.push({ field: 'seniorCount', message: 'Senior Engineers count must be a whole number >= 0.' });
+    }
+    if (!Number.isFinite(mc) || !Number.isInteger(mc) || mc < 0) {
+      errors.push({ field: 'midCount', message: 'Mid-Level Engineers count must be a whole number >= 0.' });
+    }
+    if (!Number.isFinite(jc) || !Number.isInteger(jc) || jc < 0) {
+      errors.push({ field: 'juniorCount', message: 'Junior Engineers count must be a whole number >= 0.' });
+    }
+    if (Number.isFinite(sc) && Number.isFinite(mc) && Number.isFinite(jc)) {
+      var totalHeadcount = sc + mc + jc;
+      if (totalHeadcount < 1 || totalHeadcount > 5000) {
+        errors.push({ field: 'seniorCount', message: 'Total team size (Senior + Mid + Junior) must be between 1 and 5,000.' });
+      }
+    }
+
+    var sCost = parseStrictNumber(p.seniorAnnualCost);
+    var mCost = parseStrictNumber(p.midAnnualCost);
+    var jCost = parseStrictNumber(p.juniorAnnualCost);
+    if (!Number.isFinite(sCost) || sCost <= 0) {
+      errors.push({ field: 'seniorAnnualCost', message: 'Senior burdened annual cost must be > 0.' });
+    }
+    if (!Number.isFinite(mCost) || mCost <= 0) {
+      errors.push({ field: 'midAnnualCost', message: 'Mid-Level burdened annual cost must be > 0.' });
+    }
+    if (!Number.isFinite(jCost) || jCost <= 0) {
+      errors.push({ field: 'juniorAnnualCost', message: 'Junior burdened annual cost must be > 0.' });
+    }
+
+    var hrs = parseStrictNumber(p.annualHoursPerFte);
+    if (!Number.isFinite(hrs) || hrs < 1000 || hrs > 2600) {
+      errors.push({ field: 'annualHoursPerFte', message: 'Annual hours per FTE must be between 1,000 and 2,600.' });
+    }
+
+    var wau = parseStrictNumber(p.wauPct);
+    if (!Number.isFinite(wau) || wau < 0 || wau > 100) {
+      errors.push({ field: 'wauPct', message: 'Weekly Active Users (WAU %) must be between 0 and 100.' });
+    }
+
+    var recapture = parseStrictNumber(p.recapturePct);
+    if (!Number.isFinite(recapture) || recapture < 0 || recapture > 100) {
+      errors.push({ field: 'recapturePct', message: 'Productivity Recapture Rate (%) must be between 0 and 100.' });
+    }
+
+    var haircut = parseStrictNumber(p.riskHaircutPct);
+    if (!Number.isFinite(haircut) || haircut < 0 || haircut > 60) {
+      errors.push({ field: 'riskHaircutPct', message: 'Risk Haircut (%) must be between 0 and 60.' });
+    }
+
+    var nonNegFields = [
+      ['seatCostPerUserMo', 'Base Seat Cost / User / Mo'],
+      ['tokenOveragePerActiveMo', 'Token Overage / Active User / Mo'],
+      ['ciToolingPerUserMo', 'CI & PR Review Tooling / User / Mo'],
+      ['trainingEnablementAnnual', 'Training & Enablement Annual Spend'],
+      ['governanceAnnual', 'AI Governance & Security Annual Spend'],
+      ['avoidedJuniorHires', 'Avoided Junior Hires (FTEs)'],
+      ['avoidedContractorAnnual', 'Avoided Contractor Spend / Yr'],
+      ['toolConsolidationAnnual', 'Tool Consolidation Savings / Yr']
+    ];
+    for (var i = 0; i < nonNegFields.length; i++) {
+      var nf = nonNegFields[i][0];
+      var nVal = parseStrictNumber(p[nf]);
+      if (!Number.isFinite(nVal) || nVal < 0) {
+        errors.push({ field: nf, message: nonNegFields[i][1] + ' must be 0 or greater.' });
+      }
+    }
+
+    var disc = parseStrictNumber(p.discountRatePct);
+    if (!Number.isFinite(disc) || disc < 0 || disc > 40) {
+      errors.push({ field: 'discountRatePct', message: 'Discount Rate (%) must be between 0 and 40.' });
+    }
+
+    if (p.billableHourlyRate !== undefined) {
+      var bill = parseStrictNumber(p.billableHourlyRate);
+      if (!Number.isFinite(bill) || bill <= 0) {
+        errors.push({ field: 'billableHourlyRate', message: 'Client Billable Rate ($/hr) must be greater than 0.' });
+      }
+    }
+
+    var shareKeys = ['codingSharePct', 'testingSharePct', 'reviewSharePct', 'specsSharePct', 'opsSharePct'];
+    var hasAnyShare = shareKeys.some(function (k) { return p[k] !== undefined; });
+    if (hasAnyShare) {
+      var shareSum = 0;
+      var allSharesValid = true;
+      for (var sIdx = 0; sIdx < shareKeys.length; sIdx++) {
+        var sk = shareKeys[sIdx];
+        var sv = parseStrictNumber(p[sk]);
+        if (!Number.isFinite(sv) || sv < 0 || sv > 100) {
+          errors.push({ field: sk, message: sk + ' must be between 0 and 100.' });
+          allSharesValid = false;
+        } else {
+          shareSum += sv;
+        }
+      }
+      if (allSharesValid && Math.abs(shareSum - 100) > 0.5) {
+        errors.push({ field: 'codingSharePct', message: 'SDLC Phase Allocations must sum to 100% (currently ' + roundTo(shareSum, 1) + '%).' });
+      }
+    }
+
+    var compKeys = ['codingCompPct', 'testingCompPct', 'reviewCompPct', 'specsCompPct', 'opsCompPct'];
+    for (var cIdx = 0; cIdx < compKeys.length; cIdx++) {
+      var ck = compKeys[cIdx];
+      if (p[ck] !== undefined) {
+        var cv = parseStrictNumber(p[ck]);
+        if (!Number.isFinite(cv) || cv < 0 || cv > 80) {
+          errors.push({ field: ck, message: ck + ' compression must be between 0% and 80%.' });
+        }
+      }
+    }
+
+    var rampKeys = ['year1RampPct', 'year2RampPct', 'year3RampPct'];
+    for (var rIdx = 0; rIdx < rampKeys.length; rIdx++) {
+      var rk = rampKeys[rIdx];
+      if (p[rk] !== undefined) {
+        var rv = parseStrictNumber(p[rk]);
+        if (!Number.isFinite(rv) || rv < 0 || rv > 100) {
+          errors.push({ field: rk, message: rk + ' must be between 0% and 100%.' });
+        }
+      }
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors: errors
+    };
+  }
+
+  /**
+   * Computes the 4-Stage Phase-Weighted Value Funnel with Downstream Friction Tax.
+   */
+  function calculatePhaseWeightedFunnel(input, options) {
+    var params = input || {};
+    var opts = options || {};
+    var merged = {};
+    var fKeys = Object.keys(FUNNEL_DEFAULTS);
+    for (var fk = 0; fk < fKeys.length; fk++) {
+      var fKey = fKeys[fk];
+      merged[fKey] = params[fKey] === undefined ? FUNNEL_DEFAULTS[fKey] : params[fKey];
+    }
+
+    var validation = validateFunnelInputs(merged);
+    if (!validation.valid) {
+      var err = new Error('Invalid Funnel input parameters: ' + validation.errors.map(function (e) { return e.message; }).join('; '));
+      err.validationErrors = validation.errors;
+      throw err;
+    }
+
+    var engagementName = (params.engagementName && String(params.engagementName).trim()) || 'Enterprise Engineering AI ROI Funnel';
+    var currency = CURRENCY_CONFIG[params.currency] ? params.currency : 'USD';
+    var commercialMode = params.commercialMode === 'it_services' ? 'it_services' : 'product';
+    var deliveryMaturity = FUNNEL_MATURITY_PROFILES[params.deliveryMaturity] ? params.deliveryMaturity : 'moderate';
+    var maturityProfile = FUNNEL_MATURITY_PROFILES[deliveryMaturity];
+
+    var seniorCount = parseStrictNumber(merged.seniorCount);
+    var midCount = parseStrictNumber(merged.midCount);
+    var juniorCount = parseStrictNumber(merged.juniorCount);
+    var teamSize = seniorCount + midCount + juniorCount;
+
+    var seniorAnnualCost = parseStrictNumber(merged.seniorAnnualCost);
+    var midAnnualCost = parseStrictNumber(merged.midAnnualCost);
+    var juniorAnnualCost = parseStrictNumber(merged.juniorAnnualCost);
+    var annualHoursPerFte = parseStrictNumber(merged.annualHoursPerFte);
+
+    var totalPayroll = roundTo(
+      seniorCount * seniorAnnualCost + midCount * midAnnualCost + juniorCount * juniorAnnualCost,
+      0
+    );
+    var blendedAnnualCost = roundTo(totalPayroll / teamSize, 0);
+    var blendedHourlyRate = roundTo(blendedAnnualCost / annualHoursPerFte, 2);
+    var seniorHourlyRate = roundTo(seniorAnnualCost / annualHoursPerFte, 2);
+    var juniorHourlyRate = roundTo(juniorAnnualCost / annualHoursPerFte, 2);
+    var juniorMidToSeniorRatio = seniorCount > 0
+      ? roundTo((midCount + juniorCount) / seniorCount, 2)
+      : roundTo(midCount + juniorCount, 2);
+
+    var wauPct = parseStrictNumber(merged.wauPct);
+    var recapturePct = parseStrictNumber(merged.recapturePct);
+    var riskHaircutPct = parseStrictNumber(merged.riskHaircutPct);
+
+    var phaseList = [
+      { key: 'coding', label: DEFAULT_FUNNEL_PHASES.coding.label, sharePct: parseStrictNumber(merged.codingSharePct), compressionPct: parseStrictNumber(merged.codingCompPct), wauOverride: params.codingWauPct },
+      { key: 'testing', label: DEFAULT_FUNNEL_PHASES.testing.label, sharePct: parseStrictNumber(merged.testingSharePct), compressionPct: parseStrictNumber(merged.testingCompPct), wauOverride: params.testingWauPct },
+      { key: 'review', label: DEFAULT_FUNNEL_PHASES.review.label, sharePct: parseStrictNumber(merged.reviewSharePct), compressionPct: parseStrictNumber(merged.reviewCompPct), wauOverride: params.reviewWauPct },
+      { key: 'specs', label: DEFAULT_FUNNEL_PHASES.specs.label, sharePct: parseStrictNumber(merged.specsSharePct), compressionPct: parseStrictNumber(merged.specsCompPct), wauOverride: params.specsWauPct },
+      { key: 'ops', label: DEFAULT_FUNNEL_PHASES.ops.label, sharePct: parseStrictNumber(merged.opsSharePct), compressionPct: parseStrictNumber(merged.opsCompPct), wauOverride: params.opsWauPct }
+    ];
+
+    // Stage 1: SDLC Phase-Weighted Effort Funnel
+    var phaseBreakdown = [];
+    var totalGrossSavedHours = 0;
+    var codingAndTestGrossHrs = 0;
+    var reviewSharePct = 16;
+
+    for (var pIdx = 0; pIdx < phaseList.length; pIdx++) {
+      var ph = phaseList[pIdx];
+      var effWau = ph.wauOverride !== undefined ? clamp(ph.wauOverride, 0, 100) : wauPct;
+      var annualPhaseHoursTotal = teamSize * annualHoursPerFte * (ph.sharePct / 100);
+      var activePhaseHours = annualPhaseHoursTotal * (effWau / 100);
+      var grossSavedHours = activePhaseHours * (ph.compressionPct / 100);
+      var grossValueAtBlended = roundTo(grossSavedHours * blendedHourlyRate, 0);
+
+      if (ph.key === 'coding' || ph.key === 'testing') {
+        codingAndTestGrossHrs += grossSavedHours;
+      }
+      if (ph.key === 'review') {
+        reviewSharePct = ph.sharePct;
+      }
+
+      totalGrossSavedHours += grossSavedHours;
+      phaseBreakdown.push({
+        key: ph.key,
+        label: ph.label,
+        sharePct: roundTo(ph.sharePct, 1),
+        compressionPct: roundTo(ph.compressionPct, 1),
+        effectiveWauPct: roundTo(effWau, 1),
+        annualPhaseHoursTotal: roundTo(annualPhaseHoursTotal, 0),
+        grossSavedHours: roundTo(grossSavedHours, 1),
+        grossValue: grossValueAtBlended
+      });
+    }
+
+    var weeksPerYear = annualHoursPerFte / 40;
+    var weeklyHoursSavedPerSeat = roundTo(totalGrossSavedHours / (teamSize * weeksPerYear), 2);
+    var activeSeatCount = teamSize * (wauPct / 100);
+    var weeklyHoursSavedPerActiveUser = activeSeatCount > 0
+      ? roundTo(totalGrossSavedHours / (activeSeatCount * weeksPerYear), 2)
+      : 0;
+    var grossStage1Value = roundTo(totalGrossSavedHours * blendedHourlyRate, 0);
+
+    // Stage 2: Recapture & Risk Haircut
+    var recapturedHours = totalGrossSavedHours * (recapturePct / 100);
+    var riskAdjustedHours = recapturedHours * (1 - riskHaircutPct / 100);
+    var fteCapacityUnlocked = roundTo(riskAdjustedHours / annualHoursPerFte, 2);
+    var stage2RecapturedValue = roundTo(riskAdjustedHours * blendedHourlyRate, 0);
+
+    // Stage 3: Downstream Friction Tax (C_rework) & Senior Review Overload
+    var pyramidLoadFactor = 0.6 + 0.4 * ((midCount + juniorCount) / teamSize);
+    var seniorReviewOverloadHours = codingAndTestGrossHrs * maturityProfile.seniorReviewExtraPerGenHr * pyramidLoadFactor;
+    var seniorReviewDragCost = roundTo(seniorReviewOverloadHours * seniorHourlyRate, 0);
+    var defectRefactorHours = totalGrossSavedHours * (maturityProfile.reworkDragPct / 100) * 0.5;
+    var defectRefactorCost = roundTo(defectRefactorHours * blendedHourlyRate, 0);
+    var frictionTaxCost = seniorReviewDragCost + defectRefactorCost;
+
+    var seniorBaselineReviewHours = seniorCount * annualHoursPerFte * (reviewSharePct / 100);
+    var seniorReviewCapacitySharePct = seniorBaselineReviewHours > 0
+      ? roundTo((seniorReviewOverloadHours / seniorBaselineReviewHours) * 100, 1)
+      : (seniorReviewOverloadHours > 0 ? 100 : 0);
+    var seniorOverloadAlert = seniorReviewCapacitySharePct > 35;
+
+    // Stage 4: Full-Stack TCO & Dual-Bucket Value Output (Anti-Double-Counting)
+    var seatCostPerUserMo = parseStrictNumber(merged.seatCostPerUserMo);
+    var tokenOveragePerActiveMo = parseStrictNumber(merged.tokenOveragePerActiveMo);
+    var ciToolingPerUserMo = parseStrictNumber(merged.ciToolingPerUserMo);
+    var trainingEnablementAnnual = parseStrictNumber(merged.trainingEnablementAnnual);
+    var governanceAnnual = parseStrictNumber(merged.governanceAnnual);
+
+    var seatsAnnual = roundTo(teamSize * seatCostPerUserMo * 12, 0);
+    var tokensAnnual = roundTo(teamSize * (wauPct / 100) * tokenOveragePerActiveMo * 12, 0);
+    var ciToolingAnnual = roundTo(teamSize * ciToolingPerUserMo * 12, 0);
+    var totalTcoAnnual = seatsAnnual + tokensAnnual + ciToolingAnnual + roundTo(trainingEnablementAnnual, 0) + roundTo(governanceAnnual, 0);
+    var monthlyTcoPerDev = roundTo(totalTcoAnnual / (teamSize * 12), 2);
+
+    var avoidedJuniorHires = parseStrictNumber(merged.avoidedJuniorHires);
+    var avoidedContractorAnnual = parseStrictNumber(merged.avoidedContractorAnnual);
+    var toolConsolidationAnnual = parseStrictNumber(merged.toolConsolidationAnnual);
+
+    var claimedAvoidedHireHours = Math.min(riskAdjustedHours, avoidedJuniorHires * annualHoursPerFte);
+    var realizedAvoidedJuniorFtes = roundTo(claimedAvoidedHireHours / annualHoursPerFte, 2);
+    var avoidedHiringCash = roundTo(realizedAvoidedJuniorFtes * juniorAnnualCost, 0);
+    var hardCashValue = roundTo(avoidedHiringCash + avoidedContractorAnnual + toolConsolidationAnnual, 0);
+
+    var redeployedSoftHours = Math.max(0, riskAdjustedHours - claimedAvoidedHireHours);
+    var softCapacityValue = roundTo(redeployedSoftHours * blendedHourlyRate, 0);
+    var grossEconomicValue = hardCashValue + softCapacityValue;
+
+    var steadyStateNetValue = grossEconomicValue - frictionTaxCost - totalTcoAnnual;
+    var hardCashOnlyNetValue = hardCashValue - totalTcoAnnual;
+    var steadyStateRoiPct = totalTcoAnnual > 0
+      ? roundTo((steadyStateNetValue / totalTcoAnnual) * 100, 1)
+      : 0;
+
+    // 3-Year TEI Ramp, NPV & Payback
+    var year1RampPct = parseStrictNumber(merged.year1RampPct);
+    var year2RampPct = parseStrictNumber(merged.year2RampPct);
+    var year3RampPct = parseStrictNumber(merged.year3RampPct);
+    var discountRatePct = parseStrictNumber(merged.discountRatePct);
+    var ramps = [year1RampPct, year2RampPct, year3RampPct];
+
+    var years = [];
+    var npv3Year = 0;
+    var pvBenefits3Year = 0;
+    var pvCosts3Year = 0;
+    var cumCash = -roundTo(trainingEnablementAnnual, 0);
+    var paybackMonths = cumCash >= 0 ? 0 : null;
+
+    for (var yrIdx = 0; yrIdx < 3; yrIdx++) {
+      var yrNum = yrIdx + 1;
+      var rampFrac = ramps[yrIdx] / 100;
+      var yrBenefit = roundTo(grossEconomicValue * rampFrac, 0);
+      var yrFriction = roundTo(frictionTaxCost * rampFrac, 0);
+      var yrTrain = yrNum === 1 ? roundTo(trainingEnablementAnnual, 0) : roundTo(trainingEnablementAnnual * 0.5, 0);
+      var yrTco = roundTo(seatsAnnual + ciToolingAnnual + governanceAnnual + tokensAnnual * rampFrac + yrTrain, 0);
+      var yrNet = yrBenefit - yrFriction - yrTco;
+      var discFactor = Math.pow(1 + discountRatePct / 100, yrNum);
+      var yrPvNet = roundTo(yrNet / discFactor, 0);
+
+      pvBenefits3Year += (yrBenefit - yrFriction) / discFactor;
+      pvCosts3Year += yrTco / discFactor;
+      npv3Year += yrPvNet;
+
+      var recurringTco = yrTco - (yrNum === 1 ? roundTo(trainingEnablementAnnual, 0) : 0);
+      var monthlyNet = (yrBenefit - yrFriction - recurringTco) / 12;
+      if (paybackMonths === null) {
+        if (monthlyNet > 0 && cumCash + monthlyNet * 12 >= 0) {
+          var monthsIntoYear = Math.max(0, -cumCash / monthlyNet);
+          paybackMonths = roundTo(yrIdx * 12 + monthsIntoYear, 1);
+        }
+        cumCash += monthlyNet * 12;
+      }
+
+      years.push({
+        year: yrNum,
+        rampPct: ramps[yrIdx],
+        benefit: yrBenefit,
+        friction: yrFriction,
+        tco: yrTco,
+        netValue: yrNet,
+        pvNetValue: yrPvNet
+      });
+    }
+
+    npv3Year = roundTo(npv3Year, 0);
+    var roi3YearPct = pvCosts3Year > 0
+      ? roundTo(((pvBenefits3Year - pvCosts3Year) / pvCosts3Year) * 100, 1)
+      : 0;
+
+    // Commercial Model Switch: IT Services Contract Economics
+    var billableHourlyRate = parseStrictNumber(merged.billableHourlyRate);
+    var baselineBillableHours = teamSize * annualHoursPerFte * 0.80;
+    var baselineServiceRevenue = roundTo(baselineBillableHours * billableHourlyRate, 0);
+    var netProductiveHoursSaved = Math.max(0, riskAdjustedHours - seniorReviewOverloadHours - defectRefactorHours);
+    var hoursSpent = Math.max(1, baselineBillableHours - netProductiveHoursSaved);
+    var savedShare = baselineBillableHours > 0 ? netProductiveHoursSaved / baselineBillableHours : 0;
+
+    var tmRevenue = roundTo(hoursSpent * billableHourlyRate, 0);
+    var tmRevenueErosion = Math.max(0, baselineServiceRevenue - tmRevenue);
+    var tmDeliveryCost = totalPayroll + totalTcoAnnual;
+    var tmMarginPct = tmRevenue > 0 ? roundTo(((tmRevenue - tmDeliveryCost) / tmRevenue) * 100, 1) : 0;
+
+    var fixedDiscountShare = Math.min(0.05, savedShare * 0.35);
+    var fixedPriceRevenue = roundTo(baselineServiceRevenue * (1 - fixedDiscountShare), 0);
+    var fixedPriceDeliveryCost = roundTo(totalPayroll * (hoursSpent / baselineBillableHours) + totalTcoAnnual, 0);
+    var fixedPriceMarginPct = fixedPriceRevenue > 0
+      ? roundTo(((fixedPriceRevenue - fixedPriceDeliveryCost) / fixedPriceRevenue) * 100, 1)
+      : 0;
+    var fixedEffectiveHourlyRate = roundTo(fixedPriceRevenue / hoursSpent, 2);
+
+    var outcomePodRevenue = roundTo(baselineServiceRevenue + netProductiveHoursSaved * 0.75 * billableHourlyRate, 0);
+    var outcomePodDeliveryCost = totalPayroll + totalTcoAnnual;
+    var outcomePodMarginPct = outcomePodRevenue > 0
+      ? roundTo(((outcomePodRevenue - outcomePodDeliveryCost) / outcomePodRevenue) * 100, 1)
+      : 0;
+    var outcomeEffectiveHourlyRate = roundTo(outcomePodRevenue / hoursSpent, 2);
+
+    var itServices = {
+      billableHourlyRate: billableHourlyRate,
+      baselineBillableHours: roundTo(baselineBillableHours, 0),
+      netProductiveHoursSaved: roundTo(netProductiveHoursSaved, 1),
+      baselineServiceRevenue: baselineServiceRevenue,
+      tm: {
+        revenue: tmRevenue,
+        deliveryCost: tmDeliveryCost,
+        grossMarginPct: tmMarginPct,
+        effectiveHourlyRate: billableHourlyRate,
+        revenueErosion: tmRevenueErosion
+      },
+      fixedPrice: {
+        revenue: fixedPriceRevenue,
+        deliveryCost: fixedPriceDeliveryCost,
+        grossMarginPct: fixedPriceMarginPct,
+        effectiveHourlyRate: fixedEffectiveHourlyRate,
+        marginLiftVsTmPts: roundTo(fixedPriceMarginPct - tmMarginPct, 1)
+      },
+      outcomePod: {
+        revenue: outcomePodRevenue,
+        deliveryCost: outcomePodDeliveryCost,
+        grossMarginPct: outcomePodMarginPct,
+        effectiveHourlyRate: outcomeEffectiveHourlyRate,
+        marginLiftVsTmPts: roundTo(outcomePodMarginPct - tmMarginPct, 1)
+      }
+    };
+
+    var breakEvenWauPct = null;
+    var sensitivity = null;
+
+    if (!opts.skipSensitivity) {
+      var baseClone = Object.assign({}, merged, {
+        engagementName: engagementName,
+        currency: currency,
+        commercialMode: commercialMode,
+        deliveryMaturity: deliveryMaturity
+      });
+
+      var atZero = calculatePhaseWeightedFunnel(Object.assign({}, baseClone, { wauPct: 0 }), { skipSensitivity: true });
+      if (atZero.stage4.steadyStateNetValue >= 0) {
+        breakEvenWauPct = 0;
+      } else {
+        var atFull = calculatePhaseWeightedFunnel(Object.assign({}, baseClone, { wauPct: 100 }), { skipSensitivity: true });
+        if (atFull.stage4.steadyStateNetValue < 0) {
+          breakEvenWauPct = null;
+        } else {
+          var lo = 0;
+          var hi = 100;
+          for (var iter = 0; iter < 22; iter++) {
+            var mid = (lo + hi) / 2;
+            var probe = calculatePhaseWeightedFunnel(Object.assign({}, baseClone, { wauPct: mid }), { skipSensitivity: true });
+            if (probe.stage4.steadyStateNetValue >= 0) {
+              hi = mid;
+            } else {
+              lo = mid;
+            }
+          }
+          breakEvenWauPct = roundTo(hi, 1);
+        }
+      }
+
+      var consRes = calculatePhaseWeightedFunnel(Object.assign({}, baseClone, {
+        wauPct: clamp(wauPct - 15, 20, 100),
+        recapturePct: Math.min(recapturePct, 35),
+        riskHaircutPct: Math.max(riskHaircutPct, 15),
+        deliveryMaturity: 'low'
+      }), { skipSensitivity: true });
+
+      var highRes = calculatePhaseWeightedFunnel(Object.assign({}, baseClone, {
+        wauPct: clamp(Math.max(wauPct + 15, 75), 20, 100),
+        recapturePct: Math.max(recapturePct, 65),
+        riskHaircutPct: Math.min(riskHaircutPct, 5),
+        deliveryMaturity: 'high'
+      }), { skipSensitivity: true });
+
+      sensitivity = {
+        conservative: {
+          label: 'Conservative (Low Maturity)',
+          wauPct: consRes.inputs.wauPct,
+          recapturePct: consRes.inputs.recapturePct,
+          deliveryMaturity: 'low',
+          frictionTaxCost: consRes.stage3.frictionTaxCost,
+          totalTcoAnnual: consRes.stage4.totalTcoAnnual,
+          hardCashValue: consRes.stage4.hardCashValue,
+          steadyStateNetValue: consRes.stage4.steadyStateNetValue,
+          steadyStateRoiPct: consRes.stage4.steadyStateRoiPct,
+          npv3Year: consRes.ramp3Year.npv3Year,
+          paybackMonths: consRes.ramp3Year.paybackMonths
+        },
+        base: {
+          label: 'Base (' + deliveryMaturity.charAt(0).toUpperCase() + deliveryMaturity.slice(1) + ')',
+          wauPct: wauPct,
+          recapturePct: recapturePct,
+          deliveryMaturity: deliveryMaturity,
+          frictionTaxCost: frictionTaxCost,
+          totalTcoAnnual: totalTcoAnnual,
+          hardCashValue: hardCashValue,
+          steadyStateNetValue: steadyStateNetValue,
+          steadyStateRoiPct: steadyStateRoiPct,
+          npv3Year: npv3Year,
+          paybackMonths: paybackMonths
+        },
+        highMaturity: {
+          label: 'High-Maturity (Auto Gates)',
+          wauPct: highRes.inputs.wauPct,
+          recapturePct: highRes.inputs.recapturePct,
+          deliveryMaturity: 'high',
+          frictionTaxCost: highRes.stage3.frictionTaxCost,
+          totalTcoAnnual: highRes.stage4.totalTcoAnnual,
+          hardCashValue: highRes.stage4.hardCashValue,
+          steadyStateNetValue: highRes.stage4.steadyStateNetValue,
+          steadyStateRoiPct: highRes.stage4.steadyStateRoiPct,
+          npv3Year: highRes.ramp3Year.npv3Year,
+          paybackMonths: highRes.ramp3Year.paybackMonths
+        }
+      };
+    }
+
+    return {
+      engagementName: engagementName,
+      currency: currency,
+      commercialMode: commercialMode,
+      deliveryMaturity: deliveryMaturity,
+      inputs: Object.assign({}, merged, {
+        engagementName: engagementName,
+        currency: currency,
+        commercialMode: commercialMode,
+        deliveryMaturity: deliveryMaturity
+      }),
+      workforce: {
+        teamSize: teamSize,
+        seniorCount: seniorCount,
+        midCount: midCount,
+        juniorCount: juniorCount,
+        totalPayroll: totalPayroll,
+        blendedAnnualCost: blendedAnnualCost,
+        blendedHourlyRate: blendedHourlyRate,
+        seniorHourlyRate: seniorHourlyRate,
+        juniorHourlyRate: juniorHourlyRate,
+        juniorMidToSeniorRatio: juniorMidToSeniorRatio
+      },
+      stage1: {
+        phases: phaseBreakdown,
+        totalGrossSavedHours: roundTo(totalGrossSavedHours, 1),
+        weeklyHoursSavedPerSeat: weeklyHoursSavedPerSeat,
+        weeklyHoursSavedPerActiveUser: weeklyHoursSavedPerActiveUser,
+        grossStage1Value: grossStage1Value
+      },
+      stage2: {
+        recapturePct: recapturePct,
+        riskHaircutPct: riskHaircutPct,
+        recapturedHours: roundTo(recapturedHours, 1),
+        riskAdjustedHours: roundTo(riskAdjustedHours, 1),
+        fteCapacityUnlocked: fteCapacityUnlocked,
+        stage2RecapturedValue: stage2RecapturedValue
+      },
+      stage3: {
+        maturityLabel: maturityProfile.label,
+        reworkDragPct: maturityProfile.reworkDragPct,
+        pyramidLoadFactor: roundTo(pyramidLoadFactor, 2),
+        seniorReviewOverloadHours: roundTo(seniorReviewOverloadHours, 1),
+        seniorReviewDragCost: seniorReviewDragCost,
+        defectRefactorHours: roundTo(defectRefactorHours, 1),
+        defectRefactorCost: defectRefactorCost,
+        frictionTaxCost: frictionTaxCost,
+        seniorReviewCapacitySharePct: seniorReviewCapacitySharePct,
+        seniorOverloadAlert: seniorOverloadAlert
+      },
+      stage4: {
+        seatsAnnual: seatsAnnual,
+        tokensAnnual: tokensAnnual,
+        ciToolingAnnual: ciToolingAnnual,
+        trainingEnablementAnnual: roundTo(trainingEnablementAnnual, 0),
+        governanceAnnual: roundTo(governanceAnnual, 0),
+        totalTcoAnnual: totalTcoAnnual,
+        monthlyTcoPerDev: monthlyTcoPerDev,
+        claimedAvoidedHireHours: roundTo(claimedAvoidedHireHours, 1),
+        realizedAvoidedJuniorFtes: realizedAvoidedJuniorFtes,
+        avoidedHiringCash: avoidedHiringCash,
+        avoidedContractorAnnual: roundTo(avoidedContractorAnnual, 0),
+        toolConsolidationAnnual: roundTo(toolConsolidationAnnual, 0),
+        hardCashValue: hardCashValue,
+        redeployedSoftHours: roundTo(redeployedSoftHours, 1),
+        softCapacityValue: softCapacityValue,
+        grossEconomicValue: grossEconomicValue,
+        steadyStateNetValue: steadyStateNetValue,
+        hardCashOnlyNetValue: hardCashOnlyNetValue,
+        steadyStateRoiPct: steadyStateRoiPct
+      },
+      ramp3Year: {
+        discountRatePct: discountRatePct,
+        years: years,
+        npv3Year: npv3Year,
+        roi3YearPct: roi3YearPct,
+        paybackMonths: paybackMonths
+      },
+      itServices: itServices,
+      breakEvenWauPct: breakEvenWauPct,
+      sensitivity: sensitivity
+    };
+  }
+
+  /**
+   * Generates a CFO & Delivery Executive Memo in Markdown from funnel results.
+   */
+  function generateFunnelMarkdown(res) {
+    if (!res) return '';
+    var c = res.currency;
+    var lines = [
+      '# CFO & Delivery ROI Brief: ' + res.engagementName,
+      '',
+      '- **Commercial Mode:** ' + (res.commercialMode === 'it_services' ? 'IT Services / System Integrator' : 'Product Engineering Organization'),
+      '- **Workforce Mix:** ' + res.workforce.teamSize + ' FTEs (' + res.workforce.seniorCount + ' Sr / ' + res.workforce.midCount + ' Mid / ' + res.workforce.juniorCount + ' Jr) · Payroll ' + formatCurrency(res.workforce.totalPayroll, c) + '/yr (Blended ' + formatCurrency(res.workforce.blendedHourlyRate, c) + '/hr)',
+      '- **Adoption & Maturity:** ' + res.inputs.wauPct + '% WAU · ' + res.stage2.recapturePct + '% Recapture · −' + res.stage2.riskHaircutPct + '% Risk Haircut · Maturity `' + res.deliveryMaturity + '`',
+      '- **Break-Even WAU %:** ' + (res.breakEvenWauPct === null ? 'Not achievable at 100% WAU' : res.breakEvenWauPct + '% WAU'),
+      '',
+      '## 4-Stage Value Funnel (Steady-State Annual)',
+      '| Funnel Stage | Hours / Yr | Financial Impact | Notes |',
+      '| :--- | :--- | :--- | :--- |',
+      '| 1. SDLC Phase-Weighted Gross Savings | ' + res.stage1.totalGrossSavedHours + ' hrs | ' + formatCurrency(res.stage1.grossStage1Value, c) + ' | ' + res.stage1.weeklyHoursSavedPerSeat + ' hrs/wk per seat (' + res.stage1.weeklyHoursSavedPerActiveUser + ' hrs/wk active) |',
+      '| 2. Recaptured & Risk-Adjusted Capacity | ' + res.stage2.riskAdjustedHours + ' hrs | ' + formatCurrency(res.stage2.stage2RecapturedValue, c) + ' | ' + res.stage2.fteCapacityUnlocked + ' FTEs unlocked |',
+      '| 3. Downstream Friction Tax (`C_rework`) | −' + roundTo(res.stage3.seniorReviewOverloadHours + res.stage3.defectRefactorHours, 1) + ' hrs | −' + formatCurrency(res.stage3.frictionTaxCost, c) + ' | Senior PR drag ' + formatCurrency(res.stage3.seniorReviewDragCost, c) + ' + Defect/refactor ' + formatCurrency(res.stage3.defectRefactorCost, c) + ' |',
+      '| 4a. All-In AI TCO (`C_TCO`) | — | −' + formatCurrency(res.stage4.totalTcoAnnual, c) + ' | ' + formatCurrency(res.stage4.monthlyTcoPerDev, c) + '/dev/mo (Seats + Tokens + CI + Training + Gov) |',
+      '| **4b. Steady-State Net Value** | — | **' + formatCurrency(res.stage4.steadyStateNetValue, c) + ' (' + res.stage4.steadyStateRoiPct + '% ROI)** | Hard Cash ' + formatCurrency(res.stage4.hardCashValue, c) + ' + Soft Capacity ' + formatCurrency(res.stage4.softCapacityValue, c) + ' |',
+      '',
+      '## Dual-Bucket Value Split (Anti-Double-Counted)',
+      '- **Hard Cash Value (`S_hard`):** ' + formatCurrency(res.stage4.hardCashValue, c) + ' (Avoided Junior Hiring ' + formatCurrency(res.stage4.avoidedHiringCash, c) + ' [' + res.stage4.realizedAvoidedJuniorFtes + ' FTEs] + Contractors ' + formatCurrency(res.stage4.avoidedContractorAnnual, c) + ' + Tool Consolidation ' + formatCurrency(res.stage4.toolConsolidationAnnual, c) + ')',
+      '- **Soft Capacity Value:** ' + formatCurrency(res.stage4.softCapacityValue, c) + ' (' + res.stage4.redeployedSoftHours + ' redeployed eng hrs)',
+      '- **Senior Review Load Alert:** ' + (res.stage3.seniorOverloadAlert ? 'ALERT — ' + res.stage3.seniorReviewCapacitySharePct + '% of senior review capacity consumed by AI PRs' : 'Healthy (' + res.stage3.seniorReviewCapacitySharePct + '% of senior review capacity)'),
+      ''
+    ];
+
+    if (res.commercialMode === 'it_services') {
+      lines.push('## IT Services Contract Economics (@ ' + formatCurrency(res.itServices.billableHourlyRate, c) + '/hr)');
+      lines.push('| Contract Model | Annual Revenue | Delivery Cost | Gross Margin % | Effective $/hr |');
+      lines.push('| :--- | :--- | :--- | :--- | :--- |');
+      lines.push('| Time & Materials (T&M) | ' + formatCurrency(res.itServices.tm.revenue, c) + ' | ' + formatCurrency(res.itServices.tm.deliveryCost, c) + ' | ' + res.itServices.tm.grossMarginPct + '% | ' + formatCurrency(res.itServices.tm.effectiveHourlyRate, c) + ' |');
+      lines.push('| Fixed-Price SOW | ' + formatCurrency(res.itServices.fixedPrice.revenue, c) + ' | ' + formatCurrency(res.itServices.fixedPrice.deliveryCost, c) + ' | ' + res.itServices.fixedPrice.grossMarginPct + '% | ' + formatCurrency(res.itServices.fixedPrice.effectiveHourlyRate, c) + ' |');
+      lines.push('| Outcome-Based AI Pod | ' + formatCurrency(res.itServices.outcomePod.revenue, c) + ' | ' + formatCurrency(res.itServices.outcomePod.deliveryCost, c) + ' | ' + res.itServices.outcomePod.grossMarginPct + '% | ' + formatCurrency(res.itServices.outcomePod.effectiveHourlyRate, c) + ' |');
+      lines.push('- **T&M Revenue at Risk from Task Compression:** ' + formatCurrency(res.itServices.tm.revenueErosion, c) + '/yr');
+    } else {
+      lines.push('## 3-Year TEI Ramp & NPV (@ ' + res.ramp3Year.discountRatePct + '% Discount Rate)');
+      lines.push('- **3-Year NPV:** ' + formatCurrency(res.ramp3Year.npv3Year, c) + ' | **PV ROI:** ' + res.ramp3Year.roi3YearPct + '% | **Payback:** ' + (res.ramp3Year.paybackMonths === null ? '> 36 months' : res.ramp3Year.paybackMonths + ' months'));
+      lines.push('| Year | Ramp % | Gross Value | Friction Tax | All-In TCO | Net Cash Flow | PV Net |');
+      lines.push('| :--- | :--- | :--- | :--- | :--- | :--- | :--- |');
+      for (var y = 0; y < res.ramp3Year.years.length; y++) {
+        var yr = res.ramp3Year.years[y];
+        lines.push('| Year ' + yr.year + ' | ' + yr.rampPct + '% | ' + formatCurrency(yr.benefit, c) + ' | −' + formatCurrency(yr.friction, c) + ' | −' + formatCurrency(yr.tco, c) + ' | ' + formatCurrency(yr.netValue, c) + ' | ' + formatCurrency(yr.pvNetValue, c) + ' |');
+      }
+    }
+
+    if (res.sensitivity) {
+      lines.push('');
+      lines.push('## 3-Scenario Sensitivity Band');
+      lines.push('| Scenario | WAU | Recapture | Maturity | Friction Tax | Steady Net Value | ROI % | Payback |');
+      lines.push('| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |');
+      var bands = [res.sensitivity.conservative, res.sensitivity.base, res.sensitivity.highMaturity];
+      for (var b = 0; b < bands.length; b++) {
+        var s = bands[b];
+        lines.push('| ' + s.label + ' | ' + s.wauPct + '% | ' + s.recapturePct + '% | ' + s.deliveryMaturity + ' | −' + formatCurrency(s.frictionTaxCost, c) + ' | ' + formatCurrency(s.steadyStateNetValue, c) + ' | ' + s.steadyStateRoiPct + '% | ' + (s.paybackMonths === null ? '>36 mo' : s.paybackMonths + ' mo') + ' |');
+      }
+    }
+
+    return lines.join('\n');
+  }
+
   return {
     AI_SPEND_CAP_USD_PER_DEV_MO: AI_SPEND_CAP_USD_PER_DEV_MO,
     CURRENCY_CONFIG: CURRENCY_CONFIG,
     DEFAULT_PHASES: DEFAULT_PHASES,
+    DEFAULT_FUNNEL_PHASES: DEFAULT_FUNNEL_PHASES,
+    FUNNEL_MATURITY_PROFILES: FUNNEL_MATURITY_PROFILES,
     ROUTING_PROFILES: ROUTING_PROFILES,
     formatCurrency: formatCurrency,
     validateSowInputs: validateSowInputs,
+    validateFunnelInputs: validateFunnelInputs,
     calculateAmdahlDelivery: calculateAmdahlDelivery,
     calculateBenchmarkComparison: calculateBenchmarkComparison,
     calculateSowEstimate: calculateSowEstimate,
+    calculatePhaseWeightedFunnel: calculatePhaseWeightedFunnel,
     calculateTokenFinOps: calculateTokenFinOps,
     evaluateProcessDiagnostic: evaluateProcessDiagnostic,
     generateSowMarkdown: generateSowMarkdown,
+    generateFunnelMarkdown: generateFunnelMarkdown,
     generateRoadmapMarkdown: generateRoadmapMarkdown
   };
 }));

@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TPM AI Delivery ROI &amp; Process Improvement Hub</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" href="favicon.ico">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI ROI Toolkit">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="msapplication-TileColor" content="#0f172a">
+  <meta name="msapplication-TileImage" content="icons/icon-144.png">
+  <meta name="msapplication-config" content="browserconfig.xml">
   <link rel="stylesheet" href="tools/styles.css">
 </head>
 <body>
@@ -16,7 +28,10 @@
       <a href="index.html" class="active">Hub</a>
       <a href="tools/sow-roi-estimator.html">Tool 1: SOW Estimator</a>
       <a href="tools/process-finops-advisor.html">Tool 2: Process &amp; FinOps</a>
+      <a href="tools/value-funnel-estimator.html">Tool 3: Value Funnel (CFO)</a>
       <a href="docs/SOLUTION_APPROACH.md">TPM Playbook</a>
+      <button type="button" id="btnInstallApp" class="btn-install no-print">Install App</button>
+      <span id="pwaSyncBadge" class="pwa-sync-pill no-print">PWA</span>
     </nav>
   </header>
 
@@ -44,7 +59,7 @@
       </div>
     </div>
 
-    <div class="grid-cards-3">
+    <div class="grid-cards-2" style="margin-bottom:16px;">
       <div class="card">
         <div class="card-header">
           <h2>Tool 1: SOW ROI Estimator</h2>
@@ -75,6 +90,20 @@
 
       <div class="card">
         <div class="card-header">
+          <h2>Tool 3: Phase-Weighted Value Funnel</h2>
+          <span class="badge badge-GREEN">CFO Model</span>
+        </div>
+        <p>CFO-grade 4-stage ROI model: SDLC phase-weighted effort funnel, 50% recapture &amp; 3-year ramp haircut, downstream friction tax, role-mix senior review load, and dual-bucket Hard Cash vs. Soft Capacity.</p>
+        <ul class="list-tight" style="margin-bottom:16px;">
+          <li>Product Org (3-Yr NPV, Payback) vs. IT Services (T&amp;M vs. Pod)</li>
+          <li>Anti-double-counted Hard Cash vs. Soft Capacity</li>
+          <li>Break-Even WAU % &amp; 3-Scenario Sensitivity Band</li>
+        </ul>
+        <a class="btn btn-primary" href="tools/value-funnel-estimator.html">Open Value Funnel (CFO) →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
           <h2>TPM Solution Playbook</h2>
           <span class="badge badge-GREEN">Reference</span>
         </div>
@@ -94,7 +123,7 @@
         <span class="muted">From the 2026 AI Developer ROI Math Brief</span>
       </div>
       <ol class="list-tight">
-        <li><strong>Never pass J-Curve gains early:</strong> Months 1–3 yield flat or negative net velocity—price short cold-start SOWs at 1.0x baseline.</li>
+        <li><strong>Never pass J-Curve gains early:</strong> Months 1–3 yield flat or negative net velocity—offer 0% client discount on cold-start SOWs and quote &gt;= the minimum margin-preserving floor.</li>
         <li><strong>Fund verification alongside seats:</strong> Unchecked 3x coding causes +91% PR review delays and escaped defects; allocate 40% of AI spend to CI gates, AI pre-review, and QA.</li>
         <li><strong>Attack the 65% non-coding SDLC:</strong> Reaching +30% shipped projects requires AI in PRDs, test scaffolding, legacy comprehension, and release notes.</li>
         <li><strong>Enforce tiered model routing:</strong> Route 60%–75% of routine work to fast/cheap models ($1–$8/day), reserving frontier models ($40–$100/day) for architecture and complex debugging.</li>
@@ -102,5 +131,6 @@
       </ol>
     </div>
   </main>
+  <script src="src/pwa/pwa-client.js"></script>
 </body>
 </html>

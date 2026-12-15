@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tool 2: TPM Long-Term Process Readiness &amp; AI FinOps Advisor</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+  <link rel="icon" href="../favicon.ico">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI ROI Toolkit">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="msapplication-TileColor" content="#0f172a">
+  <meta name="msapplication-TileImage" content="../icons/icon-144.png">
+  <meta name="msapplication-config" content="../browserconfig.xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,7 +28,10 @@
       <a href="../index.html">Hub</a>
       <a href="sow-roi-estimator.html">SOW Estimator</a>
       <a href="process-finops-advisor.html" class="active">Process &amp; FinOps Advisor</a>
+      <a href="value-funnel-estimator.html">Value Funnel (CFO)</a>
       <a href="../docs/SOLUTION_APPROACH.md">TPM Playbook</a>
+      <button type="button" id="btnInstallApp" class="btn-install no-print">Install App</button>
+      <span id="pwaSyncBadge" class="pwa-sync-pill no-print">PWA</span>
     </nav>
   </header>
 
@@ -289,6 +304,7 @@
   </main>
 
   <script src="../src/core/roi-engine.js"></script>
+  <script src="../src/pwa/pwa-client.js"></script>
   <script>
     (function () {
       var E = window.AiRoiEngine;
