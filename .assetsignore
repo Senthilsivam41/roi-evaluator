@@ -1,0 +1,9 @@
+.git
+.gitignore
+LICENSE
+README.md
+tests
+scripts
+node_modules
+wrangler.jsonc
+.assetsignore

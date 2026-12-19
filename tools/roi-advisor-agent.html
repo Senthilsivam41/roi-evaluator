@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guided ROI Advisor</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+  <link rel="icon" href="../favicon.ico">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI ROI Toolkit">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="msapplication-TileColor" content="#0f172a">
+  <meta name="msapplication-TileImage" content="../icons/icon-144.png">
+  <meta name="msapplication-config" content="../browserconfig.xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1>Guided ROI Advisor</h1>
+      <p>Plain-Language Q&amp;A — Answer simple questions and let the verified calculator do the math</p>
+    </div>
+    <nav class="nav-links">
+      <a href="../index.html">Hub</a>
+      <a href="roi-advisor-agent.html" class="active">Ask Advisor</a>
+      <a href="sow-roi-estimator.html">Pricing</a>
+      <a href="process-finops-advisor.html">Readiness</a>
+      <a href="value-funnel-estimator.html">Executive ROI</a>
+      <a href="../docs/SOLUTION_APPROACH.md">Playbook</a>
+      <button type="button" class="btn-glossary no-print" data-open-glossary>Glossary</button>
+      <div class="nav-install-group no-print">
+        <button type="button" id="btnInstallApp" class="btn-install">Install App</button>
+        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" title="Offline Ready" aria-label="Offline Ready"></span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="grid-2">
+      <!-- Left Column: Chat -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Advisor Conversation</h2>
+            <span class="muted" id="modeStatusText">Mode: Guided (offline, no key)</span>
+          </div>
+          <button type="button" id="btnResetChat">Start Over</button>
+        </div>
+
+        <div id="advisorNotice" class="notice hidden"></div>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <div id="chipRow" class="chip-row"></div>
+
+        <form id="chatForm" class="chat-compose">
+          <input type="text" id="chatInput" placeholder="Type your answer or ask e.g. 'what is a person-month?'..." autocomplete="off">
+          <button type="submit" id="btnSend" class="btn-primary">Send</button>
+        </form>
+      </section>
+
+      <!-- Right Column: Settings, Collected Inputs, Result -->
+      <section>
+        <div class="card no-print">
+          <div class="card-header">
+            <h3>Assistant Mode (Offline or Optional Free AI Key)</h3>
+            <span class="muted">AI never guesses numbers</span>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-row">
+              <input type="radio" name="advisorMode" value="offline" id="modeOffline" checked>
+              Guided (offline, no key)
+            </label>
+            <label class="checkbox-row" style="margin-top:6px;">
+              <input type="radio" name="advisorMode" value="byok" id="modeByok">
+              Free LLM (bring your own key)
+            </label>
+          </div>
+
+          <div id="byokPanel" class="hidden">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="llmProvider">Provider</label>
+                <select id="llmProvider">
+                  <option value="gemini" selected>Google Gemini (Free Tier)</option>
+                  <option value="openrouter">OpenRouter (Free Models)</option>
+                  <option value="groq">Groq (Free Tier)</option>
+                  <option value="ollama">Ollama (Local, Free)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="llmModel">Model</label>
+                <input type="text" id="llmModel" value="gemini-2.5-flash-lite">
+              </div>
+            </div>
+
+            <div id="llmBaseUrlWrap" class="form-group hidden">
+              <label for="llmBaseUrl">API Base URL</label>
+              <input type="text" id="llmBaseUrl" value="">
+            </div>
+
+            <div id="llmApiKeyWrap" class="form-group">
+              <label for="llmApiKey">API Key</label>
+              <input type="password" id="llmApiKey" placeholder="Paste your free API key" autocomplete="off">
+            </div>
+
+            <div class="form-row" style="align-items:center;">
+              <label class="checkbox-row">
+                <input type="checkbox" id="rememberKey">
+                Remember on this device
+              </label>
+              <div style="text-align:right;">
+                <button type="button" id="btnClearKey">Clear key</button>
+              </div>
+            </div>
+
+            <p class="formula-note" id="providerHint">
+              <a id="providerKeyLink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free Gemini API key</a>
+              <span id="providerNote"> · Free tier available in Google AI Studio.</span>
+            </p>
+            <p class="formula-note">
+              Key stays in this browser and is sent only to the chosen provider. Free tiers may use prompts to improve models — avoid confidential client names.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Collected Inputs</h3>
+            <span class="muted" id="collectedToolLabel">No tool selected yet</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Input</th>
+                <th>Value</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="collectedBody">
+              <tr><td colspan="3" class="muted">Pick a goal in the chat to begin.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="resultCard" class="card hidden">
+          <div class="card-header">
+            <h3>Calculated Result</h3>
+            <div class="btn-row no-print">
+              <button type="button" id="btnCopyBrief" class="btn-primary">Copy Brief (MD)</button>
+              <button type="button" id="btnDownloadBrief">Download .md</button>
+              <span id="copyToast" class="toast hidden">Copied!</span>
+            </div>
+          </div>
+          <div id="resultHeadline" class="banner banner-green" style="font-weight:700;"></div>
+          <ul id="resultLines" class="list-tight" style="margin-bottom:12px;"></ul>
+          <pre id="resultMarkdown" class="markdown-pre"></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../src/core/roi-engine.js"></script>
+  <script src="../src/agent/llm-client.js"></script>
+  <script src="../src/agent/advisor-agent.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var engine = window.AiRoiEngine;
+      var llmMod = window.AiRoiLlmClient;
+      var advisorMod = window.AiRoiAdvisor;
+
+      var KEY_STORAGE_NAME = 'roi_advisor_byok_key';
+      var SETTINGS_STORAGE_NAME = 'roi_advisor_byok_settings';
+
+      var agent = advisorMod.createAgent({ engine: engine, llm: null });
+      var busy = false;
+      var lastMarkdown = '';
+
+      var chatLogEl = document.getElementById('chatLog');
+      var chipRowEl = document.getElementById('chipRow');
+      var noticeEl = document.getElementById('advisorNotice');
+      var chatFormEl = document.getElementById('chatForm');
+      var chatInputEl = document.getElementById('chatInput');
+      var btnSendEl = document.getElementById('btnSend');
+      var btnResetEl = document.getElementById('btnResetChat');
+      var modeStatusEl = document.getElementById('modeStatusText');
+
+      var modeOfflineEl = document.getElementById('modeOffline');
+      var modeByokEl = document.getElementById('modeByok');
+      var byokPanelEl = document.getElementById('byokPanel');
+      var providerEl = document.getElementById('llmProvider');
+      var modelEl = document.getElementById('llmModel');
+      var baseUrlWrapEl = document.getElementById('llmBaseUrlWrap');
+      var baseUrlEl = document.getElementById('llmBaseUrl');
+      var apiKeyWrapEl = document.getElementById('llmApiKeyWrap');
+      var apiKeyEl = document.getElementById('llmApiKey');
+      var rememberKeyEl = document.getElementById('rememberKey');
+      var btnClearKeyEl = document.getElementById('btnClearKey');
+      var providerKeyLinkEl = document.getElementById('providerKeyLink');
+      var providerNoteEl = document.getElementById('providerNote');
+
+      var collectedToolLabelEl = document.getElementById('collectedToolLabel');
+      var collectedBodyEl = document.getElementById('collectedBody');
+      var resultCardEl = document.getElementById('resultCard');
+      var resultHeadlineEl = document.getElementById('resultHeadline');
+      var resultLinesEl = document.getElementById('resultLines');
+      var resultMarkdownEl = document.getElementById('resultMarkdown');
+      var btnCopyBriefEl = document.getElementById('btnCopyBrief');
+      var btnDownloadBriefEl = document.getElementById('btnDownloadBrief');
+      var copyToastEl = document.getElementById('copyToast');
+
+      function showNotice(text) {
+        if (!text) {
+          noticeEl.textContent = '';
+          noticeEl.classList.add('hidden');
+          return;
+        }
+        noticeEl.textContent = text;
+        noticeEl.classList.remove('hidden');
+      }
+
+      function appendMessage(role, text) {
+        var bubble = document.createElement('div');
+        bubble.className = role === 'user' ? 'msg-user' : 'msg-bot';
+        bubble.textContent = text;
+        chatLogEl.appendChild(bubble);
+        chatLogEl.scrollTop = chatLogEl.scrollHeight;
+      }
+
+      function renderChips(chips) {
+        chipRowEl.textContent = '';
+        if (!Array.isArray(chips)) return;
+        for (var i = 0; i < chips.length; i++) {
+          (function (chip) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'chip';
+            btn.textContent = chip.label;
+            btn.disabled = busy;
+            btn.addEventListener('click', function () {
+              submitUserText(chip.value, chip.label);
+            });
+            chipRowEl.appendChild(btn);
+          }(chips[i]));
+        }
+      }
+
+      function renderCollectedInputs(turn) {
+        var toolId = turn && turn.toolId;
+        var schema = toolId && advisorMod.TOOL_SCHEMAS[toolId];
+        collectedToolLabelEl.textContent = schema ? schema.title : 'No tool selected yet';
+
+        collectedBodyEl.textContent = '';
+        var rows = turn && turn.inputs && Array.isArray(turn.inputs.rows) ? turn.inputs.rows : [];
+        if (rows.length === 0) {
+          var emptyRow = document.createElement('tr');
+          var emptyCell = document.createElement('td');
+          emptyCell.colSpan = 3;
+          emptyCell.className = 'muted';
+          emptyCell.textContent = 'Pick a goal in the chat to begin.';
+          emptyRow.appendChild(emptyCell);
+          collectedBodyEl.appendChild(emptyRow);
+          return;
+        }
+
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var tr = document.createElement('tr');
+
+          var tdLabel = document.createElement('td');
+          tdLabel.textContent = r.label;
+
+          var tdVal = document.createElement('td');
+          if (r.value === undefined) {
+            tdVal.textContent = '—';
+          } else if (typeof r.value === 'boolean') {
+            tdVal.textContent = r.value ? 'Yes' : 'No';
+          } else {
+            tdVal.textContent = String(r.value);
+          }
+
+          var tdStatus = document.createElement('td');
+          if (r.source === 'user') {
+            tdStatus.textContent = '✓ you';
+          } else if (r.source === 'default') {
+            tdStatus.textContent = '~ assumed';
+          } else {
+            tdStatus.textContent = '… missing';
+          }
+
+          tr.appendChild(tdLabel);
+          tr.appendChild(tdVal);
+          tr.appendChild(tdStatus);
+          collectedBodyEl.appendChild(tr);
+        }
+      }
+
+      function renderResult(turn) {
+        if (!turn || turn.phase !== 'done' || !turn.result) {
+          resultCardEl.classList.add('hidden');
+          lastMarkdown = '';
+          return;
+        }
+        resultCardEl.classList.remove('hidden');
+        var sum = turn.result.summary;
+        resultHeadlineEl.textContent = sum.headline;
+
+        resultLinesEl.textContent = '';
+        for (var i = 0; i < sum.lines.length; i++) {
+          var li = document.createElement('li');
+          li.textContent = sum.lines[i];
+          resultLinesEl.appendChild(li);
+        }
+        lastMarkdown = sum.markdown || '';
+        resultMarkdownEl.textContent = lastMarkdown;
+      }
+
+      function setBusy(isBusy) {
+        busy = isBusy;
+        chatInputEl.disabled = isBusy;
+        btnSendEl.disabled = isBusy;
+        var chipBtns = chipRowEl.querySelectorAll('button');
+        for (var i = 0; i < chipBtns.length; i++) {
+          chipBtns[i].disabled = isBusy;
+        }
+      }
+
+      async function submitUserText(value, displayLabel) {
+        if (busy) return;
+        var shown = displayLabel || value;
+        if (!value || !String(value).trim()) return;
+
+        appendMessage('user', shown);
+        chatInputEl.value = '';
+        setBusy(true);
+        showNotice('');
+
+        try {
+          var turn = await agent.handleUserMessage(value);
+          appendMessage('bot', turn.reply);
+          renderChips(turn.chips);
+          renderCollectedInputs(turn);
+          renderResult(turn);
+          if (turn.notice) {
+            showNotice(turn.notice);
+          }
+        } catch (err) {
+          showNotice((err && err.message) || 'Something went wrong; please try again.');
+        } finally {
+          setBusy(false);
+          chatInputEl.focus();
+        }
+      }
+
+      function saveKeyPreference() {
+        var key = apiKeyEl.value.trim();
+        var remember = rememberKeyEl.checked;
+        try {
+          sessionStorage.removeItem(KEY_STORAGE_NAME);
+          localStorage.removeItem(KEY_STORAGE_NAME);
+          if (key) {
+            if (remember) {
+              localStorage.setItem(KEY_STORAGE_NAME, key);
+            } else {
+              sessionStorage.setItem(KEY_STORAGE_NAME, key);
+            }
+          }
+          localStorage.setItem(SETTINGS_STORAGE_NAME, JSON.stringify({
+            provider: providerEl.value,
+            model: modelEl.value.trim(),
+            baseUrl: baseUrlEl.value.trim(),
+            remember: remember
+          }));
+        } catch (_e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function syncProviderUi(resetModelAndUrl) {
+        var pid = providerEl.value;
+        var preset = llmMod.PROVIDER_PRESETS[pid] || llmMod.PROVIDER_PRESETS.gemini;
+        if (resetModelAndUrl) {
+          modelEl.value = preset.defaultModel;
+          baseUrlEl.value = preset.baseUrl;
+        }
+        baseUrlWrapEl.classList.toggle('hidden', pid === 'gemini');
+        apiKeyWrapEl.classList.toggle('hidden', !preset.requiresKey);
+        if (preset.keyUrl) {
+          providerKeyLinkEl.href = preset.keyUrl;
+          providerKeyLinkEl.textContent = 'Get a free ' + pid.charAt(0).toUpperCase() + pid.slice(1) + ' key';
+          providerKeyLinkEl.classList.remove('hidden');
+        } else {
+          providerKeyLinkEl.classList.add('hidden');
+        }
+        providerNoteEl.textContent = preset.note ? ' · ' + preset.note : '';
+      }
+
+      function applyLlmConfig() {
+        var isByok = modeByokEl.checked;
+        byokPanelEl.classList.toggle('hidden', !isByok);
+
+        if (!isByok) {
+          agent.setLlm(null);
+          modeStatusEl.textContent = 'Mode: Guided (offline, no key)';
+          showNotice('');
+          return;
+        }
+
+        var pid = providerEl.value;
+        var preset = llmMod.PROVIDER_PRESETS[pid] || llmMod.PROVIDER_PRESETS.gemini;
+        var key = apiKeyEl.value.trim();
+        var model = modelEl.value.trim() || preset.defaultModel;
+        var baseUrl = baseUrlEl.value.trim() || preset.baseUrl;
+
+        saveKeyPreference();
+
+        if (preset.requiresKey && !key) {
+          agent.setLlm(null);
+          modeStatusEl.textContent = 'Mode: Free LLM (enter API key to activate; offline fallback active)';
+          return;
+        }
+
+        try {
+          var client = llmMod.createLlmClient({
+            provider: pid,
+            apiKey: key,
+            model: model,
+            baseUrl: baseUrl
+          });
+          agent.setLlm(client);
+          modeStatusEl.textContent = 'Mode: Free LLM (' + pid + ' · ' + model + ')';
+          showNotice('');
+        } catch (err) {
+          agent.setLlm(null);
+          showNotice((err && err.message) || 'Could not configure LLM client.');
+        }
+      }
+
+      function loadStoredSettings() {
+        try {
+          var savedSettingsRaw = localStorage.getItem(SETTINGS_STORAGE_NAME);
+          if (savedSettingsRaw) {
+            var s = JSON.parse(savedSettingsRaw);
+            if (s && s.provider && llmMod.PROVIDER_PRESETS[s.provider]) {
+              providerEl.value = s.provider;
+              syncProviderUi(true);
+              if (s.model) modelEl.value = s.model;
+              if (s.baseUrl) baseUrlEl.value = s.baseUrl;
+              rememberKeyEl.checked = Boolean(s.remember);
+            }
+          } else {
+            syncProviderUi(true);
+          }
+
+          var storedKey = sessionStorage.getItem(KEY_STORAGE_NAME) || localStorage.getItem(KEY_STORAGE_NAME) || '';
+          if (storedKey) {
+            apiKeyEl.value = storedKey;
+          }
+        } catch (_e) {
+          syncProviderUi(true);
+        }
+      }
+
+      function startConversation() {
+        chatLogEl.textContent = '';
+        showNotice('');
+        var initial = agent.start();
+        appendMessage('bot', initial.reply);
+        renderChips(initial.chips);
+        renderCollectedInputs(initial);
+        renderResult(initial);
+      }
+
+      chatFormEl.addEventListener('submit', function (event) {
+        event.preventDefault();
+        submitUserText(chatInputEl.value);
+      });
+
+      btnResetEl.addEventListener('click', function () {
+        startConversation();
+      });
+
+      modeOfflineEl.addEventListener('change', applyLlmConfig);
+      modeByokEl.addEventListener('change', applyLlmConfig);
+      providerEl.addEventListener('change', function () {
+        syncProviderUi(true);
+        applyLlmConfig();
+      });
+      modelEl.addEventListener('change', applyLlmConfig);
+      baseUrlEl.addEventListener('change', applyLlmConfig);
+      apiKeyEl.addEventListener('input', applyLlmConfig);
+      rememberKeyEl.addEventListener('change', applyLlmConfig);
+
+      btnClearKeyEl.addEventListener('click', function () {
+        apiKeyEl.value = '';
+        rememberKeyEl.checked = false;
+        try {
+          sessionStorage.removeItem(KEY_STORAGE_NAME);
+          localStorage.removeItem(KEY_STORAGE_NAME);
+        } catch (_e) {
+          // Ignore
+        }
+        applyLlmConfig();
+      });
+
+      btnCopyBriefEl.addEventListener('click', function () {
+        if (!lastMarkdown) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastMarkdown).then(function () {
+            copyToastEl.classList.remove('hidden');
+            setTimeout(function () { copyToastEl.classList.add('hidden'); }, 1800);
+          });
+        }
+      });
+
+      btnDownloadBriefEl.addEventListener('click', function () {
+        if (!lastMarkdown) return;
+        var blob = new Blob([lastMarkdown], { type: 'text/markdown;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'roi-advisor-brief.md';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      loadStoredSettings();
+      applyLlmConfig();
+      startConversation();
+    }());
+  </script>
+  <script src="../src/ui/glossary.js"></script>
+  <script src="../src/pwa/pwa-client.js"></script>
+</body>
+</html>
