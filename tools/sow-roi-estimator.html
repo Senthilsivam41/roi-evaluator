@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tool 1: TPM Short-Term SOW Estimator &amp; AI ROI Workbench</title>
+  <title>Tool 1: Project Pricing &amp; AI Cost Estimator (SOW)</title>
   <link rel="manifest" href="../manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
   <link rel="icon" href="../favicon.ico">
@@ -18,49 +18,74 @@
   <meta name="msapplication-config" content="../browserconfig.xml">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <header class="topbar">
+<body class="simple-mode" data-audience="internal" data-print-mode="internal">
+  <header class="topbar no-print">
     <div class="topbar-brand">
-      <h1>Tool 1: Short-Term SOW Estimator &amp; AI ROI Workbench</h1>
-      <p>Horizon 1 TPM Decision Support — Margin Protection, J-Curve Adjustments &amp; Amdahl SDLC Realism</p>
+      <h1>Tool 1: Project Pricing &amp; AI Cost Estimator (SOW)</h1>
+      <p>Price client projects safely — accounts for the early learning dip, testing quality, and real AI costs</p>
     </div>
     <nav class="nav-links">
       <a href="../index.html">Hub</a>
-      <a href="sow-roi-estimator.html" class="active">SOW Estimator</a>
-      <a href="process-finops-advisor.html">Process &amp; FinOps Advisor</a>
-      <a href="value-funnel-estimator.html">Value Funnel (CFO)</a>
-      <a href="../docs/SOLUTION_APPROACH.md">TPM Playbook</a>
-      <button type="button" id="btnInstallApp" class="btn-install no-print">Install App</button>
-      <span id="pwaSyncBadge" class="pwa-sync-pill no-print">PWA</span>
+      <a href="roi-advisor-agent.html">Ask Advisor</a>
+      <a href="sow-roi-estimator.html" class="active">Pricing</a>
+      <a href="process-finops-advisor.html">Readiness</a>
+      <a href="value-funnel-estimator.html">Executive ROI</a>
+      <a href="../docs/SOLUTION_APPROACH.md">Playbook</a>
+      <button type="button" class="btn-glossary no-print" data-open-glossary>Glossary</button>
+      <div class="nav-install-group no-print">
+        <button type="button" id="btnInstallApp" class="btn-install">Install App</button>
+        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" role="img" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncText" class="sr-only">Offline Ready</span>
+      </div>
     </nav>
   </header>
 
-  <main class="container">
-    <div class="card no-print">
+  <main class="container app-container">
+    <div class="card no-print sample-scenarios">
       <div class="card-header">
         <div>
-          <h3>Quick Demo Presets</h3>
-          <span class="muted">Load realistic SOW profiles or customize parameters below</span>
+          <h3>Quick Sample Scenarios</h3>
+          <span class="muted">Pick a typical project to see how the numbers work, or adjust your own details below</span>
         </div>
-        <div class="btn-row">
-          <button type="button" class="btn-preset" data-preset="benchmark">10-Dev Brief Benchmark (Illustrative &gt;$350 Cap)</button>
-          <button type="button" class="btn-preset" data-preset="legacy_cold">Legacy Fixed-Bid SOW (Cold Start)</button>
-          <button type="button" class="btn-preset" data-preset="modern_steady">Modern Product Expansion (Steady State)</button>
+        <div class="flex-wrap-center gap-10">
+          <div class="mode-toggle" role="group" aria-label="View complexity">
+            <button type="button" class="mode-btn active" data-view-mode="simple">Simple View</button>
+            <button type="button" class="mode-btn" data-view-mode="detailed">Detailed View</button>
+          </div>
         </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-preset" data-preset="benchmark" aria-pressed="false">10-Dev Annual Benchmark (Over $350 AI Cap)</button>
+        <button type="button" class="btn-preset active" data-preset="legacy_cold" aria-pressed="true">Older Legacy Project (Just Starting AI)</button>
+        <button type="button" class="btn-preset" data-preset="modern_steady" aria-pressed="false">Modern Product Expansion (Experienced Team)</button>
       </div>
     </div>
 
     <div class="grid-2">
       <!-- Left Column: Inputs -->
-      <section class="card no-print">
+      <section class="card no-print input-form-panel">
         <div class="card-header">
-          <h2>SOW Parameters</h2>
-          <span class="muted">Live calculation</span>
+          <div class="flex-wrap-center gap-8">
+            <h2>Your Project Details</h2>
+            <span id="sampleDataBadge" class="sample-pill">Sample Data Active</span>
+          </div>
+          <button type="button" id="btnClearInputs" class="btn-link-subtle">Clear Inputs</button>
         </div>
 
         <div class="form-group">
-          <label for="sowName">SOW / Engagement Name</label>
-          <input type="text" id="sowName" value="Modern Platform Expansion">
+          <label for="sowName">Project / Contract Name</label>
+          <input type="text" id="sowName" value="Legacy Core Billing Upgrade (Cold Start)">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientName">Client Name <span class="muted">(optional)</span></label>
+            <input type="text" id="clientName" placeholder="e.g. Acme Financial">
+          </div>
+          <div class="form-group">
+            <label for="kickoffDate">Target Kickoff <span class="muted">(optional)</span></label>
+            <input type="text" id="kickoffDate" placeholder="e.g. Jan 15, 2027">
+          </div>
         </div>
 
         <div class="form-row">
@@ -74,184 +99,324 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="baselineEffortPM">Baseline Effort (Person-Mo)</label>
-            <input type="number" id="baselineEffortPM" min="1" max="500" step="1" value="48">
+            <label for="baselineEffortPM">Total Work Without AI (Person-Mo)</label>
+            <input type="number" id="baselineEffortPM" min="1" max="500" step="1" value="14">
+            <div class="field-hint">Example: 4 people × 3.5 months = 14</div>
+            <div id="effortDurationHint" class="field-hint text-primary fw-600"></div>
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="teamSize">Team Size (Devs)</label>
-            <input type="number" id="teamSize" min="1" max="200" step="1" value="8">
+            <label for="teamSize">Team Size (Developers)</label>
+            <input type="number" id="teamSize" min="1" max="200" step="1" value="4">
           </div>
           <div class="form-group">
-            <label for="monthlyLoadedRate">Loaded Cost / Dev / Mo</label>
+            <label for="monthlyLoadedRate">Full Monthly Cost / Dev</label>
             <input type="number" id="monthlyLoadedRate" min="100" step="100" value="12500">
+            <div class="field-hint">Salary + benefits + overhead</div>
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="targetMarginPct">Target Gross Margin (%)</label>
-            <input type="number" id="targetMarginPct" min="0" max="65" step="1" value="25">
-          </div>
-          <div class="form-group">
-            <label for="riskContingencyPct">Rework Contingency (%)</label>
-            <input type="number" id="riskContingencyPct" min="0" max="40" step="1" value="10">
-          </div>
-        </div>
-
-        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
+        <hr class="divider">
 
         <div class="form-row">
           <div class="form-group">
-            <label for="codebaseType">Codebase Profile</label>
+            <label for="codebaseType">Code Condition</label>
             <select id="codebaseType">
-              <option value="greenfield">Greenfield (1.0x)</option>
-              <option value="modern" selected>Modern Modular (0.90x)</option>
-              <option value="legacy">Legacy / Monolith (0.72x)</option>
+              <option value="greenfield">Brand-new project (1.0x)</option>
+              <option value="modern">Modern &amp; well-organized (0.90x)</option>
+              <option value="legacy" selected>Older / legacy system (0.72x)</option>
             </select>
+            <div class="field-hint">Older code slows AI down</div>
           </div>
           <div class="form-group">
-            <label for="pipelineMaturity">CI / Test Automation</label>
+            <label for="pipelineMaturity">Automated Testing &amp; Checks</label>
             <select id="pipelineMaturity">
-              <option value="high">High (Auto CI + Pre-Review)</option>
-              <option value="medium" selected>Medium (Basic CI)</option>
-              <option value="low">Low (Manual QA / Weak CI)</option>
+              <option value="high">Strong — automated tests &amp; checks</option>
+              <option value="medium">Basic — some automation</option>
+              <option value="low" selected>Weak — mostly manual testing</option>
             </select>
+            <div class="field-hint">Catches AI bugs before review</div>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="rolloutStage">Team AI Rollout Stage (J-Curve)</label>
+          <label for="rolloutStage">Team's AI Experience (Learning Curve)</label>
           <select id="rolloutStage">
-            <option value="cold_start">Months 1–3: Cold Start (J-Curve Dip)</option>
-            <option value="ramping" selected>Months 4–6: Ramping (Break-Even)</option>
-            <option value="steady_state">Month 6+: Steady State (Mature)</option>
+            <option value="cold_start" selected>Just starting (Months 1–3 — learning dip)</option>
+            <option value="ramping">Getting comfortable (Months 4–6)</option>
+            <option value="steady_state">Experienced (6+ months)</option>
           </select>
+          <div class="field-hint">Months 1–3 typically bring a learning dip with flat or slower net speed</div>
         </div>
 
-        <div class="form-group">
-          <label for="codingSpeedup">Raw AI Coding Speedup: <strong id="codingSpeedupLabel">3.0x</strong></label>
-          <input type="range" id="codingSpeedup" min="1.0" max="5.0" step="0.1" value="3.0">
-          <div class="range-meta"><span>1.0x (No AI)</span><span>3.0x (Brief Target)</span><span>5.0x</span></div>
-        </div>
+        <details id="advancedSowPanel" class="advanced-panel">
+          <summary>Advanced Pricing &amp; AI Tuning (smart defaults pre-filled)</summary>
 
-        <div class="form-group">
-          <label class="checkbox-row">
-            <input type="checkbox" id="beyondCodingEnabled" checked>
-            Enable Beyond-Coding AI (PRDs, Test Gen, AI Pre-Review)
-          </label>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="aiCostPerDevMo">Code Gen Spend / Dev / Mo (60% share -&gt; $210 = $350 total)</label>
-            <input type="number" id="aiCostPerDevMo" min="0" step="10" value="210">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="targetMarginPct">Target Profit Margin (%)</label>
+              <input type="number" id="targetMarginPct" min="0" max="65" step="1" value="25">
+            </div>
+            <div class="form-group">
+              <label for="riskContingencyPct">Safety Buffer for Rework (%)</label>
+              <input type="number" id="riskContingencyPct" min="0" max="40" step="1" value="15">
+            </div>
           </div>
-          <div class="form-group">
-            <label for="enablementSplitPct">Platform/QA Budget Split (%)</label>
-            <input type="number" id="enablementSplitPct" min="0" max="70" step="5" value="40">
-          </div>
-        </div>
 
-        <div id="finopsStrip" class="finops-chip">
-          <span id="finopsStripText">Total AI/Dev/Mo: $350 (60/40)</span>
-          <span id="finopsStripBadge" class="badge badge-GREEN">PASS &lt;= $350</span>
-        </div>
+          <div class="form-group">
+            <label for="codingSpeedup">Expected Coding-Only Speedup: <strong id="codingSpeedupLabel">3.0x</strong></label>
+            <input type="range" id="codingSpeedup" min="1.0" max="5.0" step="0.1" value="3.0">
+            <div class="range-meta"><span>1.0x (No AI)</span><span>3.0x (Typical)</span><span>5.0x</span></div>
+            <div class="field-hint">Applies only to the 35% of time spent typing code</div>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-row">
+              <input type="checkbox" id="beyondCodingEnabled">
+              Also use AI for specs, test writing &amp; code pre-checks
+            </label>
+            <div class="field-hint">Helps speed up the other 65% of project work outside typing code</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="aiCostPerDevMo">AI Coding Tool Spend / Dev / Mo</label>
+              <input type="number" id="aiCostPerDevMo" min="0" step="10" value="210">
+              <div class="field-hint">60% share ($210 coding = $350 total)</div>
+            </div>
+            <div class="form-group">
+              <label for="enablementSplitPct">Testing &amp; Safety Budget Split (%)</label>
+              <input type="number" id="enablementSplitPct" min="0" max="70" step="5" value="40">
+              <div class="field-hint">Recommended: 40% for QA &amp; safety</div>
+            </div>
+          </div>
+
+          <div id="finopsStrip" class="finops-chip">
+            <span id="finopsStripText">Total AI/Dev/Mo: $350 (60/40)</span>
+            <span id="finopsStripBadge" class="badge badge-GREEN">PASS ≤ $350</span>
+          </div>
+        </details>
       </section>
 
       <!-- Right Column: Outputs -->
-      <section>
-        <div id="validationBanner" class="validation-box hidden">
-          <strong>Invalid Commercial Inputs — Fix highlighted fields before exporting or quoting:</strong>
+      <section class="results-panel">
+        <!-- Print-Only Executive Memo Header -->
+        <div class="print-only memo-header">
+          <div>
+            <h1>AI Delivery ROI &amp; Approval Memo</h1>
+            <div>Project: <strong id="print-project-name">Legacy Core Billing Upgrade (Cold Start)</strong></div>
+          </div>
+          <div class="memo-meta">
+            <div>Date: <span id="print-date"></span></div>
+            <div>Mode: <span id="print-audience">Internal Delivery Review</span></div>
+          </div>
+        </div>
+
+        <!-- Report Audience Split Bar -->
+        <div class="audience-bar no-print">
+          <div class="flex-wrap-center gap-10">
+            <strong class="text-sm">Report Audience:</strong>
+            <div class="mode-toggle" role="group" aria-label="Report audience">
+              <button type="button" class="mode-btn active" data-audience-btn="internal">Internal (Delivery Leadership)</button>
+              <button type="button" class="mode-btn" data-audience-btn="client">Client SOW (External Safe)</button>
+            </div>
+          </div>
+          <span class="muted" id="audienceHint">Step 1: Pre-approve margin, floor &amp; risk internally → Step 2: Switch to Client SOW to export</span>
+        </div>
+
+        <div id="validationBanner" class="validation-box hidden no-print" role="alert">
+          <strong>Please fix these highlighted numbers before quoting:</strong>
           <ul id="validationList" class="list-tight"></ul>
         </div>
 
-        <div id="decisionBanner" class="banner banner-green">
+        <!-- Internal Decision Banner -->
+        <div id="decisionBanner" class="banner banner-red internal-only">
           <div class="banner-title" id="verdictTitle">Loading...</div>
-          <div id="verdictHeadline" class="muted" style="color:inherit; font-size:13.5px;"></div>
+          <div id="verdictHeadline" class="muted text-inherit text-md"></div>
           <ul id="verdictReasons" class="list-tight"></ul>
         </div>
 
-        <div id="commercialExceptionBox" class="banner banner-amber hidden">
-          <div class="banner-title">Commercial Exception Required at Baseline Price</div>
-          <div id="commercialExceptionText" style="font-size:13px;"></div>
+        <div id="commercialExceptionBox" class="banner banner-amber hidden internal-only">
+          <div class="banner-title">Special Price Approval Needed at Standard Quote</div>
+          <div id="commercialExceptionText" class="text-sm"></div>
         </div>
 
-        <div class="grid-cards-4" style="margin-bottom:16px;">
+        <!-- Client-Safe Executive Summary Banner -->
+        <div id="clientSummaryBanner" class="banner banner-green client-only">
+          <div class="banner-title">AI-Accelerated Delivery Proposal Summary</div>
+          <div id="clientSummaryText" class="text-md"></div>
+        </div>
+
+        <!-- Internal KPI Grid -->
+        <div class="grid-cards-4 kpi-grid internal-only mb-16">
           <div class="kpi-box">
-            <div class="kpi-label">Amdahl SDLC Lift</div>
+            <div class="kpi-label">Overall Delivery Speedup</div>
             <div class="kpi-value" id="kpiThroughput">+0%</div>
             <div class="kpi-sub" id="kpiCycleTime">Cycle time: 1.0x</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">Disciplined Savings</div>
+            <div class="kpi-label">Net Cost Savings</div>
             <div class="kpi-value" id="kpiSavings">$0</div>
-            <div class="kpi-sub" id="kpiSavingsPct">0% vs. baseline labor</div>
+            <div class="kpi-sub" id="kpiSavingsPct">0% vs. no-AI labor</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">Recommended Quote</div>
+            <div class="kpi-label">Recommended Client Price</div>
             <div class="kpi-value" id="kpiQuotePrice">$0</div>
             <div class="kpi-sub" id="kpiDiscountSub">Discount: 0% | Min Margin: $0</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">Projected Margin</div>
+            <div class="kpi-label">Expected Profit Margin</div>
             <div class="kpi-value" id="kpiMargin">0%</div>
             <div class="kpi-sub" id="kpiTargetMargin">Target: 25%</div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h3>Scenario Comparison: Baseline vs. Disciplined AI vs. Uncontrolled Brute-Force</h3>
-            <div class="btn-row no-print">
-              <button type="button" id="btnCopyMd" class="btn-primary">Copy SOW Brief (MD)</button>
+        <!-- Client-Safe KPI Grid (no internal labor cost, floor, or margin) -->
+        <div class="grid-cards-4 kpi-grid client-only mb-16">
+          <div class="kpi-box">
+            <div class="kpi-label">Estimated Timeline</div>
+            <div class="kpi-value" id="ckpiTimeline">—</div>
+            <div class="kpi-sub" id="ckpiTimelineSub">AI-accelerated schedule</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Dedicated Team Size</div>
+            <div class="kpi-value" id="ckpiTeam">—</div>
+            <div class="kpi-sub">Same core engineering team</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Investment Quote</div>
+            <div class="kpi-value" id="ckpiQuote">—</div>
+            <div class="kpi-sub" id="ckpiBaselineQuote">vs. traditional delivery</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Client Savings</div>
+            <div class="kpi-value text-pos" id="ckpiSavings">—</div>
+            <div class="kpi-sub" id="ckpiDiscountPct">0% vs. traditional</div>
+          </div>
+        </div>
+
+        <!-- Export & Share Actions Toolbar -->
+        <div class="card export-actions no-print p-export mb-16">
+          <div class="flex-between-wrap gap-8">
+            <span class="muted fw-600" id="exportModeLabel">Exporting: Internal Delivery Review</span>
+            <div class="btn-row">
+              <button type="button" id="btnCopyBlurb">Copy Executive Blurb</button>
+              <button type="button" id="btnCopyShareLink">Copy Share Link</button>
+              <button type="button" id="btnCopyMd" class="btn-primary">Copy Summary (MD)</button>
               <button type="button" id="btnDownloadMd">Download .md</button>
-              <button type="button" id="btnPrint" onclick="window.print()">Print / Save PDF</button>
-              <span id="copyToast" class="toast hidden">Copied!</span>
+              <button type="button" id="btnPrint">Print / Save PDF</button>
+              <span id="copyToast" class="toast hidden" role="status" aria-live="polite">Copied!</span>
             </div>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Metric</th>
-                <th>Baseline (No AI)</th>
-                <th>Disciplined AI (+Guardrails)</th>
-                <th>Uncontrolled AI (No Pipeline)</th>
-              </tr>
-            </thead>
-            <tbody id="comparisonBody"></tbody>
-          </table>
+        </div>
+
+        <!-- Internal Walkthrough -->
+        <div class="card internal-only">
+          <div class="card-header">
+            <div>
+              <h3>In Plain English: How Your Result Was Calculated</h3>
+              <span class="muted">Step-by-step math using your exact numbers</span>
+            </div>
+            <button type="button" class="btn no-print" data-open-glossary>Terms Explained</button>
+          </div>
+          <div id="sowPlainWalkthrough" class="explainer-steps"></div>
+        </div>
+
+        <!-- Client-Safe Quality Delivery Framing -->
+        <div class="card client-only">
+          <div class="card-header">
+            <h3>How We Deliver Faster Without Sacrificing Quality</h3>
+            <span class="muted">Governed AI-assisted engineering model</span>
+          </div>
+          <div class="stacked-bar" aria-label="Effort split between build and verification">
+            <div class="stacked-seg stacked-seg-coding w-35">~35% Build &amp; Implementation</div>
+            <div class="stacked-seg stacked-seg-noncoding w-65">~65% Architecture, Review &amp; Verification</div>
+          </div>
+          <div class="explainer-steps">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-body"><div class="step-title">Build &amp; Implementation (~35% of effort)</div>AI coding assistants accelerate scaffolding, boilerplate, unit test generation, and refactoring.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-body"><div class="step-title">Architecture, Review &amp; Verification (~65% of effort)</div>Senior engineers retain full ownership of system design, security reviews, integration testing, and production readiness.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Internal Comparison Table -->
+        <div class="card internal-only">
+          <div class="card-header">
+            <h3>Side-by-Side Comparison: No AI vs. Disciplined AI vs. Rushed AI</h3>
+            <span class="muted">Internal cost, rework buffer &amp; margin floor view</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cost or Time Item</th>
+                  <th>No AI (Baseline)</th>
+                  <th>Disciplined AI (With Checks)</th>
+                  <th>Rushed AI (No Checks)</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonBody"></tbody>
+            </table>
+          </div>
           <p class="formula-note">
-            <strong>Project Cost-Saving ROI</strong> = (Labor Saved − Rework Reserve − AI Enablement) / AI Enablement (fixed-scope SOW cost model).
+            <strong>How ROI is calculated:</strong> Net savings after paying for AI tools, testing checks, and rework buffer, divided by total AI investment.
           </p>
         </div>
 
-        <div class="grid-cards-2">
+        <!-- Client-Safe Comparison Table -->
+        <div class="card client-only">
+          <div class="card-header">
+            <h3>Traditional vs. AI-Accelerated Delivery Summary</h3>
+            <span class="muted">Client-safe investment &amp; schedule comparison</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Traditional Delivery</th>
+                  <th>AI-Accelerated Delivery</th>
+                  <th>Client Impact</th>
+                </tr>
+              </thead>
+              <tbody id="clientComparisonBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-cards-2 internal-only mb-16">
           <div class="card">
             <div class="card-header">
-              <h3>Amdahl SDLC Phase Compression</h3>
-              <span class="muted">35% coding vs. 65% non-coding</span>
+              <h3>Where Project Time Goes (Why 3x Coding ≠ 3x Project)</h3>
+              <span class="muted">35% coding vs. 65% other work</span>
             </div>
             <div id="amdahlBars"></div>
           </div>
 
-          <div class="card">
+          <div class="card detailed-only">
             <div class="card-header">
               <h3>Annual Capacity-Value ROI (Portfolio Model)</h3>
               <span class="muted" id="benchmarkSubtitle">10-dev benchmark equivalent</span>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Annual Metric</th>
-                  <th>Disciplined</th>
-                  <th>Uncontrolled</th>
-                </tr>
-              </thead>
-              <tbody id="benchmarkBody"></tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Annual Metric</th>
+                    <th>Disciplined</th>
+                    <th>Uncontrolled</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmarkBody"></tbody>
+              </table>
+            </div>
             <p class="formula-note">
               <strong>Portfolio ROI</strong> = (Extra +30% Project Value − Rework − AI &amp; QA Investment) / Investment (annual throughput model, distinct from fixed-scope SOW ROI above).
             </p>
@@ -260,21 +425,49 @@
 
         <div class="card">
           <div class="card-header">
-            <h3>Mandatory SOW Assumptions &amp; Exclusions</h3>
-            <span class="muted">Paste directly into SOW Commercial / Delivery Terms</span>
+            <h3>SOW Governance &amp; Quality Guardrails</h3>
+            <span class="muted">Recommended contract terms included in Client SOW export</span>
           </div>
-          <ol id="assumptionsList" class="list-tight"></ol>
+          <ol id="assumptionsList" class="list-tight internal-only"></ol>
+          <ol class="list-tight client-only">
+            <li><strong>Human-in-the-Loop Code Ownership:</strong> All AI-assisted code is reviewed and approved by designated <code>CODEOWNERS</code> prior to merge. No unreviewed code enters protected branches.</li>
+            <li><strong>Pull Request Size &amp; Quality Gates:</strong> Automated CI/CD pipelines enforce linting, static security analysis (SAST), and minimum test coverage thresholds, with PR size caps to prevent review bottlenecks.</li>
+            <li><strong>IP &amp; Data Privacy Protection:</strong> All AI tooling operates under enterprise zero-data-retention (ZDR) agreements. Client source code and proprietary data are never used to train external models.</li>
+            <li><strong>Milestone-Based Acceptance:</strong> Progress is validated against working software milestones and agreed acceptance criteria—not lines of code generated.</li>
+            <li><strong>Scope &amp; Change Control:</strong> Timeline and pricing assume the agreed baseline scope and codebase readiness. Material scope additions follow standard change-order approval.</li>
+          </ol>
+        </div>
+
+        <!-- Print-Only Sign-Off Block -->
+        <div class="print-only memo-signoff">
+          <div>
+            <div class="signoff-line"></div>
+            <div class="signoff-label">Prepared By (TPM / Architect)</div>
+          </div>
+          <div>
+            <div class="signoff-line"></div>
+            <div class="signoff-label">Delivery Lead / Sponsor Approval</div>
+          </div>
+          <div>
+            <div class="signoff-line"></div>
+            <div class="signoff-label">Date Approved</div>
+          </div>
         </div>
       </section>
     </div>
   </main>
 
   <script src="../src/core/roi-engine.js"></script>
+  <script src="../src/ui/glossary.js"></script>
+  <script src="../src/ui/print-memo.js"></script>
   <script src="../src/pwa/pwa-client.js"></script>
   <script>
     (function () {
       var E = window.AiRoiEngine;
       var latestSow = null;
+      var activeAudience = 'internal';
+      var activePresetKey = null;
+      var isSampleMode = false;
 
       var PRESETS = {
         benchmark: {
@@ -338,8 +531,22 @@
         'targetMarginPct', 'riskContingencyPct', 'codingSpeedup', 'aiCostPerDevMo', 'enablementSplitPct'
       ];
 
+      var ADVANCED_FIELDS = [
+        'targetMarginPct', 'riskContingencyPct', 'codingSpeedup', 'aiCostPerDevMo', 'enablementSplitPct'
+      ];
+
       function el(id) {
         return document.getElementById(id);
+      }
+
+      function setViewMode(mode) {
+        var isDetailed = mode === 'detailed';
+        document.body.classList.toggle('simple-mode', !isDetailed);
+        document.querySelectorAll('[data-view-mode]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-view-mode') === mode);
+        });
+        var adv = el('advancedSowPanel');
+        if (adv) adv.open = isDetailed;
       }
 
       function readParams() {
@@ -361,7 +568,59 @@
         };
       }
 
+      function setAudience(mode) {
+        activeAudience = mode === 'client' ? 'client' : 'internal';
+        document.body.dataset.audience = activeAudience;
+        document.body.dataset.printMode = activeAudience;
+        document.querySelectorAll('[data-audience-btn]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-audience-btn') === activeAudience);
+        });
+        var label = el('exportModeLabel');
+        if (label) {
+          label.textContent = activeAudience === 'client'
+            ? 'Exporting: Client-Safe SOW Summary (internal costs & margin hidden)'
+            : 'Exporting: Internal Delivery Review';
+        }
+        var mdBtn = el('btnCopyMd');
+        if (mdBtn) {
+          mdBtn.textContent = activeAudience === 'client' ? 'Copy Client SOW (MD)' : 'Copy Summary (MD)';
+        }
+      }
+
+      function updateSampleAndPresetUi(mode) {
+        // mode: 'sample' | 'shared' | 'custom'
+        var badge = el('sampleDataBadge');
+        if (badge) {
+          if (mode === 'sample') {
+            badge.textContent = 'Sample Data Active';
+            badge.className = 'sample-pill';
+            badge.classList.remove('hidden');
+          } else if (mode === 'shared') {
+            badge.textContent = 'Shared Scenario';
+            badge.className = 'sample-pill sample-pill-shared';
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+        document.querySelectorAll('[data-preset]').forEach(function (btn) {
+          var isAct = activePresetKey !== null && btn.getAttribute('data-preset') === activePresetKey;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+      }
+
+      function getMeta() {
+        return {
+          clientName: el('clientName').value,
+          kickoffDate: el('kickoffDate').value,
+          date: new Date().toLocaleDateString()
+        };
+      }
+
       function setExportEnabled(enabled) {
+        el('btnCopyBlurb').disabled = !enabled;
+        el('btnCopyShareLink').disabled = !enabled;
         el('btnCopyMd').disabled = !enabled;
         el('btnDownloadMd').disabled = !enabled;
         el('btnPrint').disabled = !enabled;
@@ -369,9 +628,9 @@
 
       function clearInvalidOutputs() {
         latestSow = null;
-        el('decisionBanner').className = 'banner banner-red';
-        el('verdictTitle').textContent = 'TPM Decision: BLOCKED (INVALID INPUTS)';
-        el('verdictHeadline').textContent = 'Correct highlighted commercial fields above to compute SOW pricing.';
+        el('decisionBanner').className = 'banner banner-red internal-only';
+        el('verdictTitle').textContent = 'Check Inputs Above';
+        el('verdictHeadline').textContent = 'Fix the highlighted fields on the left to calculate your project price.';
         el('verdictReasons').innerHTML = '';
         el('commercialExceptionBox').classList.add('hidden');
         el('finopsStripText').textContent = 'Total AI/Dev/Mo: —';
@@ -385,10 +644,69 @@
         el('kpiDiscountSub').textContent = '—';
         el('kpiMargin').textContent = '—';
         el('kpiTargetMargin').textContent = '—';
-        el('comparisonBody').innerHTML = '<tr><td colspan="4" class="muted">Awaiting valid SOW inputs.</td></tr>';
-        el('amdahlBars').innerHTML = '<p class="muted">Awaiting valid SOW inputs.</p>';
-        el('benchmarkBody').innerHTML = '<tr><td colspan="3" class="muted">Awaiting valid SOW inputs.</td></tr>';
+        el('ckpiTimeline').textContent = '—';
+        el('ckpiTimelineSub').textContent = '—';
+        el('ckpiTeam').textContent = '—';
+        el('ckpiQuote').textContent = '—';
+        el('ckpiBaselineQuote').textContent = '—';
+        el('ckpiSavings').textContent = '—';
+        el('ckpiDiscountPct').textContent = '—';
+        el('clientSummaryText').textContent = 'Complete the project details on the left to generate a proposal summary.';
+        el('sowPlainWalkthrough').innerHTML = '<p class="muted">Waiting for valid project numbers.</p>';
+        el('comparisonBody').innerHTML = '<tr><td colspan="4" class="muted">Waiting for valid project numbers.</td></tr>';
+        el('clientComparisonBody').innerHTML = '<tr><td colspan="4" class="muted">Waiting for valid project numbers.</td></tr>';
+        el('amdahlBars').innerHTML = '<p class="muted">Waiting for valid project numbers.</p>';
+        el('benchmarkBody').innerHTML = '<tr><td colspan="3" class="muted">Waiting for valid project numbers.</td></tr>';
         el('assumptionsList').innerHTML = '';
+      }
+
+      function verdictTitleText(verdict) {
+        if (verdict === 'GO') return 'Recommendation: Safe to Proceed';
+        if (verdict === 'GO_WITH_GUARDRAILS') return 'Recommendation: Proceed Carefully (Hold Standard Price)';
+        return 'Recommendation: Hold Standard Price (Do Not Discount)';
+      }
+
+      function renderWalkthrough(sow) {
+        var c = sow.currency;
+        var extraCostTotal = sow.disciplined.aiToolCost + sow.disciplined.enablementCost + sow.disciplined.reworkReserve;
+        var discountText = sow.pricing.safeClientDiscountPct > 0
+          ? 'You can safely offer up to ' + sow.pricing.safeClientDiscountPct + '% client discount while still protecting a ' + sow.pricing.projectedGrossMarginPct + '% profit margin.'
+          : 'Offer 0% upfront discount to protect your ' + sow.pricing.projectedGrossMarginPct + '% profit margin.';
+
+        var steps = [
+          {
+            title: 'Normal Project Cost (Without AI)',
+            body: sow.baseline.effortPM + ' person-months ÷ ' + sow.inputs.teamSize + ' developers = <strong>' + sow.baseline.durationMonths + ' months</strong>. At ' +
+              E.formatCurrency(sow.inputs.monthlyLoadedRate, c) + '/dev/mo, normal labor cost is <strong>' + E.formatCurrency(sow.baseline.laborCost, c) +
+              '</strong> (standard client quote at ' + sow.inputs.targetMarginPct + '% margin: <strong>' + E.formatCurrency(sow.pricing.baselineClientPrice, c) + '</strong>).'
+          },
+          {
+            title: 'Realistic Time Saved With AI',
+            body: 'Coding is only 35% of the project. After adjusting for your code condition (' + sow.inputs.codebaseType + '), testing (' +
+              sow.inputs.pipelineMaturity + '), and team experience (' + sow.inputs.rolloutStage.replace('_', ' ') + '), effective coding speedup is <strong>' +
+              sow.inputs.effectiveCodingSpeedup + 'x</strong>. Total effort drops from ' + sow.baseline.effortPM + ' to <strong>' + sow.disciplined.effortPM +
+              ' person-months</strong> (' + sow.disciplined.durationMonths + ' months), lowering labor cost to <strong>' + E.formatCurrency(sow.disciplined.laborCost, c) + '</strong>.'
+          },
+          {
+            title: 'Add AI Tools, Testing Checks & Rework Buffer',
+            body: 'Adding AI coding tools (' + E.formatCurrency(sow.disciplined.aiToolCost, c) + '), testing/safety budget (' +
+              E.formatCurrency(sow.disciplined.enablementCost, c) + '), and rework safety buffer (' + E.formatCurrency(sow.disciplined.reworkReserve, c) +
+              ') adds <strong>' + E.formatCurrency(extraCostTotal, c) + '</strong> — bringing total delivery cost to <strong>' + E.formatCurrency(sow.disciplined.totalCost, c) + '</strong>.'
+          },
+          {
+            title: 'Bottom Line & Safe Client Price',
+            body: 'Net savings vs. doing it without AI: <strong>' + E.formatCurrency(sow.disciplined.netSavings, c) + ' (' + sow.disciplined.savingsPct + '%)</strong>. ' +
+              'Recommended quote: <strong>' + E.formatCurrency(sow.pricing.recommendedClientPrice, c) + '</strong>. ' + discountText +
+              ' <span class="muted">(Warning: rushing AI without testing checks would cost ' + E.formatCurrency(sow.uncontrolled.totalCost, c) + ' due to code review jams and bug rework.)</span>'
+          }
+        ];
+
+        el('sowPlainWalkthrough').innerHTML = steps.map(function (st, idx) {
+          return '<div class="step-item">' +
+            '<div class="step-num">' + (idx + 1) + '</div>' +
+            '<div class="step-body"><div class="step-title">' + escapeHtml(st.title) + '</div>' + st.body + '</div>' +
+            '</div>';
+        }).join('');
       }
 
       function render() {
@@ -396,17 +714,32 @@
         var rawSpeedup = Number(params.codingSpeedup);
         el('codingSpeedupLabel').textContent = (Number.isFinite(rawSpeedup) ? rawSpeedup.toFixed(1) : '—') + 'x';
 
+        var effortNum = Number(params.baselineEffortPM);
+        var teamNum = Number(params.teamSize);
+        if (Number.isFinite(effortNum) && effortNum > 0 && Number.isFinite(teamNum) && teamNum >= 1) {
+          el('effortDurationHint').textContent = 'With ' + teamNum + ' devs, this takes ' + (effortNum / teamNum).toFixed(1) + ' months without AI';
+        } else {
+          el('effortDurationHint').textContent = '';
+        }
+
         NUMERIC_FIELD_IDS.forEach(function (id) {
           el(id).classList.remove('input-invalid');
         });
 
         var validation = E.validateSowInputs(params);
         if (!validation.valid) {
+          var needsAdvancedOpen = false;
           validation.errors.forEach(function (err) {
             if (el(err.field)) {
               el(err.field).classList.add('input-invalid');
             }
+            if (ADVANCED_FIELDS.indexOf(err.field) !== -1) {
+              needsAdvancedOpen = true;
+            }
           });
+          if (needsAdvancedOpen && el('advancedSowPanel')) {
+            el('advancedSowPanel').open = true;
+          }
           el('validationList').innerHTML = validation.errors.map(function (err) {
             return '<li>' + escapeHtml(err.message) + '</li>';
           }).join('');
@@ -431,16 +764,16 @@
         el('finopsStripBadge').className = 'badge ' + (sow.finops.exceedsCap ? 'badge-RED' : 'badge-GREEN');
         el('finopsStripBadge').textContent = sow.finops.exceedsCap
           ? 'OVER CAP (+' + sow.finops.overagePct + '%)'
-          : 'PASS <= ' + E.formatCurrency(sow.finops.capPerDevMo, c);
+          : 'PASS ≤ ' + E.formatCurrency(sow.finops.capPerDevMo, c);
 
         // Banner
         var banner = el('decisionBanner');
-        banner.className = 'banner ' + (
+        banner.className = 'banner internal-only ' + (
           sow.decision.verdict === 'GO'
             ? 'banner-green'
             : (sow.decision.verdict === 'GO_WITH_GUARDRAILS' ? 'banner-amber' : 'banner-red')
         );
-        el('verdictTitle').textContent = 'TPM Decision: ' + sow.decision.verdict.replace(/_/g, ' ');
+        el('verdictTitle').textContent = verdictTitleText(sow.decision.verdict);
         el('verdictHeadline').textContent = sow.decision.headline;
         var reasonsHtml = '';
         for (var i = 0; i < sow.decision.reasons.length; i++) {
@@ -452,37 +785,70 @@
         if (sow.pricing.requiresCommercialExceptionAtBaseline) {
           el('commercialExceptionBox').classList.remove('hidden');
           el('commercialExceptionText').textContent =
-            'Holding baseline quote ' + E.formatCurrency(sow.pricing.baselineClientPrice, c) +
-            ' yields only ' + sow.pricing.marginAtBaselinePricePct + '% margin (below ' +
-            sow.inputs.targetMarginPct + '% target) — requires executive exception. Minimum quote to preserve ' +
-            sow.inputs.targetMarginPct + '% margin is ' + E.formatCurrency(sow.pricing.minMarginPreservingQuote, c) + '.';
+            'Charging the normal no-AI quote (' + E.formatCurrency(sow.pricing.baselineClientPrice, c) +
+            ') leaves only ' + sow.pricing.marginAtBaselinePricePct + '% margin (below your ' +
+            sow.inputs.targetMarginPct + '% target). To protect ' + sow.inputs.targetMarginPct +
+            '% margin, quote at least ' + E.formatCurrency(sow.pricing.minMarginPreservingQuote, c) + '.';
         } else {
           el('commercialExceptionBox').classList.add('hidden');
         }
 
         // KPIs
         el('kpiThroughput').textContent = '+' + sow.amdahl.throughputGainPct + '%';
-        el('kpiCycleTime').textContent = 'Cycle: ' + sow.amdahl.newCycleTime + 'x (' + sow.inputs.effectiveCodingSpeedup + 'x eff. coding)';
+        el('kpiCycleTime').textContent = sow.baseline.durationMonths + ' mo → ' + sow.disciplined.durationMonths + ' mo (' + sow.inputs.effectiveCodingSpeedup + 'x coding)';
         el('kpiSavings').textContent = E.formatCurrency(sow.disciplined.netSavings, c);
-        el('kpiSavingsPct').textContent = sow.disciplined.savingsPct + '% vs. baseline labor';
+        el('kpiSavingsPct').textContent = sow.disciplined.savingsPct + '% saved vs. no-AI labor';
         el('kpiQuotePrice').textContent = E.formatCurrency(sow.pricing.recommendedClientPrice, c);
         el('kpiDiscountSub').textContent = sow.pricing.priceUpliftOverBaselinePct > 0
           ? '0% discount (+' + sow.pricing.priceUpliftOverBaselinePct + '% margin floor)'
-          : 'Discount: ' + sow.pricing.safeClientDiscountPct + '% | Min Floor: ' + E.formatCurrency(sow.pricing.minMarginPreservingQuote, c);
+          : 'Max safe discount: ' + sow.pricing.safeClientDiscountPct + '% | Floor: ' + E.formatCurrency(sow.pricing.minMarginPreservingQuote, c);
         el('kpiMargin').textContent = sow.pricing.projectedGrossMarginPct + '%';
-        el('kpiTargetMargin').textContent = 'Target: ' + sow.inputs.targetMarginPct + '% (Baseline: ' + sow.pricing.marginAtBaselinePricePct + '%)';
+        el('kpiTargetMargin').textContent = 'Target: ' + sow.inputs.targetMarginPct + '% (At no-AI price: ' + sow.pricing.marginAtBaselinePricePct + '%)';
+
+        // Print memo project name sync
+        var printProj = el('print-project-name');
+        if (printProj) printProj.textContent = sow.sowName;
+
+        // Client-safe KPIs & Summary (no internal labor cost, floor, margin, or rushed overrun)
+        var timelineSavedMo = Math.round(Math.max(0, sow.baseline.durationMonths - sow.disciplined.durationMonths) * 100) / 100;
+        var clientSavingsAmt = Math.max(0, sow.pricing.baselineClientPrice - sow.pricing.recommendedClientPrice);
+        var clientDiscPct = sow.pricing.baselineClientPrice > 0
+          ? Math.round((clientSavingsAmt / sow.pricing.baselineClientPrice) * 1000) / 10
+          : 0;
+        el('ckpiTimeline').textContent = sow.disciplined.durationMonths + ' mo';
+        el('ckpiTimelineSub').textContent = timelineSavedMo > 0
+          ? timelineSavedMo + ' mo faster (was ' + sow.baseline.durationMonths + ' mo)'
+          : 'Matches ' + sow.baseline.durationMonths + ' mo traditional schedule';
+        el('ckpiTeam').textContent = sow.inputs.teamSize + ' eng';
+        el('ckpiQuote').textContent = E.formatCurrency(sow.pricing.recommendedClientPrice, c);
+        el('ckpiBaselineQuote').textContent = 'Traditional: ' + E.formatCurrency(sow.pricing.baselineClientPrice, c);
+        el('ckpiSavings').textContent = E.formatCurrency(clientSavingsAmt, c);
+        el('ckpiDiscountPct').textContent = clientDiscPct + '% vs. traditional delivery';
+        el('clientSummaryText').textContent =
+          'Governed AI-assisted delivery projects ' + timelineSavedMo + ' months faster delivery and ' +
+          E.formatCurrency(clientSavingsAmt, c) + ' (' + clientDiscPct + '%) savings vs. traditional delivery, protected by 5 SOW quality & privacy guardrails.';
+        el('clientComparisonBody').innerHTML = [
+          ['Estimated Timeline', sow.baseline.durationMonths + ' months', sow.disciplined.durationMonths + ' months', '<strong>' + timelineSavedMo + ' months faster</strong>'],
+          ['Team Size', sow.inputs.teamSize + ' engineers', sow.inputs.teamSize + ' engineers', 'Same core team'],
+          ['Investment Quote', E.formatCurrency(sow.pricing.baselineClientPrice, c), '<strong>' + E.formatCurrency(sow.pricing.recommendedClientPrice, c) + '</strong>', '<strong>' + E.formatCurrency(clientSavingsAmt, c) + ' saved (' + clientDiscPct + '%)</strong>']
+        ].map(function (r) {
+          return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
+        }).join('');
+
+        // Plain-English Walkthrough
+        renderWalkthrough(sow);
 
         // Comparison table
         var rows = [
-          ['Effort (Person-Months)', sow.baseline.effortPM + ' PM', sow.disciplined.effortPM + ' PM', sow.uncontrolled.effortPM + ' PM'],
-          ['Duration (Months)', sow.baseline.durationMonths + ' mo', sow.disciplined.durationMonths + ' mo', sow.uncontrolled.durationMonths + ' mo'],
-          ['Delivery Labor Cost', E.formatCurrency(sow.baseline.laborCost, c), E.formatCurrency(sow.disciplined.laborCost, c), E.formatCurrency(sow.uncontrolled.laborCost, c)],
-          ['AI Code Gen Spend', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.aiToolCost, c), E.formatCurrency(sow.uncontrolled.aiCost, c)],
-          ['Platform / QA Enablement', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.enablementCost, c), E.formatCurrency(0, c)],
-          ['Defect / Rework Cost', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.reworkReserve, c), E.formatCurrency(sow.uncontrolled.reworkCost, c)],
-          ['Total Delivery Cost', '<strong>' + E.formatCurrency(sow.baseline.laborCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.disciplined.totalCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.uncontrolled.totalCost, c) + '</strong>'],
-          ['Net Cost Savings', E.formatCurrency(0, c), '<strong style="color:var(--green)">' + E.formatCurrency(sow.disciplined.netSavings, c) + ' (' + sow.disciplined.savingsPct + '%)</strong>', '<strong style="color:var(--red)">' + E.formatCurrency(sow.uncontrolled.netSavings, c) + '</strong>'],
-          ['Project Cost-Saving ROI', '—', '<strong>' + sow.disciplined.roiPct + '%</strong>', '<strong>' + sow.uncontrolled.roiPct + '%</strong>']
+          ['Total Effort (Person-Months)', sow.baseline.effortPM + ' PM', sow.disciplined.effortPM + ' PM', sow.uncontrolled.effortPM + ' PM'],
+          ['Timeline (Months)', sow.baseline.durationMonths + ' mo', sow.disciplined.durationMonths + ' mo', sow.uncontrolled.durationMonths + ' mo'],
+          ['Team Labor Cost', E.formatCurrency(sow.baseline.laborCost, c), E.formatCurrency(sow.disciplined.laborCost, c), E.formatCurrency(sow.uncontrolled.laborCost, c)],
+          ['AI Coding Tools', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.aiToolCost, c), E.formatCurrency(sow.uncontrolled.aiCost, c)],
+          ['Testing & Safety Checks', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.enablementCost, c), E.formatCurrency(0, c)],
+          ['Bug Fix / Rework Buffer', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.reworkReserve, c), E.formatCurrency(sow.uncontrolled.reworkCost, c)],
+          ['Total Project Cost', '<strong>' + E.formatCurrency(sow.baseline.laborCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.disciplined.totalCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.uncontrolled.totalCost, c) + '</strong>'],
+          ['Net Cost Savings', E.formatCurrency(0, c), '<strong class="text-pos">' + E.formatCurrency(sow.disciplined.netSavings, c) + ' (' + sow.disciplined.savingsPct + '%)</strong>', '<strong class="text-neg">' + E.formatCurrency(sow.uncontrolled.netSavings, c) + '</strong>'],
+          ['Return on AI Spend (ROI)', '—', '<strong>' + sow.disciplined.roiPct + '%</strong>', '<strong>' + sow.uncontrolled.roiPct + '%</strong>']
         ];
         el('comparisonBody').innerHTML = rows.map(function (r) {
           return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
@@ -490,11 +856,11 @@
 
         // Amdahl bars
         var phaseNames = {
-          spec: 'Spec & Architecture (15%)',
-          coding: 'Implementation / Coding (35%)',
-          review: 'PR Review & Collab (20%)',
-          qa: 'QA & Verification (20%)',
-          release: 'Release & Deploy (10%)'
+          spec: 'Planning & Design (15%)',
+          coding: 'Writing Code (35%)',
+          review: 'Code Review & Feedback (20%)',
+          qa: 'Testing & Quality Checks (20%)',
+          release: 'Release & Launch (10%)'
         };
         var barsHtml = '';
         Object.keys(phaseNames).forEach(function (k) {
@@ -522,8 +888,8 @@
           ['Realized Capacity Value', E.formatCurrency(bench.disciplined.realizedValue, c), E.formatCurrency(bench.uncontrolled.realizedValue, c)],
           ['AI + QA Investment', E.formatCurrency(bench.disciplined.totalInvestment, c), E.formatCurrency(bench.uncontrolled.totalInvestment, c)],
           ['Escaped Rework Cost', E.formatCurrency(bench.disciplined.reworkCost, c), E.formatCurrency(bench.uncontrolled.reworkCost, c)],
-          ['Net Annual Value', '<strong style="color:var(--green)">' + E.formatCurrency(bench.disciplined.netFinancialValue, c) + '</strong>', '<strong style="color:var(--red)">' + E.formatCurrency(bench.uncontrolled.netFinancialValue, c) + '</strong>'],
-          ['Portfolio Capacity ROI', '<strong>' + bench.disciplined.netRoiPct + '%</strong>', '<strong style="color:var(--red)">' + bench.uncontrolled.netRoiPct + '%</strong>']
+          ['Net Annual Value', '<strong class="text-pos">' + E.formatCurrency(bench.disciplined.netFinancialValue, c) + '</strong>', '<strong class="text-neg">' + E.formatCurrency(bench.uncontrolled.netFinancialValue, c) + '</strong>'],
+          ['Portfolio Capacity ROI', '<strong>' + bench.disciplined.netRoiPct + '%</strong>', '<strong class="text-neg">' + bench.uncontrolled.netRoiPct + '%</strong>']
         ];
         el('benchmarkBody').innerHTML = bRows.map(function (r) {
           return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
@@ -543,7 +909,7 @@
           .replace(/"/g, '&quot;');
       }
 
-      function applyPreset(name) {
+      function applyPreset(name, isInitialSample) {
         var p = PRESETS[name];
         if (!p) return;
         FIELD_IDS.forEach(function (id) {
@@ -554,47 +920,177 @@
             node.value = p[id];
           }
         });
+        activePresetKey = name;
+        isSampleMode = Boolean(isInitialSample !== false);
+        updateSampleAndPresetUi(isSampleMode ? 'sample' : 'custom');
+        render();
+      }
+
+      function clearInputs() {
+        activePresetKey = null;
+        isSampleMode = false;
+        updateSampleAndPresetUi('custom');
+        el('sowName').value = '';
+        el('clientName').value = '';
+        el('kickoffDate').value = '';
+        NUMERIC_FIELD_IDS.forEach(function (id) {
+          el(id).value = '';
+        });
+        render();
+        el('sowName').focus();
+      }
+
+      function buildShareUrl() {
+        var q = new URLSearchParams();
+        FIELD_IDS.forEach(function (id) {
+          var node = el(id);
+          q.set(id, node.type === 'checkbox' ? (node.checked ? '1' : '0') : node.value);
+        });
+        if (el('clientName').value) q.set('clientName', el('clientName').value);
+        if (el('kickoffDate').value) q.set('kickoffDate', el('kickoffDate').value);
+        q.set('view', activeAudience);
+        return window.location.origin + window.location.pathname + '?' + q.toString();
+      }
+
+      function hydrateFromQueryParams() {
+        var q = new URLSearchParams(window.location.search);
+        var hasAny = false;
+        var aliases = { devs: 'teamSize', pm: 'baselineEffortPM', rate: 'monthlyLoadedRate' };
+        Object.keys(aliases).forEach(function (shortKey) {
+          if (q.has(shortKey) && el(aliases[shortKey])) {
+            el(aliases[shortKey]).value = q.get(shortKey);
+            hasAny = true;
+          }
+        });
+        FIELD_IDS.concat(['clientName', 'kickoffDate']).forEach(function (id) {
+          if (q.has(id) && el(id)) {
+            var node = el(id);
+            if (node.type === 'checkbox') {
+              node.checked = q.get(id) === '1' || q.get(id) === 'true';
+            } else {
+              node.value = q.get(id);
+            }
+            hasAny = true;
+          }
+        });
+        if (q.has('view')) {
+          setAudience(q.get('view') === 'client' ? 'client' : 'internal');
+          hasAny = true;
+        }
+        return hasAny;
+      }
+
+      function copyText(text, toastLabel) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(toastLabel);
+          });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_e) { /* noop */ }
+          document.body.removeChild(ta);
+          showToast(toastLabel);
+        }
+      }
+
+      function onManualEdit() {
+        if (activePresetKey !== null || isSampleMode) {
+          activePresetKey = null;
+          isSampleMode = false;
+          updateSampleAndPresetUi('custom');
+        }
         render();
       }
 
       FIELD_IDS.forEach(function (id) {
-        el(id).addEventListener('input', render);
-        el(id).addEventListener('change', render);
+        el(id).addEventListener('input', onManualEdit);
+        el(id).addEventListener('change', onManualEdit);
       });
+
+      ['clientName', 'kickoffDate'].forEach(function (id) {
+        el(id).addEventListener('input', render);
+      });
+
+      el('btnClearInputs').addEventListener('click', clearInputs);
 
       document.querySelectorAll('[data-preset]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          applyPreset(btn.getAttribute('data-preset'));
+          applyPreset(btn.getAttribute('data-preset'), true);
         });
+      });
+
+      document.querySelectorAll('[data-view-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setViewMode(btn.getAttribute('data-view-mode'));
+        });
+      });
+
+      document.querySelectorAll('[data-audience-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setAudience(btn.getAttribute('data-audience-btn'));
+        });
+      });
+
+      el('btnCopyBlurb').addEventListener('click', function () {
+        if (!latestSow) return;
+        copyText(E.generateSowBlurb(latestSow, activeAudience, getMeta()), 'Blurb copied!');
+      });
+
+      el('btnCopyShareLink').addEventListener('click', function () {
+        copyText(buildShareUrl(), 'Share link copied!');
       });
 
       el('btnCopyMd').addEventListener('click', function () {
         if (!latestSow) return;
-        var md = E.generateSowMarkdown(latestSow);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(md).then(showToast);
-        }
+        var md = activeAudience === 'client'
+          ? E.generateClientSowMarkdown(latestSow, getMeta())
+          : E.generateSowMarkdown(latestSow);
+        copyText(md, 'Markdown copied!');
       });
 
       el('btnDownloadMd').addEventListener('click', function () {
         if (!latestSow) return;
-        var md = E.generateSowMarkdown(latestSow);
+        var md = activeAudience === 'client'
+          ? E.generateClientSowMarkdown(latestSow, getMeta())
+          : E.generateSowMarkdown(latestSow);
         var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'sow-roi-brief.md';
+        a.download = activeAudience === 'client' ? 'client-sow-summary.md' : 'sow-roi-brief.md';
         a.click();
         URL.revokeObjectURL(url);
       });
 
-      function showToast() {
+      el('btnPrint').addEventListener('click', function () {
+        if (window.printMemo) {
+          window.printMemo(activeAudience);
+        } else {
+          window.print();
+        }
+      });
+
+      function showToast(msg) {
         var t = el('copyToast');
+        t.textContent = msg || 'Copied!';
         t.classList.remove('hidden');
         setTimeout(function () { t.classList.add('hidden'); }, 1800);
       }
 
-      render();
+      setViewMode('simple');
+      setAudience('internal');
+      if (hydrateFromQueryParams()) {
+        activePresetKey = null;
+        isSampleMode = false;
+        updateSampleAndPresetUi('shared');
+        render();
+      } else {
+        // Section 4.3: Default to conservative baseline (legacy_cold)
+        applyPreset('legacy_cold', true);
+      }
     }());
   </script>
 </body>

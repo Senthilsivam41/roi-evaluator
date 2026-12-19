@@ -27,11 +27,16 @@ SHELL_FILES = (
     "favicon.png",
     "favicon.ico",
     "tools/styles.css",
+    "tools/roi-advisor-agent.html",
     "tools/sow-roi-estimator.html",
     "tools/process-finops-advisor.html",
     "tools/value-funnel-estimator.html",
     "src/core/roi-engine.js",
+    "src/agent/llm-client.js",
+    "src/agent/advisor-agent.js",
     "src/pwa/pwa-client.js",
+    "src/ui/glossary.js",
+    "src/ui/print-memo.js",
     "docs/SOLUTION_APPROACH.md",
 )
 

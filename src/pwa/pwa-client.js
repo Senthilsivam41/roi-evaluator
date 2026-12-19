@@ -15,11 +15,16 @@
     '/favicon.png',
     '/favicon.ico',
     '/tools/styles.css',
+    '/tools/roi-advisor-agent.html',
     '/tools/sow-roi-estimator.html',
     '/tools/process-finops-advisor.html',
     '/tools/value-funnel-estimator.html',
     '/src/core/roi-engine.js',
+    '/src/agent/llm-client.js',
+    '/src/agent/advisor-agent.js',
     '/src/pwa/pwa-client.js',
+    '/src/ui/glossary.js',
+    '/src/ui/print-memo.js',
     '/docs/SOLUTION_APPROACH.md',
     '/icons/icon-48.png',
     '/icons/icon-144.png',
@@ -52,8 +57,14 @@
   function setSyncBadge(text, stateClass) {
     var badge = document.getElementById('pwaSyncBadge');
     if (!badge) return;
-    badge.textContent = text;
-    badge.className = 'pwa-sync-pill ' + (stateClass || '');
+    var label = text || 'Offline Ready';
+    badge.title = label;
+    badge.setAttribute('aria-label', label);
+    badge.textContent = '';
+    var textEl = document.getElementById('pwaSyncText');
+    if (textEl) textEl.textContent = label;
+    var dotClass = stateClass === 'pwa-sync-ok' ? 'pwa-dot-ok' : 'pwa-dot-muted';
+    badge.className = 'pwa-status-dot ' + dotClass;
   }
 
   function showInstallHelp(message) {
@@ -167,6 +178,10 @@
 
   async function checkForUpdates() {
     if (!isHttpOrigin() || !('caches' in window) || syncInFlight) return;
+    if (window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') {
+      setSyncBadge('Offline Ready', 'pwa-sync-muted');
+      return;
+    }
     syncInFlight = true;
     try {
       var response = await fetch(UPDATER_URL, { cache: 'no-store' });

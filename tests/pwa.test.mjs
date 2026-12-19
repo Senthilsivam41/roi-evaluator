@@ -97,7 +97,7 @@ test('browserconfig.xml references 48, 150, 256 icons and #0f172a tile color', (
 });
 
 test('HTML pages include PWA metas, install button, pwa-client.js, and valid scripts/links', () => {
-  const htmlFiles = ['index.html', 'tools/sow-roi-estimator.html', 'tools/process-finops-advisor.html', 'tools/value-funnel-estimator.html'];
+  const htmlFiles = ['index.html', 'tools/roi-advisor-agent.html', 'tools/sow-roi-estimator.html', 'tools/process-finops-advisor.html', 'tools/value-funnel-estimator.html'];
   for (const rel of htmlFiles) {
     const fullPath = path.join(ROOT, rel);
     const html = fs.readFileSync(fullPath, 'utf8');
@@ -119,7 +119,8 @@ test('HTML pages include PWA metas, install button, pwa-client.js, and valid scr
     while ((m = attrRegex.exec(html)) !== null) {
       const target = m[1];
       if (target.startsWith('http') || target.startsWith('#')) continue;
-      assert.ok(fs.existsSync(path.resolve(dir, target)), `Broken link in ${rel}: ${target}`);
+      const cleanTarget = target.split('?')[0].split('#')[0];
+      assert.ok(fs.existsSync(path.resolve(dir, cleanTarget)), `Broken link in ${rel}: ${target}`);
     }
 
     const scriptRegex = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
@@ -130,8 +131,92 @@ test('HTML pages include PWA metas, install button, pwa-client.js, and valid scr
     }
   }
 
-  new vm.Script(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), { filename: 'sw.js' });
+  const swCode = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  new vm.Script(swCode, { filename: 'sw.js' });
+  assert.match(swCode, /\/tools\/roi-advisor-agent\.html/);
+  assert.match(swCode, /\/src\/agent\/llm-client\.js/);
+  assert.match(swCode, /\/src\/agent\/advisor-agent\.js/);
+  assert.match(swCode, /\/src\/ui\/glossary\.js/);
+  assert.match(swCode, /\/src\/ui\/print-memo\.js/);
   new vm.Script(fs.readFileSync(path.join(ROOT, 'src/pwa/pwa-client.js'), 'utf8'), { filename: 'src/pwa/pwa-client.js' });
+  new vm.Script(fs.readFileSync(path.join(ROOT, 'src/ui/glossary.js'), 'utf8'), { filename: 'src/ui/glossary.js' });
+  new vm.Script(fs.readFileSync(path.join(ROOT, 'src/ui/print-memo.js'), 'utf8'), { filename: 'src/ui/print-memo.js' });
+});
+
+test('all HTML pages use decluttered nav labels and Unicode ≤ symbol', () => {
+  const htmlFiles = ['index.html', 'tools/roi-advisor-agent.html', 'tools/sow-roi-estimator.html', 'tools/process-finops-advisor.html', 'tools/value-funnel-estimator.html'];
+  for (const rel of htmlFiles) {
+    const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.match(html, />Pricing<\/a>/, `${rel} missing short Pricing nav label`);
+    assert.match(html, />Readiness<\/a>/, `${rel} missing short Readiness nav label`);
+    assert.match(html, />Executive ROI<\/a>/, `${rel} missing short Executive ROI nav label`);
+    assert.match(html, /pwa-status-dot/, `${rel} missing subtle status dot next to Install App`);
+    assert.equal(html.includes('&lt;= $350'), false, `${rel} still contains ASCII <= $350`);
+  }
+  const hub = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(hub, /≤ \$350 \/ dev/);
+  assert.match(hub, /id="hubTeamSize"/);
+
+  const sowHtml = fs.readFileSync(path.join(ROOT, 'tools/sow-roi-estimator.html'), 'utf8');
+  assert.match(sowHtml, /el\('decisionBanner'\)\.className = 'banner banner-red internal-only';/);
+  assert.match(sowHtml, /banner\.className = 'banner internal-only '/);
+});
+
+test('all HTML pages and styles satisfy must-fix accessibility checks', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'tools/styles.css'), 'utf8');
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /min-height:\s*40px/);
+  assert.match(css, /pointer:\s*coarse/);
+  assert.match(css, /min-height:\s*44px/);
+  assert.match(css, /\.table-wrap\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /\.sr-only\s*\{/);
+
+  const htmlFiles = [
+    'index.html',
+    'tools/roi-advisor-agent.html',
+    'tools/sow-roi-estimator.html',
+    'tools/process-finops-advisor.html',
+    'tools/value-funnel-estimator.html'
+  ];
+  for (const rel of htmlFiles) {
+    const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.match(html, /id="pwaSyncBadge"[^>]*role="img"/, `${rel} status dot missing role="img"`);
+    assert.match(html, /id="pwaSyncText"[^>]*class="sr-only"/, `${rel} missing sr-only status text`);
+    const tableCount = (html.match(/<table\b/g) || []).length;
+    const wrapCount = (html.match(/class="table-wrap"/g) || []).length;
+    assert.equal(wrapCount, tableCount, `${rel} has unwrapped table (${wrapCount}/${tableCount})`);
+    if (html.includes('id="copyToast"')) {
+      assert.match(html, /id="copyToast"[^>]*role="status"[^>]*aria-live="polite"/, `${rel} toast missing live region`);
+    }
+    if (html.includes('id="validationBanner"')) {
+      assert.match(html, /id="validationBanner"[^>]*role="alert"/, `${rel} validationBanner missing role="alert"`);
+    }
+  }
+
+  for (const rel of ['tools/value-funnel-estimator.html', 'tools/process-finops-advisor.html']) {
+    const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.match(html, /role="tablist"/, `${rel} missing role="tablist"`);
+    assert.match(html, /role="tab"[^>]*aria-selected="true"/, `${rel} missing active tab aria-selected`);
+    assert.match(html, /role="tab"[^>]*aria-selected="false"/, `${rel} missing inactive tab aria-selected`);
+  }
+
+  const funnel = fs.readFileSync(path.join(ROOT, 'tools/value-funnel-estimator.html'), 'utf8');
+  assert.equal((funnel.match(/class="btn-preset"[^>]*aria-pressed="false"/g) || []).length, 3);
+});
+
+test('styles.css enforces tokens, >=12px font size, radius scale, reduced motion, and modal shadow', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'tools/styles.css'), 'utf8');
+  assert.match(css, /--radius-xs:/);
+  assert.match(css, /--radius-sm:/);
+  assert.match(css, /--radius-pill:/);
+  assert.match(css, /--shadow-modal:/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+
+  const noPrint = css.replace(/@media print \{[\s\S]*?\n\}/, '');
+  const afterRoot = noPrint.replace(/:root \{[\s\S]*?\n\}/, '');
+  assert.deepEqual(afterRoot.match(/#[0-9a-fA-F]{3,6}\b/g) || [], [], 'Found raw hex color outside :root/@media print');
+  assert.deepEqual(noPrint.match(/font-size:\s*(?:[0-9]|1[01])(?:\.\d+)?px/g) || [], [], 'Found font-size below 12px');
+  assert.deepEqual(noPrint.match(/border-radius:\s*\d+px/g) || [], [], 'Found hardcoded border-radius px outside token vars');
 });
 
 test('git-app-update script prints valid SHA-256 hash for local folder', () => {

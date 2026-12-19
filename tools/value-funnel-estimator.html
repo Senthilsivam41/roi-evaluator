@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tool 3: Phase-Weighted Value Funnel &amp; CFO ROI Estimator</title>
+  <title>Tool 3: Executive &amp; CFO AI ROI Calculator</title>
   <link rel="manifest" href="../manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
   <link rel="icon" href="../favicon.ico">
@@ -18,56 +18,66 @@
   <meta name="msapplication-config" content="../browserconfig.xml">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <header class="topbar">
+<body class="simple-mode" data-audience="internal" data-print-mode="internal">
+  <header class="topbar no-print">
     <div class="topbar-brand">
-      <h1>Tool 3: Phase-Weighted Value Funnel &amp; CFO ROI Estimator</h1>
-      <p>4-Stage Calculation Architecture — SDLC Effort Funnel, Recapture Haircut, Downstream Friction Tax &amp; Dual-Bucket TCO</p>
+      <h1>Tool 3: Executive &amp; CFO AI ROI Calculator</h1>
+      <p>Turns realistic time saved into hard cash vs. freed-up team capacity — after J-curve dip, instability tax &amp; all AI costs</p>
     </div>
     <nav class="nav-links">
       <a href="../index.html">Hub</a>
-      <a href="sow-roi-estimator.html">SOW Estimator</a>
-      <a href="process-finops-advisor.html">Process &amp; FinOps Advisor</a>
-      <a href="value-funnel-estimator.html" class="active">Value Funnel (CFO)</a>
-      <a href="../docs/SOLUTION_APPROACH.md">TPM Playbook</a>
-      <button type="button" id="btnInstallApp" class="btn-install no-print">Install App</button>
-      <span id="pwaSyncBadge" class="pwa-sync-pill no-print">PWA</span>
+      <a href="roi-advisor-agent.html">Ask Advisor</a>
+      <a href="sow-roi-estimator.html">Pricing</a>
+      <a href="process-finops-advisor.html">Readiness</a>
+      <a href="value-funnel-estimator.html" class="active">Executive ROI</a>
+      <a href="../docs/SOLUTION_APPROACH.md">Playbook</a>
+      <button type="button" class="btn-glossary no-print" data-open-glossary>Glossary</button>
+      <div class="nav-install-group no-print">
+        <button type="button" id="btnInstallApp" class="btn-install">Install App</button>
+        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" role="img" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncText" class="sr-only">Offline Ready</span>
+      </div>
     </nav>
   </header>
 
-  <main class="container">
-    <div class="card no-print">
-      <div class="card-header" style="margin-bottom:10px;">
+  <main class="container app-container">
+    <div class="card no-print sample-scenarios">
+      <div class="card-header mb-10">
         <div>
-          <h3>Commercial Model &amp; Quick Scenarios</h3>
-          <span class="muted">Switch between Product Org (NPV / FTEs) and IT Services (T&amp;M vs. Fixed-Price / Outcome Pod)</span>
+          <h3>Organization Type &amp; Quick Examples</h3>
+          <span class="muted">Pick Product Org (3-year business case) or IT Services (hourly billing vs. fixed-outcome contracts)</span>
         </div>
-        <div class="tabs" style="margin:0;">
-          <button type="button" class="tab-btn active" data-mode="product">Product Engineering Org</button>
-          <button type="button" class="tab-btn" data-mode="it_services">IT Services / System Integrator</button>
+        <div class="flex-wrap-center gap-10">
+          <div class="mode-toggle" role="group" aria-label="View complexity">
+            <button type="button" class="mode-btn active" data-view-mode="simple">Simple View</button>
+            <button type="button" class="mode-btn" data-view-mode="detailed">Detailed View</button>
+          </div>
+          <div class="tabs m-0" role="tablist" aria-label="Organization type">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-mode="product">Product Engineering Org</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="it_services">IT Services / System Integrator</button>
+          </div>
         </div>
       </div>
       <div class="btn-row">
-        <button type="button" class="btn-preset" data-preset="enterprise_product">Enterprise Product Org (50 FTEs, Forrester Baseline)</button>
-        <button type="button" class="btn-preset" data-preset="it_services_pod">IT Services Delivery Pod (25 FTEs, T&amp;M Erosion vs. Outcome Pod)</button>
-        <button type="button" class="btn-preset" data-preset="low_maturity_trap">Low-Maturity Friction Trap (Senior Review Overload)</button>
+        <button type="button" class="btn-preset" data-preset="enterprise_product" aria-pressed="false">50-Person Product Team (Typical Enterprise)</button>
+        <button type="button" class="btn-preset" data-preset="it_services_pod" aria-pressed="false">25-Person IT Services Pod (Hourly vs. Outcome)</button>
+        <button type="button" class="btn-preset" data-preset="low_maturity_trap" aria-pressed="false">Junior-Heavy + Weak Testing (Review Overload Trap)</button>
       </div>
     </div>
 
     <div class="grid-2">
       <!-- Left Column: Inputs -->
-      <section class="card no-print">
+      <section class="card no-print input-form-panel">
         <div class="card-header">
-          <h2>Funnel Inputs</h2>
-          <span class="muted">CFO-defensible defaults</span>
-        </div>
-
-        <div class="form-group">
-          <label for="engagementName">Engagement / Portfolio Name</label>
-          <input type="text" id="engagementName" value="Enterprise Engineering AI ROI Funnel">
+          <h2>Your Organization Inputs</h2>
+          <span class="muted">Conservative defaults pre-filled</span>
         </div>
 
         <div class="form-row">
+          <div class="form-group">
+            <label for="engagementName">Team / Business Case Name</label>
+            <input type="text" id="engagementName" value="Enterprise Engineering AI ROI Funnel">
+          </div>
           <div class="form-group">
             <label for="currency">Currency</label>
             <select id="currency">
@@ -77,20 +87,17 @@
               <option value="GBP">GBP (£)</option>
             </select>
           </div>
-          <div class="form-group">
-            <label for="annualHoursPerFte">Annual Hours / FTE</label>
-            <input type="number" id="annualHoursPerFte" min="1000" max="2600" step="20" value="2000">
-          </div>
         </div>
 
-        <h3 style="margin:12px 0 8px; font-size:13.5px;">1. Workforce Role-Mix &amp; Hiring Avoidance</h3>
+        <h3 class="sub-section-title-top">1. Your Team &amp; Annual Costs</h3>
+        <div class="field-hint mb-8">Use full annual cost (salary + benefits + taxes + overhead).</div>
         <div class="form-row">
           <div class="form-group">
             <label for="seniorCount">Senior Engineers</label>
             <input type="number" id="seniorCount" min="0" max="5000" step="1" value="15">
           </div>
           <div class="form-group">
-            <label for="seniorAnnualCost">Senior Burdened / Yr</label>
+            <label for="seniorAnnualCost">Senior Full Cost / Yr</label>
             <input type="number" id="seniorAnnualCost" min="1000" step="5000" value="190000">
           </div>
         </div>
@@ -100,7 +107,7 @@
             <input type="number" id="midCount" min="0" max="5000" step="1" value="20">
           </div>
           <div class="form-group">
-            <label for="midAnnualCost">Mid Burdened / Yr</label>
+            <label for="midAnnualCost">Mid Full Cost / Yr</label>
             <input type="number" id="midAnnualCost" min="1000" step="5000" value="150000">
           </div>
         </div>
@@ -110,203 +117,318 @@
             <input type="number" id="juniorCount" min="0" max="5000" step="1" value="15">
           </div>
           <div class="form-group">
-            <label for="juniorAnnualCost">Junior Burdened / Yr</label>
+            <label for="juniorAnnualCost">Junior Full Cost / Yr</label>
             <input type="number" id="juniorAnnualCost" min="1000" step="5000" value="110000">
           </div>
         </div>
 
+        <hr class="divider-compact">
+        <h3 class="sub-section-title">2. AI Adoption &amp; Quality Readiness</h3>
+
+        <div class="form-group">
+          <label for="wauPct">People Using AI Weekly: <strong id="lblWau">60%</strong></label>
+          <input type="range" id="wauPct" min="0" max="100" step="1" value="60">
+          <div class="range-meta"><span>0%</span><span>50–65% Typical</span><span>100%</span></div>
+          <div class="field-hint">Licenses are paid for everyone, but only active users save time</div>
+        </div>
+
+        <div class="form-group">
+          <label for="deliveryMaturity">Testing &amp; Code Review Quality</label>
+          <select id="deliveryMaturity">
+            <option value="low">Weak (Mostly manual testing — high rework)</option>
+            <option value="moderate" selected>Standard (Basic automated checks &amp; human review)</option>
+            <option value="high">Strong (Automated quality gates + AI pre-review)</option>
+          </select>
+          <div class="field-hint">Weak testing causes extra bug fixes and senior review bottlenecks</div>
+        </div>
+
+        <hr class="divider-compact">
+        <h3 class="sub-section-title">3. Direct Cash Savings (Optional)</h3>
+
         <div class="form-row">
           <div class="form-group">
-            <label for="avoidedJuniorHires">Avoided Junior Hires (FTEs)</label>
+            <label for="avoidedJuniorHires">Planned Junior Hires Avoided</label>
             <input type="number" id="avoidedJuniorHires" min="0" step="0.5" value="2">
+            <div class="field-hint">Actual open roles you won't need to hire</div>
           </div>
           <div class="form-group">
-            <label for="avoidedContractorAnnual">Avoided Contractor Spend / Yr</label>
+            <label for="avoidedContractorAnnual">Contractor Spend Cut / Yr</label>
             <input type="number" id="avoidedContractorAnnual" min="0" step="5000" value="60000">
           </div>
         </div>
-        <div class="form-group">
-          <label for="toolConsolidationAnnual">Tool Consolidation Savings / Yr</label>
-          <input type="number" id="toolConsolidationAnnual" min="0" step="1000" value="15000">
-        </div>
-
-        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
-        <h3 style="margin:0 0 8px; font-size:13.5px;">2. Adoption, Recapture &amp; Delivery Maturity</h3>
-
-        <div class="form-group">
-          <label for="wauPct">Weekly Active Users (WAU %): <strong id="lblWau">60%</strong></label>
-          <input type="range" id="wauPct" min="0" max="100" step="1" value="60">
-          <div class="range-meta"><span>0%</span><span>50–65% Empirical</span><span>100%</span></div>
-        </div>
-
         <div class="form-row">
           <div class="form-group">
-            <label for="recapturePct">Recapture Rate (%)</label>
-            <input type="number" id="recapturePct" min="0" max="100" step="5" value="50">
-          </div>
-          <div class="form-group">
-            <label for="riskHaircutPct">Risk Haircut (%)</label>
-            <input type="number" id="riskHaircutPct" min="0" max="60" step="1" value="10">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="deliveryMaturity">Delivery &amp; CI Maturity</label>
-            <select id="deliveryMaturity">
-              <option value="low">Low (Manual QA / Weak CI)</option>
-              <option value="moderate" selected>Moderate (Standard CI / Human PRs)</option>
-              <option value="high">High (Auto Gates + AI Pre-Review)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="discountRatePct">NPV Discount Rate (%)</label>
-            <input type="number" id="discountRatePct" min="0" max="40" step="1" value="10">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="year1RampPct">Y1 Ramp (%)</label>
-            <input type="number" id="year1RampPct" min="0" max="100" step="5" value="45">
-          </div>
-          <div class="form-group">
-            <label for="year2RampPct">Y2 Ramp (%)</label>
-            <input type="number" id="year2RampPct" min="0" max="100" step="5" value="85">
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="year3RampPct">Y3 Steady Ramp (%)</label>
-          <input type="number" id="year3RampPct" min="0" max="100" step="5" value="100">
-        </div>
-
-        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3 style="margin:0; font-size:13.5px;">3. SDLC Phase Allocation &amp; Compression</h3>
-          <span id="phaseSumChip" class="badge badge-GREEN">Sum: 100%</span>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="codingSharePct">Coding &amp; Analysis Share %</label>
-            <input type="number" id="codingSharePct" min="0" max="100" step="1" value="34">
-          </div>
-          <div class="form-group">
-            <label for="codingCompPct">Coding AI Savings %</label>
-            <input type="number" id="codingCompPct" min="0" max="80" step="1" value="25">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="testingSharePct">Testing &amp; QA Share %</label>
-            <input type="number" id="testingSharePct" min="0" max="100" step="1" value="20">
-          </div>
-          <div class="form-group">
-            <label for="testingCompPct">Testing AI Savings %</label>
-            <input type="number" id="testingCompPct" min="0" max="80" step="1" value="18">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="reviewSharePct">Code Review / PRs Share %</label>
-            <input type="number" id="reviewSharePct" min="0" max="100" step="1" value="16">
-          </div>
-          <div class="form-group">
-            <label for="reviewCompPct">Review AI Savings %</label>
-            <input type="number" id="reviewCompPct" min="0" max="80" step="1" value="8">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="specsSharePct">Specs &amp; Docs Share %</label>
-            <input type="number" id="specsSharePct" min="0" max="100" step="1" value="15">
-          </div>
-          <div class="form-group">
-            <label for="specsCompPct">Specs AI Savings %</label>
-            <input type="number" id="specsCompPct" min="0" max="80" step="1" value="15">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="opsSharePct">Ops &amp; Maint Share %</label>
-            <input type="number" id="opsSharePct" min="0" max="100" step="1" value="15">
-          </div>
-          <div class="form-group">
-            <label for="opsCompPct">Ops AI Savings %</label>
-            <input type="number" id="opsCompPct" min="0" max="80" step="1" value="5">
-          </div>
-        </div>
-
-        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
-        <h3 style="margin:0 0 8px; font-size:13.5px;">4. Full-Stack TCO &amp; Bill Rate</h3>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="seatCostPerUserMo">Base Seat / User / Mo</label>
-            <input type="number" id="seatCostPerUserMo" min="0" step="1" value="39">
-          </div>
-          <div class="form-group">
-            <label for="tokenOveragePerActiveMo">Token Overage / Active / Mo</label>
-            <input type="number" id="tokenOveragePerActiveMo" min="0" step="10" value="140">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="ciToolingPerUserMo">CI &amp; PR Review Tool / Mo</label>
-            <input type="number" id="ciToolingPerUserMo" min="0" step="5" value="35">
-          </div>
-          <div class="form-group">
-            <label for="trainingEnablementAnnual">Training &amp; Enablement / Yr</label>
-            <input type="number" id="trainingEnablementAnnual" min="0" step="5000" value="30000">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="governanceAnnual">Governance &amp; Security / Yr</label>
-            <input type="number" id="governanceAnnual" min="0" step="5000" value="20000">
+            <label for="toolConsolidationAnnual">Retired Tool Savings / Yr</label>
+            <input type="number" id="toolConsolidationAnnual" min="0" step="1000" value="15000">
           </div>
           <div class="form-group" id="billableRateGroup">
-            <label for="billableHourlyRate">Client Bill Rate / Hr (Services)</label>
+            <label for="billableHourlyRate">Client Hourly Bill Rate</label>
             <input type="number" id="billableHourlyRate" min="1" step="5" value="150">
+            <div class="field-hint">Used for IT Services contract math</div>
           </div>
         </div>
+
+        <hr class="divider-compact">
+        <h3 class="sub-section-title">4. DORA Ramp-Up &amp; Stability Risk (CFO Inputs)</h3>
+        <div class="field-hint mb-8">Separates speed (35%/65%) from adoption friction (J-curve) and quality risk (CFR/MTTR) — zero double-counting.</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="jCurveDipPct">J-Curve Dip (%)</label>
+            <input type="number" id="jCurveDipPct" min="0" max="80" step="1" value="10">
+            <div class="field-hint">Temp slowdown during ramp</div>
+          </div>
+          <div class="form-group">
+            <label for="jCurveDipMonths">Dip Duration (Months)</label>
+            <input type="number" id="jCurveDipMonths" min="0" max="24" step="0.5" value="2">
+            <div class="field-hint">Extends payback period</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfrBeforePct">Current Failure Rate (%)</label>
+            <input type="number" id="cfrBeforePct" min="0" max="100" step="0.5" value="4">
+          </div>
+          <div class="form-group">
+            <label for="cfrAfterPct">Target Failure Rate (%)</label>
+            <input type="number" id="cfrAfterPct" min="0" max="100" step="0.5" value="4.5">
+            <div class="field-hint">Lower % = stability savings</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="mttrHours">Recovery Time (MTTR hrs)</label>
+            <input type="number" id="mttrHours" min="0" max="720" step="0.5" value="2">
+          </div>
+          <div class="form-group">
+            <label for="downtimeCostPerHour">Downtime Cost / Hr</label>
+            <input type="number" id="downtimeCostPerHour" min="0" step="500" value="5000">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="deploysPerYear">Deployments / Year</label>
+          <input type="number" id="deploysPerYear" min="0" step="10" value="250">
+        </div>
+
+        <div class="form-group sub-panel">
+          <label class="checkbox-row mb-6">
+            <input type="checkbox" id="conservativeModeEnabled">
+            Conservative Mode (Apply Realization Factor R)
+          </label>
+          <label for="realizationFactor" class="text-xs">Realization Factor R: <strong id="lblRealizationFactor">0.70</strong> (50%–80% of gross value)</label>
+          <input type="range" id="realizationFactor" min="0.5" max="0.8" step="0.05" value="0.7">
+        </div>
+
+        <div class="form-group sub-panel">
+          <label class="checkbox-row mb-6">
+            <input type="checkbox" id="throughputRevenueEnabled">
+            Include Extra Throughput Revenue (Optional)
+          </label>
+          <div id="throughputRevenueFields" class="hidden">
+            <div class="form-group mb-8">
+              <label for="portfolioRevenueAnnual">Product Portfolio Revenue / Yr</label>
+              <input type="number" id="portfolioRevenueAnnual" min="0" step="1000000" value="50000000">
+            </div>
+            <div class="form-row">
+              <div class="form-group mb-0">
+                <label for="ideaSuccessRatePct">Idea Success Rate (%)</label>
+                <input type="number" id="ideaSuccessRatePct" min="0" max="100" step="5" value="30">
+              </div>
+              <div class="form-group mb-0">
+                <label for="featureRevenueImpactPct">Avg Rev Impact / Feat (%)</label>
+                <input type="number" id="featureRevenueImpactPct" min="0" max="100" step="0.5" value="5">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details id="advancedFunnelPanel" class="advanced-panel">
+          <summary>Advanced Assumptions — 20 industry defaults pre-filled (50% usable time, 34% coding share, $39/mo seat)</summary>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="annualHoursPerFte">Work Hours / Person / Yr</label>
+              <input type="number" id="annualHoursPerFte" min="1000" max="2600" step="20" value="2000">
+            </div>
+            <div class="form-group">
+              <label for="recapturePct">Usable Time Kept (%)</label>
+              <input type="number" id="recapturePct" min="0" max="100" step="5" value="50">
+              <div class="field-hint">Share of saved minutes turned into real output</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="riskHaircutPct">Conservative Risk Buffer (%)</label>
+              <input type="number" id="riskHaircutPct" min="0" max="60" step="1" value="10">
+            </div>
+            <div class="form-group">
+              <label for="discountRatePct">NPV Discount Rate (%)</label>
+              <input type="number" id="discountRatePct" min="0" max="40" step="1" value="10">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="year1RampPct">Year 1 Adoption Ramp (%)</label>
+              <input type="number" id="year1RampPct" min="0" max="100" step="5" value="45">
+            </div>
+            <div class="form-group">
+              <label for="year2RampPct">Year 2 Adoption Ramp (%)</label>
+              <input type="number" id="year2RampPct" min="0" max="100" step="5" value="85">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="year3RampPct">Year 3 Steady Ramp (%)</label>
+            <input type="number" id="year3RampPct" min="0" max="100" step="5" value="100">
+          </div>
+
+          <hr class="divider-compact">
+          <div class="flex-between-center mb-8">
+            <h4 class="sub-section-h4">Where Team Time Goes &amp; AI Savings %</h4>
+            <span id="phaseSumChip" class="badge badge-GREEN">Sum: 100%</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="codingSharePct">Coding &amp; Analysis Share %</label>
+              <input type="number" id="codingSharePct" min="0" max="100" step="1" value="34">
+            </div>
+            <div class="form-group">
+              <label for="codingCompPct">Coding Time Saved %</label>
+              <input type="number" id="codingCompPct" min="0" max="80" step="1" value="25">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="testingSharePct">Testing &amp; QA Share %</label>
+              <input type="number" id="testingSharePct" min="0" max="100" step="1" value="20">
+            </div>
+            <div class="form-group">
+              <label for="testingCompPct">Testing Time Saved %</label>
+              <input type="number" id="testingCompPct" min="0" max="80" step="1" value="18">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reviewSharePct">Code Review / PRs Share %</label>
+              <input type="number" id="reviewSharePct" min="0" max="100" step="1" value="16">
+            </div>
+            <div class="form-group">
+              <label for="reviewCompPct">Review Time Saved %</label>
+              <input type="number" id="reviewCompPct" min="0" max="80" step="1" value="8">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="specsSharePct">Specs &amp; Docs Share %</label>
+              <input type="number" id="specsSharePct" min="0" max="100" step="1" value="15">
+            </div>
+            <div class="form-group">
+              <label for="specsCompPct">Specs Time Saved %</label>
+              <input type="number" id="specsCompPct" min="0" max="80" step="1" value="15">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="opsSharePct">Ops &amp; Maint Share %</label>
+              <input type="number" id="opsSharePct" min="0" max="100" step="1" value="15">
+            </div>
+            <div class="form-group">
+              <label for="opsCompPct">Ops Time Saved %</label>
+              <input type="number" id="opsCompPct" min="0" max="80" step="1" value="5">
+            </div>
+          </div>
+
+          <hr class="divider-compact">
+          <h4 class="sub-section-h4-mb">Full AI Tool &amp; Program Costs</h4>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="seatCostPerUserMo">AI License / Person / Mo</label>
+              <input type="number" id="seatCostPerUserMo" min="0" step="1" value="39">
+            </div>
+            <div class="form-group">
+              <label for="tokenOveragePerActiveMo">Extra Usage / Active / Mo</label>
+              <input type="number" id="tokenOveragePerActiveMo" min="0" step="10" value="140">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ciToolingPerUserMo">Testing &amp; Review Tools / Mo</label>
+              <input type="number" id="ciToolingPerUserMo" min="0" step="5" value="35">
+            </div>
+            <div class="form-group">
+              <label for="trainingEnablementAnnual">Team Training / Yr</label>
+              <input type="number" id="trainingEnablementAnnual" min="0" step="5000" value="30000">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="governanceAnnual">Security &amp; Governance / Yr</label>
+              <input type="number" id="governanceAnnual" min="0" step="5000" value="20000">
+            </div>
+            <div class="form-group">
+              <label for="sharedAiInfraAnnual">Shared AI Infra / Gateway / Yr</label>
+              <input type="number" id="sharedAiInfraAnnual" min="0" step="5000" value="0">
+            </div>
+          </div>
+          <div id="funnelCapStrip" class="finops-chip">
+            <span id="funnelCapStripText">All-In AI/Dev/Mo: —</span>
+            <span id="funnelCapStripBadge" class="badge badge-GREEN">≤ $350 / dev</span>
+          </div>
+        </details>
       </section>
 
       <!-- Right Column: Outputs -->
-      <section>
-        <div id="validationBanner" class="validation-box hidden">
-          <strong>Invalid Funnel Inputs — Fix highlighted fields before exporting or presenting:</strong>
+      <section class="results-panel">
+        <!-- Print-Only Executive Memo Header -->
+        <div class="print-only memo-header">
+          <div>
+            <h1>Executive &amp; CFO AI ROI Approval Memo</h1>
+            <div>Case: <strong id="print-project-name">Enterprise Engineering AI ROI Funnel</strong></div>
+          </div>
+          <div class="memo-meta">
+            <div>Date: <span id="print-date"></span></div>
+            <div>Mode: <span id="print-audience">Internal Delivery Review</span></div>
+          </div>
+        </div>
+        <div id="validationBanner" class="validation-box hidden" role="alert">
+          <strong>Please fix these highlighted fields before presenting or exporting:</strong>
           <ul id="validationList" class="list-tight"></ul>
         </div>
 
         <div id="seniorOverloadBanner" class="banner banner-red hidden">
-          <div class="banner-title">Senior Engineer PR Review Overload Alert</div>
-          <div id="seniorOverloadText" style="font-size:13px;"></div>
+          <div class="banner-title">Warning: Senior Engineers Are Overloaded Reviewing AI Code</div>
+          <div id="seniorOverloadText" class="text-sm"></div>
         </div>
 
         <div id="funnelSummaryBanner" class="banner banner-green">
           <div class="banner-title" id="summaryTitle">Loading...</div>
-          <div id="summaryText" style="font-size:13px;"></div>
+          <div id="summaryText" class="text-sm"></div>
         </div>
 
-        <div class="grid-cards-4" style="margin-bottom:16px;">
+        <div class="grid-cards-4 mb-16">
           <div class="kpi-box">
-            <div class="kpi-label">Steady-State Net Value</div>
+            <div class="kpi-label">Net Annual Value</div>
             <div class="kpi-value" id="kpiNetValue">$0</div>
             <div class="kpi-sub" id="kpiNetRoi">0% steady-state ROI</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">Break-Even WAU %</div>
+            <div class="kpi-label">Minimum Adoption to Break Even</div>
             <div class="kpi-value" id="kpiBreakEvenWau">0%</div>
-            <div class="kpi-sub" id="kpiCurrentWauSub">Current: 60% WAU</div>
+            <div class="kpi-sub" id="kpiCurrentWauSub">Current: 60% weekly users</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">Hard Cash vs. Soft Value</div>
+            <div class="kpi-label">Direct Cash Savings</div>
             <div class="kpi-value" id="kpiHardCash">$0</div>
-            <div class="kpi-sub" id="kpiSoftCapacity">Soft capacity: $0</div>
+            <div class="kpi-sub" id="kpiSoftCapacity">Freed-up team time: $0</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label" id="kpiFourthLabel">3-Year NPV &amp; Payback</div>
+            <div class="kpi-label" id="kpiFourthLabel">3-Year Total Value (NPV)</div>
             <div class="kpi-value" id="kpiFourthValue">$0</div>
             <div class="kpi-sub" id="kpiFourthSub">Payback: 0 mo</div>
           </div>
@@ -314,129 +436,211 @@
 
         <div class="card">
           <div class="card-header">
-            <h3>4-Stage Value Funnel Waterfall (Steady-State Annual)</h3>
-            <div class="btn-row no-print">
-              <button type="button" id="btnCopyMemo" class="btn-primary">Copy CFO Memo (MD)</button>
+            <div>
+              <h3>In Plain English: How Your Bottom Line Was Calculated (4 Steps)</h3>
+              <span class="muted">Starts with time saved, then subtracts real-world losses, rework &amp; costs</span>
+            </div>
+            <button type="button" class="btn no-print" data-open-glossary>Terms Explained</button>
+          </div>
+          <div id="funnelPlainWalkthrough" class="explainer-steps"></div>
+          <div id="funnelBucketCallout" class="callout-plain"></div>
+        </div>
+
+        <!-- CFO-Ready 35/65 + DORA Visual Waterfall Bridge -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>CFO-Ready 35/65 + DORA Value Bridge</h3>
+              <span class="muted">Gross Value (35% Build / 65% Verify) − J-Curve Dip − Instability Tax − All-In AI Cost = Net Annual Benefit</span>
+            </div>
+            <div class="flex-wrap-center gap-8">
+              <span id="cfoCapBadge" class="badge badge-GREEN">≤ $350 / dev / mo</span>
+              <span id="cfoConservativeBadge" class="badge badge-AMBER hidden">Conservative Mode</span>
+            </div>
+          </div>
+          <div class="grid-cards-3 mb-12">
+            <div class="kpi-box">
+              <div class="kpi-label">CFO Net Annual Benefit</div>
+              <div class="kpi-value" id="cfoNetBenefit">$0</div>
+              <div class="kpi-sub" id="cfoGrossSub">Gross 35/65: $0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">CFO Year-1 ROI</div>
+              <div class="kpi-value" id="cfoRoiPct">0%</div>
+              <div class="kpi-sub" id="cfoInvSub">All-in AI cost: $0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Payback Period (Incl. Dip)</div>
+              <div class="kpi-value" id="cfoPayback">—</div>
+              <div class="kpi-sub" id="cfoDipSub">Incl. 2 mo ramp dip</div>
+            </div>
+          </div>
+          <div id="cfoWaterfallBridge" class="wf-chart"></div>
+          <p class="formula-note">
+            <strong>Net Annual Benefit</strong> = (V<sub>gross</sub> − C<sub>dip</sub> − T<sub>instability</sub><span id="cfoRevFormulaNote"></span>) − I<sub>total</sub> ·
+            <strong>ROI (%)</strong> = (Net / I<sub>total</sub>) × 100 ·
+            <strong>Payback (mo)</strong> = (I<sub>total</sub> / Monthly Steady-State Benefit) + D<sub>months</sub>.
+            No double-counting: 35%/65% models speed; DORA metrics model ramp-up friction and quality risk.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Value Funnel Waterfall (Annual Steady State)</h3>
+            <div class="btn-row export-actions no-print">
+              <button type="button" id="btnCopyMemo" class="btn-primary">Copy CFO Summary (MD)</button>
               <button type="button" id="btnDownloadMemo">Download .md</button>
               <button type="button" id="btnDownloadJson">Download .json</button>
-              <button type="button" id="btnPrint" onclick="window.print()">Print / Save PDF</button>
-              <span id="copyToast" class="toast hidden">Copied!</span>
+              <button type="button" id="btnPrint">Print / Save PDF</button>
+              <span id="copyToast" class="toast hidden" role="status" aria-live="polite">Copied!</span>
             </div>
           </div>
           <div id="waterfallBars"></div>
           <p class="formula-note">
-            <strong>Formula:</strong> Net Value = Σ(N · A<sub>active</sub> · W<sub>p</sub> · G<sub>p</sub> · R<sub>recapture</sub> · C<sub>hr</sub>) + S<sub>hard</sub> − C<sub>rework</sub>(M) − C<sub>TCO</sub> (anti-double-counted: avoided junior hires draw down recaptured hours before soft capacity).
+            <strong>How we avoid double-counting:</strong> Any avoided junior hires are subtracted from freed-up team hours before counting remaining capacity, so the same saved hour is never counted twice.
           </p>
+          <details class="formula-note mt-4">
+            <summary class="cursor-pointer fw-600 text-primary">Show exact technical formula</summary>
+            <div class="mt-4">Net Value = Σ(N · A<sub>active</sub> · W<sub>p</sub> · G<sub>p</sub> · R<sub>recapture</sub> · C<sub>hr</sub>) + S<sub>hard</sub> − C<sub>rework</sub>(M) − C<sub>TCO</sub></div>
+          </details>
         </div>
 
         <div class="grid-cards-2">
-          <div class="card">
+          <div class="card detailed-only">
             <div class="card-header">
-              <h3>Stage 1: SDLC Phase Effort Funnel</h3>
+              <h3>Stage 1: Time Saved by Work Area</h3>
               <span class="muted" id="weeklySavedSub">3.9 hrs/wk saved per seat</span>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Phase</th>
-                  <th>Share</th>
-                  <th>Saved %</th>
-                  <th>Hrs/Yr</th>
-                  <th>Gross Value</th>
-                </tr>
-              </thead>
-              <tbody id="phaseTableBody"></tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Work Area</th>
+                    <th>Share</th>
+                    <th>Saved %</th>
+                    <th>Hrs/Yr</th>
+                    <th>Paper Value</th>
+                  </tr>
+                </thead>
+                <tbody id="phaseTableBody"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <h3>Dual-Bucket Value &amp; All-In TCO Stack</h3>
-              <span class="muted" id="tcoPerDevSub">$0/dev/mo all-in TCO</span>
+              <h3>Cash Savings, Freed Time &amp; Costs Breakdown</h3>
+              <span class="muted" id="tcoPerDevSub">$0/dev/mo all-in AI cost</span>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Component</th>
-                  <th>Bucket</th>
-                  <th>Annual ($)</th>
-                </tr>
-              </thead>
-              <tbody id="dualBucketBody"></tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th>Annual Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="dualBucketBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
         <!-- Product Mode: 3-Year Ramp -->
         <div id="productDeepDiveCard" class="card">
           <div class="card-header">
-            <h3>Product Organization: 3-Year TEI Ramp, NPV &amp; Payback</h3>
+            <h3>3-Year Business Case (Ramp-Up, Net Value &amp; Payback)</h3>
             <span class="muted" id="rampSubtitle">Discounted at 10%</span>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Year</th>
-                <th>Ramp %</th>
-                <th>Gross Value</th>
-                <th>Friction Tax</th>
-                <th>All-In TCO</th>
-                <th>Net Cash Flow</th>
-                <th>PV Net</th>
-              </tr>
-            </thead>
-            <tbody id="rampTableBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Team Ramp %</th>
+                  <th>Gross Value</th>
+                  <th>Friction Cost</th>
+                  <th>All-In AI Cost</th>
+                  <th>Net Cash Flow</th>
+                  <th>Today's Value (PV)</th>
+                </tr>
+              </thead>
+              <tbody id="rampTableBody"></tbody>
+            </table>
+          </div>
         </div>
 
         <!-- IT Services Mode: T&M vs Fixed vs Pod -->
         <div id="itServicesDeepDiveCard" class="card hidden">
           <div class="card-header">
-            <h3>IT Services Economics: T&amp;M Revenue Erosion vs. Fixed-Price &amp; Outcome Pod</h3>
-            <span class="muted" id="itServicesSub">Task compression erodes T&amp;M unless converted to fixed-outcome contracts</span>
+            <h3>IT Services Pricing: Hourly Billing Risk vs. Fixed-Price &amp; Outcome Pods</h3>
+            <span class="muted" id="itServicesSub">Faster delivery shrinks hourly billing unless switched to fixed or outcome contracts</span>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Contract Model</th>
-                <th>Annual Revenue</th>
-                <th>Delivery Cost</th>
-                <th>Gross Margin %</th>
-                <th>Effective $/hr</th>
-                <th>Vs. T&amp;M Margin</th>
-              </tr>
-            </thead>
-            <tbody id="itServicesTableBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Contract Type</th>
+                  <th>Annual Revenue</th>
+                  <th>Delivery Cost</th>
+                  <th>Profit Margin %</th>
+                  <th>Effective $/hr</th>
+                  <th>Vs. Hourly (T&amp;M)</th>
+                </tr>
+              </thead>
+              <tbody id="itServicesTableBody"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h3>3-Scenario Sensitivity Band (Conservative / Base / High-Maturity)</h3>
-            <span class="muted">Governance check across adoption, recapture &amp; CI/PR maturity</span>
+            <h3>What If Things Go Better or Worse? (3-Scenario Range)</h3>
+            <span class="muted">Conservative vs. Expected Base vs. Strong Testing Maturity</span>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Scenario</th>
-                <th>WAU</th>
-                <th>Recapture</th>
-                <th>Maturity</th>
-                <th>Friction Tax</th>
-                <th>Hard Cash</th>
-                <th>Steady Net Value</th>
-                <th>ROI %</th>
-                <th>Payback</th>
-              </tr>
-            </thead>
-            <tbody id="sensitivityTableBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Weekly AI Users</th>
+                  <th>Usable Time</th>
+                  <th>Testing</th>
+                  <th>Friction Cost</th>
+                  <th>Hard Cash</th>
+                  <th>Net Annual Value</th>
+                  <th>ROI %</th>
+                  <th>Payback</th>
+                </tr>
+              </thead>
+              <tbody id="sensitivityTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Print-Only Sign-Off Block -->
+        <div class="print-only memo-signoff">
+          <div>
+            <div class="signoff-line"></div>
+            <div class="signoff-label">Prepared By (TPM / Architect)</div>
+          </div>
+          <div>
+            <div class="signoff-line"></div>
+            <div class="signoff-label">Delivery Lead / CFO Approval</div>
+          </div>
+          <div>
+            <div class="signoff-line"></div>
+            <div class="signoff-label">Date Approved</div>
+          </div>
         </div>
       </section>
     </div>
   </main>
 
   <script src="../src/core/roi-engine.js"></script>
+  <script src="../src/ui/glossary.js"></script>
+  <script src="../src/ui/print-memo.js"></script>
   <script src="../src/pwa/pwa-client.js"></script>
   <script>
     (function () {
@@ -542,10 +746,23 @@
         'codingSharePct', 'codingCompPct', 'testingSharePct', 'testingCompPct',
         'reviewSharePct', 'reviewCompPct', 'specsSharePct', 'specsCompPct',
         'opsSharePct', 'opsCompPct', 'seatCostPerUserMo', 'tokenOveragePerActiveMo',
-        'ciToolingPerUserMo', 'trainingEnablementAnnual', 'governanceAnnual', 'billableHourlyRate'
+        'ciToolingPerUserMo', 'trainingEnablementAnnual', 'governanceAnnual', 'sharedAiInfraAnnual',
+        'billableHourlyRate', 'jCurveDipPct', 'jCurveDipMonths', 'cfrBeforePct', 'cfrAfterPct',
+        'mttrHours', 'downtimeCostPerHour', 'deploysPerYear',
+        'portfolioRevenueAnnual', 'ideaSuccessRatePct', 'featureRevenueImpactPct', 'realizationFactor'
       ];
 
+      var CORE_FIELDS = [
+        'seniorCount', 'seniorAnnualCost', 'midCount', 'midAnnualCost', 'juniorCount', 'juniorAnnualCost',
+        'avoidedJuniorHires', 'avoidedContractorAnnual', 'toolConsolidationAnnual', 'wauPct', 'billableHourlyRate',
+        'jCurveDipPct', 'jCurveDipMonths', 'cfrBeforePct', 'cfrAfterPct', 'mttrHours', 'downtimeCostPerHour',
+        'deploysPerYear', 'portfolioRevenueAnnual', 'ideaSuccessRatePct', 'featureRevenueImpactPct', 'realizationFactor'
+      ];
+
+      var CHECKBOX_IDS = ['conservativeModeEnabled', 'throughputRevenueEnabled'];
+
       var ALL_IDS = NUMERIC_IDS.concat(['engagementName', 'currency', 'deliveryMaturity']);
+      var activePresetKey = null;
 
       function el(id) {
         return document.getElementById(id);
@@ -559,13 +776,26 @@
           .replace(/"/g, '&quot;');
       }
 
+      function setViewMode(mode) {
+        var isDetailed = mode === 'detailed';
+        document.body.classList.toggle('simple-mode', !isDetailed);
+        document.querySelectorAll('[data-view-mode]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-view-mode') === mode);
+        });
+        var adv = el('advancedFunnelPanel');
+        if (adv) adv.open = isDetailed;
+      }
+
       function setCommercialMode(mode) {
         activeMode = mode === 'it_services' ? 'it_services' : 'product';
         document.querySelectorAll('[data-mode]').forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-mode') === activeMode);
+          var isSelected = btn.getAttribute('data-mode') === activeMode;
+          btn.classList.toggle('active', isSelected);
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
         });
         el('productDeepDiveCard').classList.toggle('hidden', activeMode !== 'product');
         el('itServicesDeepDiveCard').classList.toggle('hidden', activeMode !== 'it_services');
+        el('billableRateGroup').classList.toggle('hidden', activeMode !== 'it_services');
       }
 
       function readParams() {
@@ -578,7 +808,94 @@
         NUMERIC_IDS.forEach(function (id) {
           obj[id] = el(id).value;
         });
+        CHECKBOX_IDS.forEach(function (id) {
+          obj[id] = el(id).checked;
+        });
         return obj;
+      }
+
+      function renderCfoWaterfall(res) {
+        var cm = res.cfoModel;
+        var c = res.currency;
+        el('cfoNetBenefit').textContent = E.formatCurrency(cm.netAnnualBenefit, c);
+        el('cfoNetBenefit').classList.toggle('text-pos', cm.netAnnualBenefit >= 0);
+        el('cfoNetBenefit').classList.toggle('text-neg', cm.netAnnualBenefit < 0);
+        el('cfoGrossSub').textContent = cm.conservativeModeEnabled
+          ? 'Gross 35/65: ' + E.formatCurrency(cm.rawGrossValue, c) + ' × ' + cm.realizationFactor.toFixed(2) + ' = ' + E.formatCurrency(cm.effectiveGrossValue, c)
+          : 'Gross 35/65 (' + cm.gain35Pct + '% / ' + cm.gain65Pct + '%): ' + E.formatCurrency(cm.rawGrossValue, c);
+        el('cfoRoiPct').textContent = cm.roiPct + '%';
+        el('cfoRoiPct').classList.toggle('text-pos', cm.roiPct >= 0);
+        el('cfoRoiPct').classList.toggle('text-neg', cm.roiPct < 0);
+        el('cfoInvSub').textContent = 'All-in AI cost: ' + E.formatCurrency(cm.totalInvestment, c) + '/yr (' + E.formatCurrency(cm.monthlyAllInPerDev, c) + '/dev/mo)';
+        el('cfoPayback').textContent = cm.paybackMonths === null ? 'N/A' : cm.paybackMonths + ' mo';
+        el('cfoDipSub').textContent = 'Incl. ' + cm.jCurveDipMonths + ' mo ramp dip (' + cm.jCurveDipPct + '%)';
+        el('cfoConservativeBadge').classList.toggle('hidden', !cm.conservativeModeEnabled);
+        el('cfoConservativeBadge').textContent = 'Conservative R=' + cm.realizationFactor.toFixed(2);
+        el('cfoRevFormulaNote').textContent = cm.throughputRevenueEnabled ? ' + Rev_throughput' : '';
+
+        var capText = cm.exceedsCap
+          ? 'OVER CAP: ' + E.formatCurrency(cm.monthlyAllInPerDev, c) + '/dev/mo'
+          : 'PASS ≤ ' + E.formatCurrency(cm.capPerDevMo, c) + '/dev/mo';
+        el('cfoCapBadge').textContent = capText;
+        el('cfoCapBadge').className = 'badge ' + (cm.exceedsCap ? 'badge-RED' : 'badge-GREEN');
+        el('funnelCapStripText').textContent = 'All-In AI/Dev/Mo: ' + E.formatCurrency(cm.monthlyAllInPerDev, c) + ' (cap ' + E.formatCurrency(cm.capPerDevMo, c) + ')';
+        el('funnelCapStripBadge').textContent = cm.exceedsCap ? 'OVER CAP' : 'PASS ≤ ' + E.formatCurrency(cm.capPerDevMo, c);
+        el('funnelCapStripBadge').className = 'badge ' + (cm.exceedsCap ? 'badge-RED' : 'badge-GREEN');
+
+        // Compute running waterfall bridge positions
+        var steps = [];
+        var running = cm.rawGrossValue;
+        var peak = Math.max(running, cm.totalInvestment, Math.abs(cm.netAnnualBenefit), 1);
+        steps.push({ label: 'Gross Productivity (35/65 split)', start: 0, end: cm.rawGrossValue, cls: 'wf-bar-gross', txt: E.formatCurrency(cm.rawGrossValue, c), isTotal: false });
+
+        if (cm.conservativeModeEnabled && cm.conservativeHaircut > 0) {
+          var afterR = running - cm.conservativeHaircut;
+          steps.push({ label: '− Conservative Factor (R=' + cm.realizationFactor.toFixed(2) + ')', start: Math.max(0, afterR), end: Math.max(0, running), cls: 'wf-bar-haircut', txt: '−' + E.formatCurrency(cm.conservativeHaircut, c), isTotal: false });
+          running = afterR;
+        }
+        if (cm.jCurveDipCost > 0) {
+          var afterDip = running - cm.jCurveDipCost;
+          steps.push({ label: '− J-Curve Dip (' + cm.jCurveDipPct + '% × ' + cm.jCurveDipMonths + ' mo)', start: Math.max(0, afterDip), end: Math.max(0, running), cls: 'wf-bar-dip', txt: '−' + E.formatCurrency(cm.jCurveDipCost, c), isTotal: false });
+          running = afterDip;
+        }
+        if (cm.instabilityTax !== 0) {
+          var afterRisk = running - cm.instabilityTax;
+          if (cm.instabilityTax > 0) {
+            steps.push({ label: '− Instability Tax (' + cm.cfrBeforePct + '% → ' + cm.cfrAfterPct + '% CFR)', start: Math.max(0, afterRisk), end: Math.max(0, running), cls: 'wf-bar-risk', txt: '−' + E.formatCurrency(cm.instabilityTax, c), isTotal: false });
+          } else {
+            peak = Math.max(peak, afterRisk);
+            steps.push({ label: '+ Stability Savings (' + cm.cfrBeforePct + '% → ' + cm.cfrAfterPct + '% CFR)', start: Math.max(0, running), end: Math.max(0, afterRisk), cls: 'wf-bar-save', txt: '+' + E.formatCurrency(Math.abs(cm.instabilityTax), c), isTotal: false });
+          }
+          running = afterRisk;
+        }
+        if (cm.throughputRevenueEnabled && cm.throughputRevenueValue > 0) {
+          var afterRev = running + cm.throughputRevenueValue;
+          peak = Math.max(peak, afterRev);
+          steps.push({ label: '+ Throughput Revenue (Optional)', start: Math.max(0, running), end: Math.max(0, afterRev), cls: 'wf-bar-save', txt: '+' + E.formatCurrency(cm.throughputRevenueValue, c), isTotal: false });
+          running = afterRev;
+        }
+        var afterCost = running - cm.totalInvestment;
+        steps.push({ label: '− All-In AI Cost (Lic + Tok + Infra + Train)', start: Math.max(0, afterCost), end: Math.max(0, running), cls: 'wf-bar-cost', txt: '−' + E.formatCurrency(cm.totalInvestment, c), isTotal: false });
+        running = afterCost;
+
+        steps.push({
+          label: '= Net Annual Benefit (Year 1 CFO)',
+          start: 0,
+          end: Math.abs(running),
+          cls: running >= 0 ? 'wf-bar-net-pos' : 'wf-bar-net-neg',
+          txt: E.formatCurrency(running, c),
+          isTotal: true
+        });
+
+        el('cfoWaterfallBridge').innerHTML = steps.map(function (st) {
+          var leftPct = Math.min(98, Math.max(0, (Math.min(st.start, st.end) / peak) * 100));
+          var widthPct = Math.min(100 - leftPct, Math.max(1.2, (Math.abs(st.end - st.start) / peak) * 100));
+          return '<div class="wf-row' + (st.isTotal ? ' wf-row-total' : '') + '">' +
+            '<div class="wf-label">' + escapeHtml(st.label) + '</div>' +
+            '<div class="wf-track"><div class="wf-bar ' + st.cls + '" style="left:' + leftPct.toFixed(1) + '%; width:' + widthPct.toFixed(1) + '%;"></div></div>' +
+            '<div class="wf-amount">' + escapeHtml(st.txt) + '</div>' +
+            '</div>';
+        }).join('');
       }
 
       function setExportsEnabled(enabled) {
@@ -592,27 +909,80 @@
         latestFunnel = null;
         el('seniorOverloadBanner').classList.add('hidden');
         el('funnelSummaryBanner').className = 'banner banner-red';
-        el('summaryTitle').textContent = 'Funnel Blocked (Invalid Inputs)';
-        el('summaryText').textContent = 'Fix highlighted fields or ensure SDLC phase shares sum to 100%.';
+        el('summaryTitle').textContent = 'Check Inputs Above';
+        el('summaryText').textContent = 'Fix highlighted fields or make sure the 5 work-area percentages add up to 100%.';
         ['kpiNetValue', 'kpiBreakEvenWau', 'kpiHardCash', 'kpiFourthValue'].forEach(function (id) {
           el(id).textContent = '—';
         });
         el('kpiNetRoi').textContent = '—';
         el('kpiSoftCapacity').textContent = '—';
         el('kpiFourthSub').textContent = '—';
-        el('waterfallBars').innerHTML = '<p class="muted">Awaiting valid inputs.</p>';
-        el('phaseTableBody').innerHTML = '<tr><td colspan="5" class="muted">Awaiting valid inputs.</td></tr>';
-        el('dualBucketBody').innerHTML = '<tr><td colspan="3" class="muted">Awaiting valid inputs.</td></tr>';
-        el('rampTableBody').innerHTML = '<tr><td colspan="7" class="muted">Awaiting valid inputs.</td></tr>';
-        el('itServicesTableBody').innerHTML = '<tr><td colspan="6" class="muted">Awaiting valid inputs.</td></tr>';
-        el('sensitivityTableBody').innerHTML = '<tr><td colspan="9" class="muted">Awaiting valid inputs.</td></tr>';
+        el('cfoNetBenefit').textContent = '—';
+        el('cfoRoiPct').textContent = '—';
+        el('cfoPayback').textContent = '—';
+        el('cfoWaterfallBridge').innerHTML = '<p class="muted">Waiting for valid inputs.</p>';
+        el('funnelPlainWalkthrough').innerHTML = '<p class="muted">Waiting for valid inputs.</p>';
+        el('funnelBucketCallout').innerHTML = '';
+        el('waterfallBars').innerHTML = '<p class="muted">Waiting for valid inputs.</p>';
+        el('phaseTableBody').innerHTML = '<tr><td colspan="5" class="muted">Waiting for valid inputs.</td></tr>';
+        el('dualBucketBody').innerHTML = '<tr><td colspan="3" class="muted">Waiting for valid inputs.</td></tr>';
+        el('rampTableBody').innerHTML = '<tr><td colspan="7" class="muted">Waiting for valid inputs.</td></tr>';
+        el('itServicesTableBody').innerHTML = '<tr><td colspan="6" class="muted">Waiting for valid inputs.</td></tr>';
+        el('sensitivityTableBody').innerHTML = '<tr><td colspan="9" class="muted">Waiting for valid inputs.</td></tr>';
+      }
+
+      function renderWalkthrough(res) {
+        var c = res.currency;
+        var nonPayrollCash = res.stage4.avoidedContractorAnnual + res.stage4.toolConsolidationAnnual;
+        var steps = [
+          {
+            title: 'Time Saved on Paper',
+            body: 'With <strong>' + res.inputs.wauPct + '%</strong> of your ' + res.workforce.teamSize + ' engineers using AI weekly, average time saved is <strong>' +
+              res.stage1.weeklyHoursSavedPerSeat + ' hrs/week per seat</strong> (' + res.stage1.totalGrossSavedHours + ' hrs/yr). At your team rates, that equals <strong>' +
+              E.formatCurrency(res.stage1.grossStage1Value, c) + '/yr</strong> on paper.'
+          },
+          {
+            title: 'Realistic Usable Time',
+            body: 'Because not every saved minute becomes project output, we keep <strong>' + res.stage2.recapturePct + '%</strong> as usable work and subtract a <strong>' +
+              res.stage2.riskHaircutPct + '%</strong> safety buffer — leaving <strong>' + E.formatCurrency(res.stage2.stage2RecapturedValue, c) +
+              '/yr</strong> (about <strong>' + res.stage2.fteCapacityUnlocked + ' full-time engineers</strong> of unlocked capacity).'
+          },
+          {
+            title: 'Subtract Hidden Friction Costs',
+            body: 'At your <strong>' + escapeHtml(res.deliveryMaturity) + '</strong> testing level, extra code review load and bug cleanup subtract <strong>' +
+              E.formatCurrency(res.stage3.frictionTaxCost, c) + '/yr</strong> (' + E.formatCurrency(res.stage3.seniorReviewDragCost, c) + ' senior review drag + ' +
+              E.formatCurrency(res.stage3.defectRefactorCost, c) + ' defect rework).'
+          },
+          {
+            title: 'Subtract All AI Costs & Add Direct Cash Savings',
+            body: 'Subtract full AI program costs (<strong>' + E.formatCurrency(res.stage4.totalTcoAnnual, c) + '/yr</strong>, or ' +
+              E.formatCurrency(res.stage4.monthlyTcoPerDev, c) + '/dev/mo) and add non-payroll cash cuts (<strong>+' + E.formatCurrency(nonPayrollCash, c) +
+              '/yr</strong>) = <strong>' + E.formatCurrency(res.stage4.steadyStateNetValue, c) + '/yr net value (' + res.stage4.steadyStateRoiPct + '% ROI)</strong>.'
+          }
+        ];
+
+        el('funnelPlainWalkthrough').innerHTML = steps.map(function (st, idx) {
+          return '<div class="step-item">' +
+            '<div class="step-num">' + (idx + 1) + '</div>' +
+            '<div class="step-body"><div class="step-title">' + escapeHtml(st.title) + '</div>' + st.body + '</div>' +
+            '</div>';
+        }).join('');
+
+        el('funnelBucketCallout').innerHTML =
+          '<strong>Hard Cash vs. Freed-Up Time:</strong> <strong>' + E.formatCurrency(res.stage4.hardCashValue, c) +
+          '/yr</strong> is real budget saved (avoided hires, contractors, and retired tools), while <strong>' +
+          E.formatCurrency(res.stage4.softCapacityValue, c) + '/yr</strong> is freed-up engineering time (' +
+          res.stage4.redeployedSoftHours + ' hrs) your existing team can spend shipping more work.';
       }
 
       function render() {
         var params = readParams();
         var rawWau = Number(params.wauPct);
         el('lblWau').textContent = (Number.isFinite(rawWau) ? rawWau : 0) + '%';
-        el('kpiCurrentWauSub').textContent = 'Current WAU: ' + (Number.isFinite(rawWau) ? rawWau : '—') + '%';
+        var rawReal = Number(params.realizationFactor);
+        el('lblRealizationFactor').textContent = Number.isFinite(rawReal) ? rawReal.toFixed(2) : '0.70';
+        el('throughputRevenueFields').classList.toggle('hidden', !el('throughputRevenueEnabled').checked);
+        el('kpiCurrentWauSub').textContent = 'Current: ' + (Number.isFinite(rawWau) ? rawWau : '—') + '% weekly users';
 
         var shareSum = ['codingSharePct', 'testingSharePct', 'reviewSharePct', 'specsSharePct', 'opsSharePct']
           .reduce(function (acc, k) {
@@ -628,9 +998,16 @@
 
         var validation = E.validateFunnelInputs(params);
         if (!validation.valid) {
+          var needsAdvancedOpen = false;
           validation.errors.forEach(function (err) {
             if (el(err.field)) el(err.field).classList.add('input-invalid');
+            if (err.field && CORE_FIELDS.indexOf(err.field) === -1) {
+              needsAdvancedOpen = true;
+            }
           });
+          if (needsAdvancedOpen && el('advancedFunnelPanel')) {
+            el('advancedFunnelPanel').open = true;
+          }
           el('validationList').innerHTML = validation.errors.map(function (err) {
             return '<li>' + escapeHtml(err.message) + '</li>';
           }).join('');
@@ -651,10 +1028,10 @@
         if (res.stage3.seniorOverloadAlert) {
           el('seniorOverloadBanner').classList.remove('hidden');
           el('seniorOverloadText').textContent =
-            'Junior+Mid to Senior ratio is ' + res.workforce.juniorMidToSeniorRatio + ':1 under ' + res.deliveryMaturity +
-            ' maturity. AI code generation consumes ' + res.stage3.seniorReviewCapacitySharePct +
-            '% of senior review capacity (' + res.stage3.seniorReviewOverloadHours + ' hrs/yr = ' +
-            E.formatCurrency(res.stage3.seniorReviewDragCost, c) + ' drag). Upgrade CI gates & AI pre-review.';
+            'There are ' + res.workforce.juniorMidToSeniorRatio + ' junior/mid engineers for every senior engineer under ' + res.deliveryMaturity +
+            ' testing. Checking AI-written code takes ' + res.stage3.seniorReviewCapacitySharePct +
+            '% of senior capacity (' + res.stage3.seniorReviewOverloadHours + ' hrs/yr = ' +
+            E.formatCurrency(res.stage3.seniorReviewDragCost, c) + ' drag). Add automated tests & AI pre-review.';
         } else {
           el('seniorOverloadBanner').classList.add('hidden');
         }
@@ -664,43 +1041,49 @@
         var isPositive = res.stage4.steadyStateNetValue > 0;
         banner.className = 'banner ' + (isPositive ? (res.stage3.seniorOverloadAlert ? 'banner-amber' : 'banner-green') : 'banner-red');
         el('summaryTitle').textContent = isPositive
-          ? 'CFO Verdict: Positive Net Value (' + E.formatCurrency(res.stage4.steadyStateNetValue, c) + '/yr steady-state)'
-          : 'CFO Verdict: Negative Net Value (' + E.formatCurrency(res.stage4.steadyStateNetValue, c) + '/yr) — Friction & TCO exceed captured value';
-        el('summaryText').textContent = res.workforce.teamSize + ' FTEs (' + E.formatCurrency(res.workforce.totalPayroll, c) + ' payroll) · ' +
-          res.stage2.fteCapacityUnlocked + ' FTEs unlocked · ' +
+          ? 'Bottom Line: Positive Net Value (' + E.formatCurrency(res.stage4.steadyStateNetValue, c) + '/yr)'
+          : 'Bottom Line: Negative Net Value (' + E.formatCurrency(res.stage4.steadyStateNetValue, c) + '/yr) — Costs & friction outweigh gains';
+        el('summaryText').textContent = res.workforce.teamSize + ' engineers (' + E.formatCurrency(res.workforce.totalPayroll, c) + ' payroll) · ' +
+          res.stage2.fteCapacityUnlocked + ' FTEs of capacity unlocked · ' +
           (res.stage4.hardCashOnlyNetValue >= 0
-            ? 'Self-funded by Hard Cash alone (+' + E.formatCurrency(res.stage4.hardCashOnlyNetValue, c) + ')'
-            : 'Hard Cash covers ' + Math.round((res.stage4.hardCashValue / Math.max(1, res.stage4.totalTcoAnnual)) * 100) + '% of TCO');
+            ? 'Pays for itself in direct cash alone (+' + E.formatCurrency(res.stage4.hardCashOnlyNetValue, c) + ')'
+            : 'Direct cash covers ' + Math.round((res.stage4.hardCashValue / Math.max(1, res.stage4.totalTcoAnnual)) * 100) + '% of AI costs');
 
         // KPIs
         el('kpiNetValue').textContent = E.formatCurrency(res.stage4.steadyStateNetValue, c);
-        el('kpiNetRoi').textContent = res.stage4.steadyStateRoiPct + '% ROI | Hard-only: ' + E.formatCurrency(res.stage4.hardCashOnlyNetValue, c);
+        el('kpiNetRoi').textContent = res.stage4.steadyStateRoiPct + '% ROI · Cash-only net: ' + E.formatCurrency(res.stage4.hardCashOnlyNetValue, c);
         el('kpiBreakEvenWau').textContent = res.breakEvenWauPct === null ? '>100%' : res.breakEvenWauPct + '%';
         el('kpiCurrentWauSub').textContent = res.breakEvenWauPct === null
-          ? 'Current ' + res.inputs.wauPct + '% WAU cannot break even'
-          : 'Current ' + res.inputs.wauPct + '% WAU (' + (res.inputs.wauPct >= res.breakEvenWauPct ? 'above break-even' : 'below break-even') + ')';
+          ? 'Current ' + res.inputs.wauPct + '% adoption cannot break even'
+          : 'Current: ' + res.inputs.wauPct + '% (' + (res.inputs.wauPct >= res.breakEvenWauPct ? 'above break-even' : 'below break-even') + ')';
         el('kpiHardCash').textContent = E.formatCurrency(res.stage4.hardCashValue, c);
-        el('kpiSoftCapacity').textContent = 'Soft capacity: ' + E.formatCurrency(res.stage4.softCapacityValue, c) + ' (' + res.stage4.redeployedSoftHours + ' hrs)';
+        el('kpiSoftCapacity').textContent = 'Freed-up time: ' + E.formatCurrency(res.stage4.softCapacityValue, c) + ' (' + res.stage4.redeployedSoftHours + ' hrs)';
 
         if (activeMode === 'it_services') {
-          el('kpiFourthLabel').textContent = 'T&M Revenue at Risk / Yr';
+          el('kpiFourthLabel').textContent = 'Hourly Billing at Risk / Yr';
           el('kpiFourthValue').textContent = '−' + E.formatCurrency(res.itServices.tm.revenueErosion, c);
-          el('kpiFourthSub').textContent = 'Outcome Pod Margin: ' + res.itServices.outcomePod.grossMarginPct + '% (+' + res.itServices.outcomePod.marginLiftVsTmPts + ' pts vs T&M)';
+          el('kpiFourthSub').textContent = 'Outcome Pod Margin: ' + res.itServices.outcomePod.grossMarginPct + '% (+' + res.itServices.outcomePod.marginLiftVsTmPts + ' pts vs hourly)';
         } else {
-          el('kpiFourthLabel').textContent = '3-Year NPV & Payback';
+          el('kpiFourthLabel').textContent = '3-Year Total Value (NPV)';
           el('kpiFourthValue').textContent = E.formatCurrency(res.ramp3Year.npv3Year, c);
-          el('kpiFourthSub').textContent = 'Payback: ' + (res.ramp3Year.paybackMonths === null ? '>36 mo' : res.ramp3Year.paybackMonths + ' mo') + ' | PV ROI: ' + res.ramp3Year.roi3YearPct + '%';
+          el('kpiFourthSub').textContent = 'Payback: ' + (res.ramp3Year.paybackMonths === null ? '>36 mo' : res.ramp3Year.paybackMonths + ' mo') + ' · 3-Yr ROI: ' + res.ramp3Year.roi3YearPct + '%';
         }
+
+        // Plain-English Walkthrough & CFO Waterfall Bridge
+        var printProj = el('print-project-name');
+        if (printProj) printProj.textContent = res.engagementName;
+        renderCfoWaterfall(res);
+        renderWalkthrough(res);
 
         // Waterfall bars
         var maxScale = Math.max(res.stage1.grossStage1Value, res.stage4.totalTcoAnnual, Math.abs(res.stage4.steadyStateNetValue), 1);
         var stages = [
-          { label: 'Stage 1: SDLC Phase-Weighted Gross Value (' + res.stage1.totalGrossSavedHours + ' hrs)', val: res.stage1.grossStage1Value, txt: E.formatCurrency(res.stage1.grossStage1Value, c), cls: 'bar-fill-primary' },
-          { label: 'Stage 2: Recapture (' + res.stage2.recapturePct + '%) & Risk Haircut (−' + res.stage2.riskHaircutPct + '%)', val: res.stage2.stage2RecapturedValue, txt: E.formatCurrency(res.stage2.stage2RecapturedValue, c) + ' (' + res.stage2.fteCapacityUnlocked + ' FTEs)', cls: 'bar-fill-primary' },
-          { label: 'Plus: Non-Payroll Hard Cash (Contractors + Tools)', val: res.stage4.avoidedContractorAnnual + res.stage4.toolConsolidationAnnual, txt: '+' + E.formatCurrency(res.stage4.avoidedContractorAnnual + res.stage4.toolConsolidationAnnual, c), cls: 'bar-fill-green' },
-          { label: 'Stage 3: Downstream Friction Tax (' + res.deliveryMaturity + ' maturity)', val: res.stage3.frictionTaxCost, txt: '−' + E.formatCurrency(res.stage3.frictionTaxCost, c), cls: 'bar-fill-amber' },
-          { label: 'Stage 4a: All-In AI TCO (' + E.formatCurrency(res.stage4.monthlyTcoPerDev, c) + '/dev/mo)', val: res.stage4.totalTcoAnnual, txt: '−' + E.formatCurrency(res.stage4.totalTcoAnnual, c), cls: 'bar-fill-red' },
-          { label: 'Stage 4b: Steady-State Net Economic Value', val: Math.max(0, res.stage4.steadyStateNetValue), txt: E.formatCurrency(res.stage4.steadyStateNetValue, c) + ' (' + res.stage4.steadyStateRoiPct + '% ROI)', cls: res.stage4.steadyStateNetValue >= 0 ? 'bar-fill-green' : 'bar-fill-red' }
+          { label: '1. Time Saved on Paper (' + res.stage1.totalGrossSavedHours + ' hrs)', val: res.stage1.grossStage1Value, txt: E.formatCurrency(res.stage1.grossStage1Value, c), cls: 'bar-fill-primary' },
+          { label: '2. Usable Time Kept (' + res.stage2.recapturePct + '%) Minus Safety Buffer (−' + res.stage2.riskHaircutPct + '%)', val: res.stage2.stage2RecapturedValue, txt: E.formatCurrency(res.stage2.stage2RecapturedValue, c) + ' (' + res.stage2.fteCapacityUnlocked + ' FTEs)', cls: 'bar-fill-primary' },
+          { label: 'Plus: Non-Payroll Cash Cuts (Contractors + Retired Tools)', val: res.stage4.avoidedContractorAnnual + res.stage4.toolConsolidationAnnual, txt: '+' + E.formatCurrency(res.stage4.avoidedContractorAnnual + res.stage4.toolConsolidationAnnual, c), cls: 'bar-fill-green' },
+          { label: '3. Minus Hidden Friction (Reviews + Bug Rework)', val: res.stage3.frictionTaxCost, txt: '−' + E.formatCurrency(res.stage3.frictionTaxCost, c), cls: 'bar-fill-amber' },
+          { label: '4a. Minus All AI Costs (' + E.formatCurrency(res.stage4.monthlyTcoPerDev, c) + '/dev/mo)', val: res.stage4.totalTcoAnnual, txt: '−' + E.formatCurrency(res.stage4.totalTcoAnnual, c), cls: 'bar-fill-red' },
+          { label: '4b. Net Annual Value (Bottom Line)', val: Math.max(0, res.stage4.steadyStateNetValue), txt: E.formatCurrency(res.stage4.steadyStateNetValue, c) + ' (' + res.stage4.steadyStateRoiPct + '% ROI)', cls: res.stage4.steadyStateNetValue >= 0 ? 'bar-fill-green' : 'bar-fill-red' }
         ];
         el('waterfallBars').innerHTML = stages.map(function (st) {
           var wPct = Math.min(100, Math.max(2, Math.round((st.val / maxScale) * 100)));
@@ -717,21 +1100,21 @@
         }).join('');
 
         // Dual bucket + TCO table
-        el('tcoPerDevSub').textContent = E.formatCurrency(res.stage4.monthlyTcoPerDev, c) + '/dev/mo all-in TCO';
+        el('tcoPerDevSub').textContent = E.formatCurrency(res.stage4.monthlyTcoPerDev, c) + '/dev/mo all-in AI cost';
         var dualRows = [
-          ['Avoided Junior Hiring (' + res.stage4.realizedAvoidedJuniorFtes + ' FTEs)', 'Hard Cash', E.formatCurrency(res.stage4.avoidedHiringCash, c)],
-          ['Avoided Contractors &amp; Tool Consolidation', 'Hard Cash', E.formatCurrency(res.stage4.avoidedContractorAnnual + res.stage4.toolConsolidationAnnual, c)],
-          ['Redeployed Engineering (' + res.stage4.redeployedSoftHours + ' hrs)', 'Soft Capacity', E.formatCurrency(res.stage4.softCapacityValue, c)],
-          ['Senior PR Review Overload (' + res.stage3.seniorReviewOverloadHours + ' hrs)', 'Friction Tax', '−' + E.formatCurrency(res.stage3.seniorReviewDragCost, c)],
-          ['Defect &amp; Refactoring Debt (' + res.stage3.defectRefactorHours + ' hrs)', 'Friction Tax', '−' + E.formatCurrency(res.stage3.defectRefactorCost, c)],
-          ['Seats + Tokens + CI + Training + Gov', 'All-In TCO', '−' + E.formatCurrency(res.stage4.totalTcoAnnual, c)]
+          ['Avoided Junior Hires (' + res.stage4.realizedAvoidedJuniorFtes + ' FTEs)', 'Hard Cash', E.formatCurrency(res.stage4.avoidedHiringCash, c)],
+          ['Cut Contractors &amp; Retired Tools', 'Hard Cash', E.formatCurrency(res.stage4.avoidedContractorAnnual + res.stage4.toolConsolidationAnnual, c)],
+          ['Freed-Up Team Time (' + res.stage4.redeployedSoftHours + ' hrs)', 'Freed Time', E.formatCurrency(res.stage4.softCapacityValue, c)],
+          ['Senior Review Overload (' + res.stage3.seniorReviewOverloadHours + ' hrs)', 'Friction Cost', '−' + E.formatCurrency(res.stage3.seniorReviewDragCost, c)],
+          ['Bug &amp; Cleanup Rework (' + res.stage3.defectRefactorHours + ' hrs)', 'Friction Cost', '−' + E.formatCurrency(res.stage3.defectRefactorCost, c)],
+          ['Licenses + Usage + Testing + Training + Security + Infra', 'All-In AI Cost', '−' + E.formatCurrency(res.stage4.totalTcoAnnual, c)]
         ];
         el('dualBucketBody').innerHTML = dualRows.map(function (r) {
           return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td><strong>' + r[2] + '</strong></td></tr>';
         }).join('');
 
         // 3-Year Ramp table
-        el('rampSubtitle').textContent = 'Discounted at ' + res.ramp3Year.discountRatePct + '% | 3-Yr NPV: ' + E.formatCurrency(res.ramp3Year.npv3Year, c);
+        el('rampSubtitle').textContent = 'Discounted at ' + res.ramp3Year.discountRatePct + '% · 3-Yr Value (NPV): ' + E.formatCurrency(res.ramp3Year.npv3Year, c);
         el('rampTableBody').innerHTML = res.ramp3Year.years.map(function (y) {
           return '<tr><td>Year ' + y.year + '</td><td>' + y.rampPct + '%</td><td>' + E.formatCurrency(y.benefit, c) + '</td><td>−' + E.formatCurrency(y.friction, c) + '</td><td>−' + E.formatCurrency(y.tco, c) + '</td><td><strong>' + E.formatCurrency(y.netValue, c) + '</strong></td><td>' + E.formatCurrency(y.pvNetValue, c) + '</td></tr>';
         }).join('');
@@ -740,9 +1123,9 @@
         el('itServicesSub').textContent = 'Baseline 80% billable (' + res.itServices.baselineBillableHours + ' hrs @ ' + E.formatCurrency(res.itServices.billableHourlyRate, c) + '/hr = ' + E.formatCurrency(res.itServices.baselineServiceRevenue, c) + ')';
         var svc = res.itServices;
         var svcRows = [
-          ['Time &amp; Materials (T&amp;M)', E.formatCurrency(svc.tm.revenue, c), E.formatCurrency(svc.tm.deliveryCost, c), svc.tm.grossMarginPct + '%', E.formatCurrency(svc.tm.effectiveHourlyRate, c), 'Baseline (Eroded −' + E.formatCurrency(svc.tm.revenueErosion, c) + ')'],
-          ['Fixed-Price SOW', E.formatCurrency(svc.fixedPrice.revenue, c), E.formatCurrency(svc.fixedPrice.deliveryCost, c), '<strong>' + svc.fixedPrice.grossMarginPct + '%</strong>', E.formatCurrency(svc.fixedPrice.effectiveHourlyRate, c), '<strong style="color:var(--green)">+' + svc.fixedPrice.marginLiftVsTmPts + ' pts</strong>'],
-          ['Outcome-Based AI Pod', E.formatCurrency(svc.outcomePod.revenue, c), E.formatCurrency(svc.outcomePod.deliveryCost, c), '<strong>' + svc.outcomePod.grossMarginPct + '%</strong>', E.formatCurrency(svc.outcomePod.effectiveHourlyRate, c), '<strong style="color:var(--green)">+' + svc.outcomePod.marginLiftVsTmPts + ' pts</strong>']
+          ['Hourly Billing (T&amp;M)', E.formatCurrency(svc.tm.revenue, c), E.formatCurrency(svc.tm.deliveryCost, c), svc.tm.grossMarginPct + '%', E.formatCurrency(svc.tm.effectiveHourlyRate, c), 'Baseline (Lost −' + E.formatCurrency(svc.tm.revenueErosion, c) + ')'],
+          ['Fixed-Price Project', E.formatCurrency(svc.fixedPrice.revenue, c), E.formatCurrency(svc.fixedPrice.deliveryCost, c), '<strong>' + svc.fixedPrice.grossMarginPct + '%</strong>', E.formatCurrency(svc.fixedPrice.effectiveHourlyRate, c), '<strong class="text-pos">+' + svc.fixedPrice.marginLiftVsTmPts + ' pts</strong>'],
+          ['Outcome-Based AI Pod', E.formatCurrency(svc.outcomePod.revenue, c), E.formatCurrency(svc.outcomePod.deliveryCost, c), '<strong>' + svc.outcomePod.grossMarginPct + '%</strong>', E.formatCurrency(svc.outcomePod.effectiveHourlyRate, c), '<strong class="text-pos">+' + svc.outcomePod.marginLiftVsTmPts + ' pts</strong>']
         ];
         el('itServicesTableBody').innerHTML = svcRows.map(function (r) {
           return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td></tr>';
@@ -756,17 +1139,48 @@
         }).join('');
       }
 
+      function updatePresetHighlight() {
+        document.querySelectorAll('[data-preset]').forEach(function (btn) {
+          var isAct = activePresetKey !== null && btn.getAttribute('data-preset') === activePresetKey;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+      }
+
       function applyPreset(key) {
         var p = PRESETS[key];
         if (!p) return;
+        activePresetKey = key;
         setCommercialMode(p.commercialMode);
         ALL_IDS.forEach(function (id) {
           if (el(id) && p[id] !== undefined) {
             el(id).value = p[id];
           }
         });
+        updatePresetHighlight();
         render();
       }
+
+      function hydrateFromQueryParams() {
+        var q = new URLSearchParams(window.location.search);
+        if (q.has('devs')) {
+          var total = Math.max(1, Math.min(5000, Math.round(Number(q.get('devs')) || 0)));
+          if (total >= 1) {
+            var sr = Math.max(1, Math.round(total * 0.30));
+            var mid = Math.round(total * 0.40);
+            var jr = Math.max(0, total - sr - mid);
+            el('seniorCount').value = sr;
+            el('midCount').value = mid;
+            el('juniorCount').value = jr;
+          }
+        }
+      }
+
+      document.querySelectorAll('[data-view-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setViewMode(btn.getAttribute('data-view-mode'));
+        });
+      });
 
       document.querySelectorAll('[data-mode]').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -781,9 +1195,29 @@
         });
       });
 
+      function onUserEdit() {
+        if (activePresetKey !== null) {
+          activePresetKey = null;
+          updatePresetHighlight();
+        }
+        render();
+      }
+
       ALL_IDS.forEach(function (id) {
-        el(id).addEventListener('input', render);
-        el(id).addEventListener('change', render);
+        el(id).addEventListener('input', onUserEdit);
+        el(id).addEventListener('change', onUserEdit);
+      });
+
+      CHECKBOX_IDS.forEach(function (id) {
+        el(id).addEventListener('change', onUserEdit);
+      });
+
+      el('btnPrint').addEventListener('click', function () {
+        if (window.printMemo) {
+          window.printMemo('internal');
+        } else {
+          window.print();
+        }
       });
 
       el('btnCopyMemo').addEventListener('click', function () {
@@ -822,7 +1256,9 @@
         URL.revokeObjectURL(url);
       });
 
+      setViewMode('simple');
       setCommercialMode('product');
+      hydrateFromQueryParams();
       render();
     }());
   </script>

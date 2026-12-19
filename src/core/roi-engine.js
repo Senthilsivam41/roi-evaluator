@@ -88,6 +88,21 @@
     year3RampPct: 100,
     discountRatePct: 10,
     billableHourlyRate: 150,
+    // DORA & CFO 35/65 optional defaults (0 dip / flat CFR keep steady-state baseline unchanged unless user sets them)
+    jCurveDipPct: 0,
+    jCurveDipMonths: 0,
+    cfrBeforePct: 4,
+    cfrAfterPct: 4,
+    mttrHours: 2,
+    downtimeCostPerHour: 5000,
+    deploysPerYear: 250,
+    sharedAiInfraAnnual: 0,
+    throughputRevenueEnabled: false,
+    portfolioRevenueAnnual: 50000000,
+    ideaSuccessRatePct: 30,
+    featureRevenueImpactPct: 5,
+    conservativeModeEnabled: false,
+    realizationFactor: 0.7,
     codingSharePct: 34,
     testingSharePct: 20,
     reviewSharePct: 16,
@@ -517,9 +532,9 @@
 
     if (requiresCommercialExceptionAtBaseline) {
       verdict = 'CAUTION_NO_DISCOUNT';
-      headline = 'Delivery cost exceeds baseline — 0% discount; quote >= ' + formatCurrency(minMarginPreservingQuote, currency) + ' (+' + priceUpliftOverBaselinePct + '%) to hold ' + targetMarginPct + '% margin';
+      headline = 'Delivery cost exceeds baseline — 0% discount; quote ≥ ' + formatCurrency(minMarginPreservingQuote, currency) + ' (+' + priceUpliftOverBaselinePct + '%) to hold ' + targetMarginPct + '% margin';
       reasons.push('Holding baseline price (' + formatCurrency(baselinePrice, currency) + ') yields only ' + marginAtBaselinePricePct + '% margin (below ' + targetMarginPct + '% target) and requires an explicit commercial exception.');
-      discountRationale = 'Offer 0% client discount; quote >= ' + formatCurrency(minMarginPreservingQuote, currency) + ' (+' + priceUpliftOverBaselinePct + '% over baseline) to preserve ' + targetMarginPct + '% target margin.';
+      discountRationale = 'Offer 0% client discount; quote ≥ ' + formatCurrency(minMarginPreservingQuote, currency) + ' (+' + priceUpliftOverBaselinePct + '% over baseline) to preserve ' + targetMarginPct + '% target margin.';
     } else if (rolloutStage === 'cold_start' || (baselineDurationMonths <= 3 && pipelineMaturity === 'low')) {
       verdict = 'CAUTION_NO_DISCOUNT';
       headline = 'Price at 1.0x baseline (0% discount) — J-Curve absorbs early gains';
@@ -554,7 +569,7 @@
       reasons.push('Enable beyond-coding AI (PRDs, test generation, PR pre-review) to compress the 65% non-coding SDLC phases.');
     }
     if (canOfferClientDiscount) {
-      reasons.push('Pass at most ' + safeClientDiscountPct + '% discount to client (<= ' + (maxPassThroughRatio * 100) + '% of conservative net savings) while protecting ' + projectedGrossMarginPct + '% gross margin.');
+      reasons.push('Pass at most ' + safeClientDiscountPct + '% discount to client (≤ ' + (maxPassThroughRatio * 100) + '% of conservative net savings) while protecting ' + projectedGrossMarginPct + '% gross margin.');
     } else if (discountRationale) {
       reasons.push(discountRationale);
     } else {
@@ -563,7 +578,7 @@
 
     var sowAssumptions = [
       'AI-assisted delivery requires client approval of automated PR pre-review, CI gates, and repo context files (' + (codebaseType === 'legacy' ? 'legacy regression baseline required before sprint 1' : 'standard golden path') + ').',
-      'All PRs are capped at <= 350–400 changed lines with mandatory changed-line test coverage and human CODEOWNERS approval.',
+      'All PRs are capped at ≤ 350–400 changed lines with mandatory changed-line test coverage and human CODEOWNERS approval.',
       'Productivity gains apply to eligible implementation/test tasks only; discovery, architecture sign-off, UAT, and security reviews remain time-boxed.',
       'AI token usage is governed by tiered model routing with 75% soft / 100% hard monthly spend caps; uncapped autonomous agent loops are excluded.',
       'Fixed-fee estimates include a ' + riskContingencyPct + '% quality/rework reserve and assume ' + rolloutStage.replace('_', ' ') + ' team readiness.'
@@ -868,7 +883,7 @@
       {
         metric: 'Monthly AI Cost / Dev',
         actual: '$' + roundTo(monthlyAiSpendPerDev, 0),
-        target: '<= $350/dev/mo',
+        target: '≤ $350/dev/mo',
         status: monthlyAiSpendPerDev <= 350 ? 'GREEN' : (monthlyAiSpendPerDev <= 500 ? 'AMBER' : 'RED'),
         action: monthlyAiSpendPerDev <= 350 ? 'Token spend within FinOps cap.' : 'Enforce tiered model routing + 75% soft / 100% hard spend caps.'
       }
@@ -1021,7 +1036,7 @@
     lines.push('## 4. Cost-Effective AI FinOps Policy');
     lines.push('- **Routing Mix:** ' + finops.tierMix.tier1Pct + '% Small/Fast | ' + finops.tierMix.tier2Pct + '% Mid-Tier | ' + finops.tierMix.tier3Pct + '% Frontier');
     lines.push('- **Context Hygiene (`AGENTS.md` + MCP):** ' + (finops.contextHygieneEnabled ? 'Enabled (-25% token retry overhead)' : 'Disabled'));
-    lines.push('- **Monthly Spend / Dev:** $' + finops.monthlyCostPerDev + ' (Target <= $350: ' + (finops.withinTarget350 ? 'PASS' : 'OVER BUDGET') + ')');
+    lines.push('- **Monthly Spend / Dev:** $' + finops.monthlyCostPerDev + ' (Target ≤ $350: ' + (finops.withinTarget350 ? 'PASS' : 'OVER BUDGET') + ')');
     lines.push('- **Spend Guardrails:** Soft alert at **$' + finops.softAlertCapPerDev + '/dev/mo (75%)**, Hard cap at **$' + finops.hardCapPerDev + '/dev/mo (100%)**');
     lines.push('- **Annual Savings vs. All-Frontier:** ' + formatCurrency(finops.annualTeamSavings, 'USD') + ' (' + finops.savingsPct + '% saved)');
     lines.push('- **60/40 Program Budget:** ' + formatCurrency(finops.budget6040.totalProgramAnnual, 'USD') + '/yr (' + formatCurrency(finops.budget6040.codeGenerationAnnual, 'USD') + ' code gen + ' + formatCurrency(finops.budget6040.platformSafetyAnnual, 'USD') + ' platform/QA) = **' + finops.budget6040.programPctOfAvoidedHiring + '%** of +30% avoided hiring value (' + formatCurrency(finops.budget6040.avoidedHiringValueAnnual, 'USD') + ')');
@@ -1160,10 +1175,277 @@
       }
     }
 
+    // Optional DORA / CFO 35-65 validation (checked only when provided)
+    var optionalRanges = [
+      ['jCurveDipPct', 0, 80, 'J-Curve Dip (%)'],
+      ['jCurveDipMonths', 0, 24, 'J-Curve Dip Duration (months)'],
+      ['cfrBeforePct', 0, 100, 'Current Change Failure Rate (%)'],
+      ['cfrAfterPct', 0, 100, 'Target Change Failure Rate (%)'],
+      ['mttrHours', 0, 720, 'Failed Deployment Recovery Time (hours)'],
+      ['ideaSuccessRatePct', 0, 100, 'Idea Success Rate (%)'],
+      ['featureRevenueImpactPct', 0, 100, 'Average Revenue Impact per Feature (%)'],
+      ['realizationFactor', 0.5, 0.8, 'Conservative Realization Factor (R)']
+    ];
+    for (var oIdx = 0; oIdx < optionalRanges.length; oIdx++) {
+      var oKey = optionalRanges[oIdx][0];
+      if (p[oKey] !== undefined) {
+        var oVal = parseStrictNumber(p[oKey]);
+        if (!Number.isFinite(oVal) || oVal < optionalRanges[oIdx][1] || oVal > optionalRanges[oIdx][2]) {
+          errors.push({
+            field: oKey,
+            message: optionalRanges[oIdx][3] + ' must be between ' + optionalRanges[oIdx][1] + ' and ' + optionalRanges[oIdx][2] + '.'
+          });
+        }
+      }
+    }
+
+    var optionalNonNeg = [
+      ['downtimeCostPerHour', 'Cost of Downtime per Hour'],
+      ['deploysPerYear', 'Annual Deployment Frequency'],
+      ['sharedAiInfraAnnual', 'Shared AI Infrastructure Annual Cost'],
+      ['portfolioRevenueAnnual', 'Product Portfolio Revenue']
+    ];
+    for (var onIdx = 0; onIdx < optionalNonNeg.length; onIdx++) {
+      var onKey = optionalNonNeg[onIdx][0];
+      if (p[onKey] !== undefined) {
+        var onVal = parseStrictNumber(p[onKey]);
+        if (!Number.isFinite(onVal) || onVal < 0) {
+          errors.push({ field: onKey, message: optionalNonNeg[onIdx][1] + ' must be 0 or greater.' });
+        }
+      }
+    }
+
     return {
       valid: errors.length === 0,
       errors: errors
     };
+  }
+
+  /**
+   * Computes the CFO-Ready 35% / 65% + DORA J-Curve Dip + Instability Tax + All-In AI Investment model.
+   */
+  function calculateCfoRoi(input) {
+    var p = input || {};
+    var n = Math.max(1, parseStrictNumber(p.teamSize) || 1);
+    var cDev = toNonNegativeNumber(p.annualCostPerDev, 150000);
+    var g35 = clamp(p.gain35Pct !== undefined ? p.gain35Pct : 25, 0, 100) / 100;
+    var g65 = clamp(p.gain65Pct !== undefined ? p.gain65Pct : 8, 0, 100) / 100;
+
+    var conservativeModeEnabled = Boolean(p.conservativeModeEnabled);
+    var realizationFactor = clamp(p.realizationFactor !== undefined ? p.realizationFactor : 0.7, 0.5, 0.8);
+
+    // A. Gross Productivity Value (35% / 65% split)
+    var blendedGainRatio = (0.35 * g35) + (0.65 * g65);
+    var rawGrossValue = roundTo(n * cDev * blendedGainRatio, 0);
+    var effectiveGrossValue = conservativeModeEnabled
+      ? roundTo(rawGrossValue * realizationFactor, 0)
+      : rawGrossValue;
+    var conservativeHaircut = rawGrossValue - effectiveGrossValue;
+
+    // B. J-Curve Dip Cost (Adoption Friction)
+    var dipPct = clamp(p.jCurveDipPct !== undefined ? p.jCurveDipPct : 0, 0, 80) / 100;
+    var dipMonths = clamp(p.jCurveDipMonths !== undefined ? p.jCurveDipMonths : 0, 0, 24);
+    var jCurveDipCost = roundTo(n * (cDev / 12) * dipPct * dipMonths, 0);
+
+    // C. Instability Tax (DORA Quality & Risk Adjustment; negative = net stability savings)
+    var cfrBeforePct = clamp(p.cfrBeforePct !== undefined ? p.cfrBeforePct : 4, 0, 100);
+    var cfrAfterPct = clamp(p.cfrAfterPct !== undefined ? p.cfrAfterPct : cfrBeforePct, 0, 100);
+    var deploysPerYear = toNonNegativeNumber(p.deploysPerYear, 250);
+    var mttrHours = toNonNegativeNumber(p.mttrHours, 2);
+    var downtimeCostPerHour = toNonNegativeNumber(p.downtimeCostPerHour, 5000);
+    var deltaFailures = roundTo(((cfrAfterPct - cfrBeforePct) / 100) * deploysPerYear, 2);
+    var instabilityTax = roundTo(deltaFailures * mttrHours * downtimeCostPerHour, 0);
+
+    // Optional Throughput Revenue (separate line item when toggled on)
+    var throughputRevenueEnabled = Boolean(p.throughputRevenueEnabled);
+    var portfolioRevenueAnnual = toNonNegativeNumber(p.portfolioRevenueAnnual, 50000000);
+    var ideaSuccessRatePct = clamp(p.ideaSuccessRatePct !== undefined ? p.ideaSuccessRatePct : 30, 0, 100);
+    var featureRevenueImpactPct = clamp(p.featureRevenueImpactPct !== undefined ? p.featureRevenueImpactPct : 5, 0, 100);
+    var unlockedFteRatio = clamp(
+      p.unlockedFteRatio !== undefined ? p.unlockedFteRatio : blendedGainRatio,
+      0,
+      1
+    );
+    var throughputRevenueValue = throughputRevenueEnabled
+      ? roundTo(portfolioRevenueAnnual * unlockedFteRatio * (ideaSuccessRatePct / 100) * (featureRevenueImpactPct / 100), 0)
+      : 0;
+
+    // D. Total AI Investment
+    var licenseAnnualPerDev = toNonNegativeNumber(p.licenseAnnualPerDev, 39 * 12);
+    var tokenAnnualPerDev = toNonNegativeNumber(p.tokenAnnualPerDev, 140 * 12);
+    var infraAnnual = toNonNegativeNumber(p.infraAnnual, 0);
+    var trainingAnnual = toNonNegativeNumber(p.trainingAnnual, 0);
+    var totalLicensesAnnual = roundTo(n * licenseAnnualPerDev, 0);
+    var totalTokensAnnual = roundTo(n * tokenAnnualPerDev, 0);
+    var totalInvestment = roundTo(totalLicensesAnnual + totalTokensAnnual + infraAnnual + trainingAnnual, 0);
+    var currency = CURRENCY_CONFIG[p.currency] ? p.currency : 'USD';
+    var monthlyAllInPerDev = roundTo(totalInvestment / (n * 12), 2);
+    var capPerDevMo = roundTo(AI_SPEND_CAP_USD_PER_DEV_MO * CURRENCY_CONFIG[currency].fxPerUsd, 0);
+
+    // Net Annual Benefit & Headline Metrics
+    var netAnnualBenefit = (effectiveGrossValue - jCurveDipCost - instabilityTax + throughputRevenueValue) - totalInvestment;
+    var roiPct = totalInvestment > 0
+      ? roundTo((netAnnualBenefit / totalInvestment) * 100, 1)
+      : 0;
+    var annualSteadyStateBenefit = effectiveGrossValue - instabilityTax + throughputRevenueValue;
+    var monthlySteadyStateBenefit = annualSteadyStateBenefit / 12;
+    var paybackMonths = monthlySteadyStateBenefit > 0
+      ? roundTo((totalInvestment / monthlySteadyStateBenefit) + dipMonths, 1)
+      : null;
+
+    return {
+      currency: currency,
+      teamSize: n,
+      annualCostPerDev: cDev,
+      gain35Pct: roundTo(g35 * 100, 1),
+      gain65Pct: roundTo(g65 * 100, 1),
+      blendedGainPct: roundTo(blendedGainRatio * 100, 2),
+      rawGrossValue: rawGrossValue,
+      conservativeModeEnabled: conservativeModeEnabled,
+      realizationFactor: realizationFactor,
+      conservativeHaircut: conservativeHaircut,
+      effectiveGrossValue: effectiveGrossValue,
+      jCurveDipPct: roundTo(dipPct * 100, 1),
+      jCurveDipMonths: dipMonths,
+      jCurveDipCost: jCurveDipCost,
+      cfrBeforePct: cfrBeforePct,
+      cfrAfterPct: cfrAfterPct,
+      deploysPerYear: deploysPerYear,
+      mttrHours: mttrHours,
+      downtimeCostPerHour: downtimeCostPerHour,
+      deltaFailures: deltaFailures,
+      instabilityTax: instabilityTax,
+      throughputRevenueEnabled: throughputRevenueEnabled,
+      portfolioRevenueAnnual: portfolioRevenueAnnual,
+      ideaSuccessRatePct: ideaSuccessRatePct,
+      featureRevenueImpactPct: featureRevenueImpactPct,
+      unlockedFteRatio: roundTo(unlockedFteRatio, 4),
+      throughputRevenueValue: throughputRevenueValue,
+      licenseAnnualPerDev: roundTo(licenseAnnualPerDev, 2),
+      tokenAnnualPerDev: roundTo(tokenAnnualPerDev, 2),
+      totalLicensesAnnual: totalLicensesAnnual,
+      totalTokensAnnual: totalTokensAnnual,
+      infraAnnual: roundTo(infraAnnual, 0),
+      trainingAnnual: roundTo(trainingAnnual, 0),
+      totalInvestment: totalInvestment,
+      monthlyAllInPerDev: monthlyAllInPerDev,
+      capPerDevMo: capPerDevMo,
+      exceedsCap: monthlyAllInPerDev > capPerDevMo,
+      monthlySteadyStateBenefit: roundTo(monthlySteadyStateBenefit, 0),
+      netAnnualBenefit: netAnnualBenefit,
+      roiPct: roiPct,
+      paybackMonths: paybackMonths
+    };
+  }
+
+  /**
+   * Generates a Client-Safe SOW Markdown Summary matching the Section 5.4 template.
+   * Excludes internal labor cost, floor price, margin %, rework reserve, and uncontrolled overrun.
+   */
+  function generateClientSowMarkdown(sow, meta) {
+    if (!sow) return '';
+    var m = meta || {};
+    var c = sow.currency;
+    var clientName = (m.clientName && String(m.clientName).trim()) || '[Client Name]';
+    var dateStr = (m.date && String(m.date).trim()) || new Date().toLocaleDateString();
+    var kickoffDate = (m.kickoffDate && String(m.kickoffDate).trim()) || '[Target Kickoff Date]';
+
+    var timelineSavings = roundTo(Math.max(0, sow.baseline.durationMonths - sow.disciplined.durationMonths), 2);
+    var clientSavingsAmount = Math.max(0, sow.pricing.baselineClientPrice - sow.pricing.recommendedClientPrice);
+    var clientDiscountPct = sow.pricing.baselineClientPrice > 0
+      ? roundTo((clientSavingsAmount / sow.pricing.baselineClientPrice) * 100, 1)
+      : 0;
+
+    return [
+      '# AI-Accelerated Delivery Proposal & SOW Summary',
+      '',
+      '**Project:** ' + sow.sowName + '  ',
+      '**Prepared For:** ' + clientName + '  ',
+      '**Date:** ' + dateStr + '  ',
+      '**Engagement Model:** AI-Assisted Software Delivery (Governed)',
+      '',
+      '---',
+      '',
+      '## 1. Executive Summary',
+      '',
+      'By integrating governed AI-assisted engineering workflows into the delivery lifecycle, we project a **' + timelineSavings + '-month schedule acceleration** and a **' + clientDiscountPct + '% reduction** compared to traditional delivery—while maintaining strict human-in-the-loop quality and security standards.',
+      '',
+      '| Metric | Traditional Delivery | AI-Accelerated Delivery | Client Impact |',
+      '|---|---|---|---|',
+      '| **Estimated Timeline** | ' + sow.baseline.durationMonths + ' months | ' + sow.disciplined.durationMonths + ' months | **' + timelineSavings + ' months faster** |',
+      '| **Team Size** | ' + sow.inputs.teamSize + ' engineers | ' + sow.inputs.teamSize + ' engineers | Same core team |',
+      '| **Investment Quote** | ' + formatCurrency(sow.pricing.baselineClientPrice, c) + ' | **' + formatCurrency(sow.pricing.recommendedClientPrice, c) + '** | **' + formatCurrency(clientSavingsAmount, c) + ' saved (' + clientDiscountPct + '%)** |',
+      '',
+      '---',
+      '',
+      '## 2. How We Deliver Faster Without Sacrificing Quality',
+      '',
+      'Rather than applying unmanaged AI code generation across the entire project, our delivery model separates high-velocity implementation from high-rigor verification:',
+      '',
+      '* **Build & Implementation (~35% of effort):** AI coding assistants accelerate scaffolding, boilerplate, unit test generation, and refactoring.',
+      '* **Architecture, Review & Verification (~65% of effort):** Senior engineers retain full ownership of system design, security reviews, integration testing, and production readiness.',
+      '',
+      '---',
+      '',
+      '## 3. SOW Governance & Quality Guardrails',
+      '',
+      'To protect code maintainability, security, and schedule predictability, this engagement operates under the following contractual guardrails:',
+      '',
+      '1. **Human-in-the-Loop Code Ownership:** All AI-assisted code is reviewed and approved by designated `CODEOWNERS` prior to merge. No unreviewed code enters protected branches.',
+      '2. **Pull Request Size & Quality Gates:** Automated CI/CD pipelines enforce linting, static security analysis (SAST), and minimum test coverage thresholds, with PR size caps to prevent review bottlenecks.',
+      '3. **IP & Data Privacy Protection:** All AI tooling operates under enterprise zero-data-retention (ZDR) agreements. Client source code and proprietary data are never used to train external models.',
+      '4. **Milestone-Based Acceptance:** Progress is validated against working software milestones and agreed acceptance criteria—not lines of code generated.',
+      '5. **Scope & Change Control:** Timeline and pricing assume the agreed baseline scope and codebase readiness. Material scope additions follow standard change-order approval.',
+      '',
+      '---',
+      '',
+      '## 4. Next Steps & Sign-Off',
+      '',
+      '* **Target Kickoff:** ' + kickoffDate,
+      '* **Proposal Validity:** 30 days from ' + dateStr,
+      '',
+      '| Role | Name | Signature / Approval | Date |',
+      '|---|---|---|---|',
+      '| **Client Sponsor** | | | |',
+      '| **Delivery Lead** | | | |'
+    ].join('\n');
+  }
+
+  /**
+   * Generates a 5-line Slack/Teams/Email executive blurb for Internal or Client audiences.
+   */
+  function generateSowBlurb(sow, mode, meta) {
+    if (!sow) return '';
+    var c = sow.currency;
+    var isClient = mode === 'client';
+    var m = meta || {};
+    var timelineSavings = roundTo(Math.max(0, sow.baseline.durationMonths - sow.disciplined.durationMonths), 2);
+    var clientSavingsAmount = Math.max(0, sow.pricing.baselineClientPrice - sow.pricing.recommendedClientPrice);
+    var clientDiscountPct = sow.pricing.baselineClientPrice > 0
+      ? roundTo((clientSavingsAmount / sow.pricing.baselineClientPrice) * 100, 1)
+      : 0;
+
+    if (isClient) {
+      var clientLabel = (m.clientName && String(m.clientName).trim()) ? ' (' + String(m.clientName).trim() + ')' : '';
+      return [
+        'Project: ' + sow.sowName + clientLabel,
+        'Timeline: ' + sow.baseline.durationMonths + ' mo → ' + sow.disciplined.durationMonths + ' mo (' + timelineSavings + ' mo faster)',
+        'Investment Quote: ' + formatCurrency(sow.pricing.recommendedClientPrice, c) + ' (vs. ' + formatCurrency(sow.pricing.baselineClientPrice, c) + ' traditional)',
+        'Client Savings: ' + formatCurrency(clientSavingsAmount, c) + ' (' + clientDiscountPct + '% reduction)',
+        'Guardrail: Human CODEOWNERS review, CI/SAST gates, PR size caps, ZDR privacy & milestone acceptance.'
+      ].join('\n');
+    }
+
+    var topRisk = sow.decision.reasons && sow.decision.reasons.length > 0
+      ? sow.decision.reasons[0]
+      : 'Hold standard pricing guardrails and CI quality gates.';
+    return [
+      'Project: ' + sow.sowName + ' [' + sow.decision.verdict + ']',
+      'Timeline: ' + sow.baseline.durationMonths + ' mo → ' + sow.disciplined.durationMonths + ' mo (' + sow.inputs.teamSize + ' devs, +' + sow.amdahl.throughputGainPct + '% throughput)',
+      'Quote: ' + formatCurrency(sow.pricing.recommendedClientPrice, c) + ' (Floor: ' + formatCurrency(sow.pricing.minMarginPreservingQuote, c) + ' | AI Spend: ' + formatCurrency(sow.finops.totalProgramPerDevMo, c) + '/dev/mo)',
+      'Margin: ' + sow.pricing.projectedGrossMarginPct + '% projected (Target: ' + sow.inputs.targetMarginPct + '%)',
+      'Top Risk: ' + topRisk
+    ].join('\n');
   }
 
   /**
@@ -1298,8 +1580,46 @@
     var seatsAnnual = roundTo(teamSize * seatCostPerUserMo * 12, 0);
     var tokensAnnual = roundTo(teamSize * (wauPct / 100) * tokenOveragePerActiveMo * 12, 0);
     var ciToolingAnnual = roundTo(teamSize * ciToolingPerUserMo * 12, 0);
-    var totalTcoAnnual = seatsAnnual + tokensAnnual + ciToolingAnnual + roundTo(trainingEnablementAnnual, 0) + roundTo(governanceAnnual, 0);
+    var sharedAiInfraAnnual = roundTo(parseStrictNumber(merged.sharedAiInfraAnnual), 0);
+    var totalTcoAnnual = seatsAnnual + tokensAnnual + ciToolingAnnual + sharedAiInfraAnnual + roundTo(trainingEnablementAnnual, 0) + roundTo(governanceAnnual, 0);
     var monthlyTcoPerDev = roundTo(totalTcoAnnual / (teamSize * 12), 2);
+
+    // CFO-Ready 35% / 65% + DORA bridge (derived cleanly from phase & cost inputs)
+    var nonCodingShare = 0;
+    var nonCodingWeightedComp = 0;
+    for (var ncIdx = 0; ncIdx < phaseList.length; ncIdx++) {
+      if (phaseList[ncIdx].key !== 'coding') {
+        nonCodingShare += phaseList[ncIdx].sharePct;
+        nonCodingWeightedComp += phaseList[ncIdx].sharePct * phaseList[ncIdx].compressionPct;
+      }
+    }
+    var derivedGain35Pct = parseStrictNumber(merged.codingCompPct);
+    var derivedGain65Pct = nonCodingShare > 0 ? roundTo(nonCodingWeightedComp / nonCodingShare, 1) : 0;
+    var cfoModel = calculateCfoRoi({
+      currency: currency,
+      teamSize: teamSize,
+      annualCostPerDev: blendedAnnualCost,
+      gain35Pct: derivedGain35Pct,
+      gain65Pct: derivedGain65Pct,
+      jCurveDipPct: parseStrictNumber(merged.jCurveDipPct),
+      jCurveDipMonths: parseStrictNumber(merged.jCurveDipMonths),
+      cfrBeforePct: parseStrictNumber(merged.cfrBeforePct),
+      cfrAfterPct: parseStrictNumber(merged.cfrAfterPct),
+      mttrHours: parseStrictNumber(merged.mttrHours),
+      downtimeCostPerHour: parseStrictNumber(merged.downtimeCostPerHour),
+      deploysPerYear: parseStrictNumber(merged.deploysPerYear),
+      throughputRevenueEnabled: Boolean(params.throughputRevenueEnabled),
+      portfolioRevenueAnnual: parseStrictNumber(merged.portfolioRevenueAnnual),
+      ideaSuccessRatePct: parseStrictNumber(merged.ideaSuccessRatePct),
+      featureRevenueImpactPct: parseStrictNumber(merged.featureRevenueImpactPct),
+      unlockedFteRatio: teamSize > 0 ? (riskAdjustedHours / (teamSize * annualHoursPerFte)) : 0,
+      conservativeModeEnabled: Boolean(params.conservativeModeEnabled),
+      realizationFactor: parseStrictNumber(merged.realizationFactor),
+      licenseAnnualPerDev: seatCostPerUserMo * 12,
+      tokenAnnualPerDev: (wauPct / 100) * tokenOveragePerActiveMo * 12,
+      infraAnnual: ciToolingAnnual + sharedAiInfraAnnual,
+      trainingAnnual: roundTo(trainingEnablementAnnual, 0) + roundTo(governanceAnnual, 0)
+    });
 
     var avoidedJuniorHires = parseStrictNumber(merged.avoidedJuniorHires);
     var avoidedContractorAnnual = parseStrictNumber(merged.avoidedContractorAnnual);
@@ -1340,7 +1660,7 @@
       var yrBenefit = roundTo(grossEconomicValue * rampFrac, 0);
       var yrFriction = roundTo(frictionTaxCost * rampFrac, 0);
       var yrTrain = yrNum === 1 ? roundTo(trainingEnablementAnnual, 0) : roundTo(trainingEnablementAnnual * 0.5, 0);
-      var yrTco = roundTo(seatsAnnual + ciToolingAnnual + governanceAnnual + tokensAnnual * rampFrac + yrTrain, 0);
+      var yrTco = roundTo(seatsAnnual + ciToolingAnnual + sharedAiInfraAnnual + governanceAnnual + tokensAnnual * rampFrac + yrTrain, 0);
       var yrNet = yrBenefit - yrFriction - yrTco;
       var discFactor = Math.pow(1 + discountRatePct / 100, yrNum);
       var yrPvNet = roundTo(yrNet / discFactor, 0);
@@ -1576,6 +1896,7 @@
         seatsAnnual: seatsAnnual,
         tokensAnnual: tokensAnnual,
         ciToolingAnnual: ciToolingAnnual,
+        sharedAiInfraAnnual: sharedAiInfraAnnual,
         trainingEnablementAnnual: roundTo(trainingEnablementAnnual, 0),
         governanceAnnual: roundTo(governanceAnnual, 0),
         totalTcoAnnual: totalTcoAnnual,
@@ -1601,6 +1922,7 @@
         paybackMonths: paybackMonths
       },
       itServices: itServices,
+      cfoModel: cfoModel,
       breakEvenWauPct: breakEvenWauPct,
       sensitivity: sensitivity
     };
@@ -1655,6 +1977,20 @@
       }
     }
 
+    if (res.cfoModel) {
+      var cm = res.cfoModel;
+      lines.push('');
+      lines.push('## CFO-Ready 35/65 + DORA Bridge Model');
+      lines.push('- **Gross Productivity Value (35% @ ' + cm.gain35Pct + '% / 65% @ ' + cm.gain65Pct + '%):** ' + formatCurrency(cm.rawGrossValue, c) + (cm.conservativeModeEnabled ? ' × R=' + cm.realizationFactor + ' → ' + formatCurrency(cm.effectiveGrossValue, c) : ''));
+      lines.push('- **J-Curve Dip Cost (' + cm.jCurveDipPct + '% × ' + cm.jCurveDipMonths + ' mo):** −' + formatCurrency(cm.jCurveDipCost, c));
+      lines.push('- **Instability Tax / Savings (CFR ' + cm.cfrBeforePct + '% → ' + cm.cfrAfterPct + '%, ' + cm.deploysPerYear + ' deploys/yr, ' + cm.mttrHours + 'h MTTR):** ' + (cm.instabilityTax >= 0 ? '−' + formatCurrency(cm.instabilityTax, c) : '+' + formatCurrency(Math.abs(cm.instabilityTax), c)));
+      if (cm.throughputRevenueEnabled) {
+        lines.push('- **Throughput Revenue Impact (Optional Toggle):** +' + formatCurrency(cm.throughputRevenueValue, c));
+      }
+      lines.push('- **All-In AI Investment:** −' + formatCurrency(cm.totalInvestment, c) + ' (' + formatCurrency(cm.monthlyAllInPerDev, c) + '/dev/mo; cap ≤ ' + formatCurrency(cm.capPerDevMo, c) + ')');
+      lines.push('- **CFO Net Annual Benefit:** **' + formatCurrency(cm.netAnnualBenefit, c) + ' (' + cm.roiPct + '% ROI)** | **Payback:** ' + (cm.paybackMonths === null ? 'N/A' : cm.paybackMonths + ' months'));
+    }
+
     if (res.sensitivity) {
       lines.push('');
       lines.push('## 3-Scenario Sensitivity Band');
@@ -1683,10 +2019,13 @@
     calculateAmdahlDelivery: calculateAmdahlDelivery,
     calculateBenchmarkComparison: calculateBenchmarkComparison,
     calculateSowEstimate: calculateSowEstimate,
+    calculateCfoRoi: calculateCfoRoi,
     calculatePhaseWeightedFunnel: calculatePhaseWeightedFunnel,
     calculateTokenFinOps: calculateTokenFinOps,
     evaluateProcessDiagnostic: evaluateProcessDiagnostic,
     generateSowMarkdown: generateSowMarkdown,
+    generateClientSowMarkdown: generateClientSowMarkdown,
+    generateSowBlurb: generateSowBlurb,
     generateFunnelMarkdown: generateFunnelMarkdown,
     generateRoadmapMarkdown: generateRoadmapMarkdown
   };
