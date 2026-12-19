@@ -136,7 +136,7 @@
           '</div>' +
           '<button type="button" id="glossaryCloseBtn" aria-label="Close glossary">Close ✕</button>' +
         '</div>' +
-        '<div class="form-group" style="margin-bottom:12px;">' +
+        '<div class="form-group mb-12">' +
           '<input type="text" id="glossarySearchInput" placeholder="Search terms (e.g. person-month, J-curve, hard cash)..." autocomplete="off">' +
         '</div>' +
         '<div id="glossaryGrid" class="glossary-grid"></div>' +

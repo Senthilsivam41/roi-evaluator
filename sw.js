@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'roi-toolkit-snapshot-';
-const DEFAULT_CACHE = 'roi-toolkit-snapshot-v4';
+const DEFAULT_CACHE = 'roi-toolkit-snapshot-v6';
 let activeCacheName = null;
 
 const PRECACHE_URLS = [

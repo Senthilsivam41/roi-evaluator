@@ -34,13 +34,14 @@
       <button type="button" class="btn-glossary no-print" data-open-glossary>Glossary</button>
       <div class="nav-install-group no-print">
         <button type="button" id="btnInstallApp" class="btn-install">Install App</button>
-        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" role="img" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncText" class="sr-only">Offline Ready</span>
       </div>
     </nav>
   </header>
 
   <main class="container">
-    <div class="grid-cards-4" style="margin-bottom:14px;">
+    <div class="grid-cards-4 mb-14">
       <div class="kpi-box">
         <div class="kpi-label">Realistic Project Speedup</div>
         <div class="kpi-value">+30% more projects</div>
@@ -48,7 +49,7 @@
       </div>
       <div class="kpi-box">
         <div class="kpi-label">With vs. Without Quality Checks</div>
-        <div class="kpi-value" style="color:var(--green);">+300% ROI</div>
+        <div class="kpi-value text-pos">+300% ROI</div>
         <div class="kpi-sub">Pairing AI with automated testing delivers big gains; skipping tests loses money</div>
       </div>
       <div class="kpi-box">
@@ -74,31 +75,31 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:14px; padding:14px 18px;">
+    <div class="card mb-14 p-preview">
       <div class="mini-preview-grid">
         <div>
-          <label for="hubTeamSize" style="margin-bottom:2px;">Live Preview · Team Size: <strong id="hubTeamSizeLabel">25 devs</strong></label>
+          <label for="hubTeamSize" class="mb-2">Live Preview · Team Size: <strong id="hubTeamSizeLabel">25 devs</strong></label>
           <input type="range" id="hubTeamSize" min="5" max="200" step="1" value="25">
           <div class="range-meta"><span>5</span><span>Assumes $150k/dev loaded cost</span><span>200</span></div>
         </div>
         <div class="mini-stat">
           <div class="mini-stat-label">Projected Yearly Net Value</div>
-          <div class="mini-stat-val" id="hubNetSavings" style="color:var(--green);">$750,000</div>
-          <div class="field-hint" id="hubNetNote" style="margin-top:0;">Disciplined +30% model (+300% ROI)</div>
+          <div class="mini-stat-val text-pos" id="hubNetSavings">$750,000</div>
+          <div class="field-hint mt-0" id="hubNetNote">Disciplined +30% model (+300% ROI)</div>
         </div>
         <div class="mini-stat">
           <div class="mini-stat-label">Extra Projects / Year</div>
           <div class="mini-stat-val" id="hubExtraProjects">+7.5</div>
-          <div class="field-hint" id="hubCapHint" style="margin-top:0;">AI budget cap ≤ $8,750/mo</div>
+          <div class="field-hint mt-0" id="hubCapHint">AI budget cap ≤ $8,750/mo</div>
         </div>
-        <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-start;">
+        <div class="flex-col-start">
           <a id="hubDeepDiveLink" class="btn btn-primary" href="tools/value-funnel-estimator.html?devs=25">Fine-tune in Executive ROI →</a>
-          <span class="field-hint" style="margin-top:0;">Add J-curve dip, CFR &amp; risk haircut</span>
+          <span class="field-hint mt-0">Add J-curve dip, CFR &amp; risk haircut</span>
         </div>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:16px;">
+    <div class="card mb-16">
       <div class="card-header">
         <div>
           <h2>How This Calculation Works (In 60 Seconds)</h2>
@@ -108,8 +109,8 @@
       </div>
 
       <div class="stacked-bar" aria-label="How software project time is spent">
-        <div class="stacked-seg stacked-seg-coding" style="width:35%;">35% Writing Code</div>
-        <div class="stacked-seg stacked-seg-noncoding" style="width:65%;">65% Planning (15%) · Reviews (20%) · Testing (20%) · Launch (10%)</div>
+        <div class="stacked-seg stacked-seg-coding w-35">35% Writing Code</div>
+        <div class="stacked-seg stacked-seg-noncoding w-65">65% Planning (15%) · Reviews (20%) · Testing (20%) · Launch (10%)</div>
       </div>
 
       <div class="explainer-steps">
@@ -137,14 +138,14 @@
       </div>
     </div>
 
-    <div class="grid-cards-2" style="margin-bottom:16px;">
+    <div class="grid-cards-2 mb-16">
       <div class="card">
         <div class="card-header">
           <h2>Tool 1: Price a Client Project (SOW)</h2>
           <span class="badge badge-GREEN">Project Quotes</span>
         </div>
         <p>Set a safe fixed quote accounting for the Months 1–3 learning dip, codebase age, and testing maturity.</p>
-        <ul class="list-tight" style="margin-bottom:16px;">
+        <ul class="list-tight mb-16">
           <li><strong>Safe to Proceed / Hold Price</strong> verdict</li>
           <li>Internal margin vs. client-safe SOW split</li>
           <li>Shareable link, blurb &amp; 1-page PDF memo</li>
@@ -158,7 +159,7 @@
           <span class="badge badge-AMBER">6-Month Plan &amp; Spend</span>
         </div>
         <p>Spot delivery bottlenecks, plan a 6-month rollout, and cap monthly AI spend with tiered model routing.</p>
-        <ul class="list-tight" style="margin-bottom:16px;">
+        <ul class="list-tight mb-16">
           <li>6-area readiness check &amp; Buy-vs-Build guide</li>
           <li>Monthly Red/Amber/Green health scorecard</li>
           <li>75% soft alert / 100% hard spend caps</li>
@@ -172,7 +173,7 @@
           <span class="badge badge-GREEN">CFO ROI Model</span>
         </div>
         <p>Build a board-ready ROI case separating hard cash from freed time, J-curve dip, and instability tax.</p>
-        <ul class="list-tight" style="margin-bottom:16px;">
+        <ul class="list-tight mb-16">
           <li>35/65 formula + DORA J-curve &amp; CFR waterfall</li>
           <li>Conservative mode (R = 0.5–0.8) &amp; revenue toggle</li>
           <li>Product 3-yr NPV or IT Services outcome pod</li>
@@ -186,7 +187,7 @@
           <span class="badge badge-GREEN">Reference Guide</span>
         </div>
         <p>Rollout playbook covering AI beyond coding (specs, tests, pre-reviews), team roles, and risk controls.</p>
-        <ul class="list-tight" style="margin-bottom:16px;">
+        <ul class="list-tight mb-16">
           <li>5-phase 24-week plan with Go/No-Go gates</li>
           <li>4 execution workstreams &amp; AI Champions</li>
           <li>Platform capabilities mapped to ROI</li>

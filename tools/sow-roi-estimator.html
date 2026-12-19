@@ -34,7 +34,8 @@
       <button type="button" class="btn-glossary no-print" data-open-glossary>Glossary</button>
       <div class="nav-install-group no-print">
         <button type="button" id="btnInstallApp" class="btn-install">Install App</button>
-        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" role="img" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncText" class="sr-only">Offline Ready</span>
       </div>
     </nav>
   </header>
@@ -46,7 +47,7 @@
           <h3>Quick Sample Scenarios</h3>
           <span class="muted">Pick a typical project to see how the numbers work, or adjust your own details below</span>
         </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <div class="flex-wrap-center gap-10">
           <div class="mode-toggle" role="group" aria-label="View complexity">
             <button type="button" class="mode-btn active" data-view-mode="simple">Simple View</button>
             <button type="button" class="mode-btn" data-view-mode="detailed">Detailed View</button>
@@ -64,7 +65,7 @@
       <!-- Left Column: Inputs -->
       <section class="card no-print input-form-panel">
         <div class="card-header">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <div class="flex-wrap-center gap-8">
             <h2>Your Project Details</h2>
             <span id="sampleDataBadge" class="sample-pill">Sample Data Active</span>
           </div>
@@ -101,7 +102,7 @@
             <label for="baselineEffortPM">Total Work Without AI (Person-Mo)</label>
             <input type="number" id="baselineEffortPM" min="1" max="500" step="1" value="14">
             <div class="field-hint">Example: 4 people × 3.5 months = 14</div>
-            <div id="effortDurationHint" class="field-hint" style="color:var(--primary); font-weight:600;"></div>
+            <div id="effortDurationHint" class="field-hint text-primary fw-600"></div>
           </div>
         </div>
 
@@ -117,7 +118,7 @@
           </div>
         </div>
 
-        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
+        <hr class="divider">
 
         <div class="form-row">
           <div class="form-group">
@@ -215,8 +216,8 @@
 
         <!-- Report Audience Split Bar -->
         <div class="audience-bar no-print">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-            <strong style="font-size:13px;">Report Audience:</strong>
+          <div class="flex-wrap-center gap-10">
+            <strong class="text-sm">Report Audience:</strong>
             <div class="mode-toggle" role="group" aria-label="Report audience">
               <button type="button" class="mode-btn active" data-audience-btn="internal">Internal (Delivery Leadership)</button>
               <button type="button" class="mode-btn" data-audience-btn="client">Client SOW (External Safe)</button>
@@ -225,7 +226,7 @@
           <span class="muted" id="audienceHint">Step 1: Pre-approve margin, floor &amp; risk internally → Step 2: Switch to Client SOW to export</span>
         </div>
 
-        <div id="validationBanner" class="validation-box hidden no-print">
+        <div id="validationBanner" class="validation-box hidden no-print" role="alert">
           <strong>Please fix these highlighted numbers before quoting:</strong>
           <ul id="validationList" class="list-tight"></ul>
         </div>
@@ -233,23 +234,23 @@
         <!-- Internal Decision Banner -->
         <div id="decisionBanner" class="banner banner-red internal-only">
           <div class="banner-title" id="verdictTitle">Loading...</div>
-          <div id="verdictHeadline" class="muted" style="color:inherit; font-size:13.5px;"></div>
+          <div id="verdictHeadline" class="muted text-inherit text-md"></div>
           <ul id="verdictReasons" class="list-tight"></ul>
         </div>
 
         <div id="commercialExceptionBox" class="banner banner-amber hidden internal-only">
           <div class="banner-title">Special Price Approval Needed at Standard Quote</div>
-          <div id="commercialExceptionText" style="font-size:13px;"></div>
+          <div id="commercialExceptionText" class="text-sm"></div>
         </div>
 
         <!-- Client-Safe Executive Summary Banner -->
         <div id="clientSummaryBanner" class="banner banner-green client-only">
           <div class="banner-title">AI-Accelerated Delivery Proposal Summary</div>
-          <div id="clientSummaryText" style="font-size:13.5px;"></div>
+          <div id="clientSummaryText" class="text-md"></div>
         </div>
 
         <!-- Internal KPI Grid -->
-        <div class="grid-cards-4 kpi-grid internal-only" style="margin-bottom:16px;">
+        <div class="grid-cards-4 kpi-grid internal-only mb-16">
           <div class="kpi-box">
             <div class="kpi-label">Overall Delivery Speedup</div>
             <div class="kpi-value" id="kpiThroughput">+0%</div>
@@ -273,7 +274,7 @@
         </div>
 
         <!-- Client-Safe KPI Grid (no internal labor cost, floor, or margin) -->
-        <div class="grid-cards-4 kpi-grid client-only" style="margin-bottom:16px;">
+        <div class="grid-cards-4 kpi-grid client-only mb-16">
           <div class="kpi-box">
             <div class="kpi-label">Estimated Timeline</div>
             <div class="kpi-value" id="ckpiTimeline">—</div>
@@ -291,22 +292,22 @@
           </div>
           <div class="kpi-box">
             <div class="kpi-label">Client Savings</div>
-            <div class="kpi-value" id="ckpiSavings" style="color:var(--green);">—</div>
+            <div class="kpi-value text-pos" id="ckpiSavings">—</div>
             <div class="kpi-sub" id="ckpiDiscountPct">0% vs. traditional</div>
           </div>
         </div>
 
         <!-- Export & Share Actions Toolbar -->
-        <div class="card export-actions no-print" style="padding:12px 16px; margin-bottom:16px;">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-            <span class="muted" id="exportModeLabel" style="font-weight:600;">Exporting: Internal Delivery Review</span>
+        <div class="card export-actions no-print p-export mb-16">
+          <div class="flex-between-wrap gap-8">
+            <span class="muted fw-600" id="exportModeLabel">Exporting: Internal Delivery Review</span>
             <div class="btn-row">
               <button type="button" id="btnCopyBlurb">Copy Executive Blurb</button>
               <button type="button" id="btnCopyShareLink">Copy Share Link</button>
               <button type="button" id="btnCopyMd" class="btn-primary">Copy Summary (MD)</button>
               <button type="button" id="btnDownloadMd">Download .md</button>
               <button type="button" id="btnPrint">Print / Save PDF</button>
-              <span id="copyToast" class="toast hidden">Copied!</span>
+              <span id="copyToast" class="toast hidden" role="status" aria-live="polite">Copied!</span>
             </div>
           </div>
         </div>
@@ -330,8 +331,8 @@
             <span class="muted">Governed AI-assisted engineering model</span>
           </div>
           <div class="stacked-bar" aria-label="Effort split between build and verification">
-            <div class="stacked-seg stacked-seg-coding" style="width:35%;">~35% Build &amp; Implementation</div>
-            <div class="stacked-seg stacked-seg-noncoding" style="width:65%;">~65% Architecture, Review &amp; Verification</div>
+            <div class="stacked-seg stacked-seg-coding w-35">~35% Build &amp; Implementation</div>
+            <div class="stacked-seg stacked-seg-noncoding w-65">~65% Architecture, Review &amp; Verification</div>
           </div>
           <div class="explainer-steps">
             <div class="step-item">
@@ -351,17 +352,19 @@
             <h3>Side-by-Side Comparison: No AI vs. Disciplined AI vs. Rushed AI</h3>
             <span class="muted">Internal cost, rework buffer &amp; margin floor view</span>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Cost or Time Item</th>
-                <th>No AI (Baseline)</th>
-                <th>Disciplined AI (With Checks)</th>
-                <th>Rushed AI (No Checks)</th>
-              </tr>
-            </thead>
-            <tbody id="comparisonBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cost or Time Item</th>
+                  <th>No AI (Baseline)</th>
+                  <th>Disciplined AI (With Checks)</th>
+                  <th>Rushed AI (No Checks)</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonBody"></tbody>
+            </table>
+          </div>
           <p class="formula-note">
             <strong>How ROI is calculated:</strong> Net savings after paying for AI tools, testing checks, and rework buffer, divided by total AI investment.
           </p>
@@ -373,20 +376,22 @@
             <h3>Traditional vs. AI-Accelerated Delivery Summary</h3>
             <span class="muted">Client-safe investment &amp; schedule comparison</span>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Metric</th>
-                <th>Traditional Delivery</th>
-                <th>AI-Accelerated Delivery</th>
-                <th>Client Impact</th>
-              </tr>
-            </thead>
-            <tbody id="clientComparisonBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Traditional Delivery</th>
+                  <th>AI-Accelerated Delivery</th>
+                  <th>Client Impact</th>
+                </tr>
+              </thead>
+              <tbody id="clientComparisonBody"></tbody>
+            </table>
+          </div>
         </div>
 
-        <div class="grid-cards-2 internal-only" style="margin-bottom:16px;">
+        <div class="grid-cards-2 internal-only mb-16">
           <div class="card">
             <div class="card-header">
               <h3>Where Project Time Goes (Why 3x Coding ≠ 3x Project)</h3>
@@ -400,16 +405,18 @@
               <h3>Annual Capacity-Value ROI (Portfolio Model)</h3>
               <span class="muted" id="benchmarkSubtitle">10-dev benchmark equivalent</span>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Annual Metric</th>
-                  <th>Disciplined</th>
-                  <th>Uncontrolled</th>
-                </tr>
-              </thead>
-              <tbody id="benchmarkBody"></tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Annual Metric</th>
+                    <th>Disciplined</th>
+                    <th>Uncontrolled</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmarkBody"></tbody>
+              </table>
+            </div>
             <p class="formula-note">
               <strong>Portfolio ROI</strong> = (Extra +30% Project Value − Rework − AI &amp; QA Investment) / Investment (annual throughput model, distinct from fixed-scope SOW ROI above).
             </p>
@@ -840,7 +847,7 @@
           ['Testing & Safety Checks', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.enablementCost, c), E.formatCurrency(0, c)],
           ['Bug Fix / Rework Buffer', E.formatCurrency(0, c), E.formatCurrency(sow.disciplined.reworkReserve, c), E.formatCurrency(sow.uncontrolled.reworkCost, c)],
           ['Total Project Cost', '<strong>' + E.formatCurrency(sow.baseline.laborCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.disciplined.totalCost, c) + '</strong>', '<strong>' + E.formatCurrency(sow.uncontrolled.totalCost, c) + '</strong>'],
-          ['Net Cost Savings', E.formatCurrency(0, c), '<strong style="color:var(--green)">' + E.formatCurrency(sow.disciplined.netSavings, c) + ' (' + sow.disciplined.savingsPct + '%)</strong>', '<strong style="color:var(--red)">' + E.formatCurrency(sow.uncontrolled.netSavings, c) + '</strong>'],
+          ['Net Cost Savings', E.formatCurrency(0, c), '<strong class="text-pos">' + E.formatCurrency(sow.disciplined.netSavings, c) + ' (' + sow.disciplined.savingsPct + '%)</strong>', '<strong class="text-neg">' + E.formatCurrency(sow.uncontrolled.netSavings, c) + '</strong>'],
           ['Return on AI Spend (ROI)', '—', '<strong>' + sow.disciplined.roiPct + '%</strong>', '<strong>' + sow.uncontrolled.roiPct + '%</strong>']
         ];
         el('comparisonBody').innerHTML = rows.map(function (r) {
@@ -881,8 +888,8 @@
           ['Realized Capacity Value', E.formatCurrency(bench.disciplined.realizedValue, c), E.formatCurrency(bench.uncontrolled.realizedValue, c)],
           ['AI + QA Investment', E.formatCurrency(bench.disciplined.totalInvestment, c), E.formatCurrency(bench.uncontrolled.totalInvestment, c)],
           ['Escaped Rework Cost', E.formatCurrency(bench.disciplined.reworkCost, c), E.formatCurrency(bench.uncontrolled.reworkCost, c)],
-          ['Net Annual Value', '<strong style="color:var(--green)">' + E.formatCurrency(bench.disciplined.netFinancialValue, c) + '</strong>', '<strong style="color:var(--red)">' + E.formatCurrency(bench.uncontrolled.netFinancialValue, c) + '</strong>'],
-          ['Portfolio Capacity ROI', '<strong>' + bench.disciplined.netRoiPct + '%</strong>', '<strong style="color:var(--red)">' + bench.uncontrolled.netRoiPct + '%</strong>']
+          ['Net Annual Value', '<strong class="text-pos">' + E.formatCurrency(bench.disciplined.netFinancialValue, c) + '</strong>', '<strong class="text-neg">' + E.formatCurrency(bench.uncontrolled.netFinancialValue, c) + '</strong>'],
+          ['Portfolio Capacity ROI', '<strong>' + bench.disciplined.netRoiPct + '%</strong>', '<strong class="text-neg">' + bench.uncontrolled.netRoiPct + '%</strong>']
         ];
         el('benchmarkBody').innerHTML = bRows.map(function (r) {
           return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';

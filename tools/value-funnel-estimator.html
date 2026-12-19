@@ -34,33 +34,34 @@
       <button type="button" class="btn-glossary no-print" data-open-glossary>Glossary</button>
       <div class="nav-install-group no-print">
         <button type="button" id="btnInstallApp" class="btn-install">Install App</button>
-        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" role="img" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncText" class="sr-only">Offline Ready</span>
       </div>
     </nav>
   </header>
 
   <main class="container app-container">
     <div class="card no-print sample-scenarios">
-      <div class="card-header" style="margin-bottom:10px;">
+      <div class="card-header mb-10">
         <div>
           <h3>Organization Type &amp; Quick Examples</h3>
           <span class="muted">Pick Product Org (3-year business case) or IT Services (hourly billing vs. fixed-outcome contracts)</span>
         </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <div class="flex-wrap-center gap-10">
           <div class="mode-toggle" role="group" aria-label="View complexity">
             <button type="button" class="mode-btn active" data-view-mode="simple">Simple View</button>
             <button type="button" class="mode-btn" data-view-mode="detailed">Detailed View</button>
           </div>
-          <div class="tabs" style="margin:0;">
-            <button type="button" class="tab-btn active" data-mode="product">Product Engineering Org</button>
-            <button type="button" class="tab-btn" data-mode="it_services">IT Services / System Integrator</button>
+          <div class="tabs m-0" role="tablist" aria-label="Organization type">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-mode="product">Product Engineering Org</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="it_services">IT Services / System Integrator</button>
           </div>
         </div>
       </div>
       <div class="btn-row">
-        <button type="button" class="btn-preset" data-preset="enterprise_product">50-Person Product Team (Typical Enterprise)</button>
-        <button type="button" class="btn-preset" data-preset="it_services_pod">25-Person IT Services Pod (Hourly vs. Outcome)</button>
-        <button type="button" class="btn-preset" data-preset="low_maturity_trap">Junior-Heavy + Weak Testing (Review Overload Trap)</button>
+        <button type="button" class="btn-preset" data-preset="enterprise_product" aria-pressed="false">50-Person Product Team (Typical Enterprise)</button>
+        <button type="button" class="btn-preset" data-preset="it_services_pod" aria-pressed="false">25-Person IT Services Pod (Hourly vs. Outcome)</button>
+        <button type="button" class="btn-preset" data-preset="low_maturity_trap" aria-pressed="false">Junior-Heavy + Weak Testing (Review Overload Trap)</button>
       </div>
     </div>
 
@@ -88,8 +89,8 @@
           </div>
         </div>
 
-        <h3 style="margin:10px 0 4px; font-size:13.5px;">1. Your Team &amp; Annual Costs</h3>
-        <div class="field-hint" style="margin-bottom:8px;">Use full annual cost (salary + benefits + taxes + overhead).</div>
+        <h3 class="sub-section-title-top">1. Your Team &amp; Annual Costs</h3>
+        <div class="field-hint mb-8">Use full annual cost (salary + benefits + taxes + overhead).</div>
         <div class="form-row">
           <div class="form-group">
             <label for="seniorCount">Senior Engineers</label>
@@ -121,8 +122,8 @@
           </div>
         </div>
 
-        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
-        <h3 style="margin:0 0 8px; font-size:13.5px;">2. AI Adoption &amp; Quality Readiness</h3>
+        <hr class="divider-compact">
+        <h3 class="sub-section-title">2. AI Adoption &amp; Quality Readiness</h3>
 
         <div class="form-group">
           <label for="wauPct">People Using AI Weekly: <strong id="lblWau">60%</strong></label>
@@ -141,8 +142,8 @@
           <div class="field-hint">Weak testing causes extra bug fixes and senior review bottlenecks</div>
         </div>
 
-        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
-        <h3 style="margin:0 0 8px; font-size:13.5px;">3. Direct Cash Savings (Optional)</h3>
+        <hr class="divider-compact">
+        <h3 class="sub-section-title">3. Direct Cash Savings (Optional)</h3>
 
         <div class="form-row">
           <div class="form-group">
@@ -167,9 +168,9 @@
           </div>
         </div>
 
-        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
-        <h3 style="margin:0 0 8px; font-size:13.5px;">4. DORA Ramp-Up &amp; Stability Risk (CFO Inputs)</h3>
-        <div class="field-hint" style="margin-bottom:8px;">Separates speed (35%/65%) from adoption friction (J-curve) and quality risk (CFR/MTTR) — zero double-counting.</div>
+        <hr class="divider-compact">
+        <h3 class="sub-section-title">4. DORA Ramp-Up &amp; Stability Risk (CFO Inputs)</h3>
+        <div class="field-hint mb-8">Separates speed (35%/65%) from adoption friction (J-curve) and quality risk (CFR/MTTR) — zero double-counting.</div>
 
         <div class="form-row">
           <div class="form-group">
@@ -212,31 +213,31 @@
           <input type="number" id="deploysPerYear" min="0" step="10" value="250">
         </div>
 
-        <div class="form-group" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:10px 12px;">
-          <label class="checkbox-row" style="margin-bottom:6px;">
+        <div class="form-group sub-panel">
+          <label class="checkbox-row mb-6">
             <input type="checkbox" id="conservativeModeEnabled">
             Conservative Mode (Apply Realization Factor R)
           </label>
-          <label for="realizationFactor" style="font-size:12px;">Realization Factor R: <strong id="lblRealizationFactor">0.70</strong> (50%–80% of gross value)</label>
+          <label for="realizationFactor" class="text-xs">Realization Factor R: <strong id="lblRealizationFactor">0.70</strong> (50%–80% of gross value)</label>
           <input type="range" id="realizationFactor" min="0.5" max="0.8" step="0.05" value="0.7">
         </div>
 
-        <div class="form-group" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:10px 12px;">
-          <label class="checkbox-row" style="margin-bottom:6px;">
+        <div class="form-group sub-panel">
+          <label class="checkbox-row mb-6">
             <input type="checkbox" id="throughputRevenueEnabled">
             Include Extra Throughput Revenue (Optional)
           </label>
           <div id="throughputRevenueFields" class="hidden">
-            <div class="form-group" style="margin-bottom:8px;">
+            <div class="form-group mb-8">
               <label for="portfolioRevenueAnnual">Product Portfolio Revenue / Yr</label>
               <input type="number" id="portfolioRevenueAnnual" min="0" step="1000000" value="50000000">
             </div>
             <div class="form-row">
-              <div class="form-group" style="margin-bottom:0;">
+              <div class="form-group mb-0">
                 <label for="ideaSuccessRatePct">Idea Success Rate (%)</label>
                 <input type="number" id="ideaSuccessRatePct" min="0" max="100" step="5" value="30">
               </div>
-              <div class="form-group" style="margin-bottom:0;">
+              <div class="form-group mb-0">
                 <label for="featureRevenueImpactPct">Avg Rev Impact / Feat (%)</label>
                 <input type="number" id="featureRevenueImpactPct" min="0" max="100" step="0.5" value="5">
               </div>
@@ -285,9 +286,9 @@
             <input type="number" id="year3RampPct" min="0" max="100" step="5" value="100">
           </div>
 
-          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <h4 style="margin:0; font-size:13px;">Where Team Time Goes &amp; AI Savings %</h4>
+          <hr class="divider-compact">
+          <div class="flex-between-center mb-8">
+            <h4 class="sub-section-h4">Where Team Time Goes &amp; AI Savings %</h4>
             <span id="phaseSumChip" class="badge badge-GREEN">Sum: 100%</span>
           </div>
 
@@ -342,8 +343,8 @@
             </div>
           </div>
 
-          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
-          <h4 style="margin:0 0 8px; font-size:13px;">Full AI Tool &amp; Program Costs</h4>
+          <hr class="divider-compact">
+          <h4 class="sub-section-h4-mb">Full AI Tool &amp; Program Costs</h4>
 
           <div class="form-row">
             <div class="form-group">
@@ -395,22 +396,22 @@
             <div>Mode: <span id="print-audience">Internal Delivery Review</span></div>
           </div>
         </div>
-        <div id="validationBanner" class="validation-box hidden">
+        <div id="validationBanner" class="validation-box hidden" role="alert">
           <strong>Please fix these highlighted fields before presenting or exporting:</strong>
           <ul id="validationList" class="list-tight"></ul>
         </div>
 
         <div id="seniorOverloadBanner" class="banner banner-red hidden">
           <div class="banner-title">Warning: Senior Engineers Are Overloaded Reviewing AI Code</div>
-          <div id="seniorOverloadText" style="font-size:13px;"></div>
+          <div id="seniorOverloadText" class="text-sm"></div>
         </div>
 
         <div id="funnelSummaryBanner" class="banner banner-green">
           <div class="banner-title" id="summaryTitle">Loading...</div>
-          <div id="summaryText" style="font-size:13px;"></div>
+          <div id="summaryText" class="text-sm"></div>
         </div>
 
-        <div class="grid-cards-4" style="margin-bottom:16px;">
+        <div class="grid-cards-4 mb-16">
           <div class="kpi-box">
             <div class="kpi-label">Net Annual Value</div>
             <div class="kpi-value" id="kpiNetValue">$0</div>
@@ -452,12 +453,12 @@
               <h3>CFO-Ready 35/65 + DORA Value Bridge</h3>
               <span class="muted">Gross Value (35% Build / 65% Verify) − J-Curve Dip − Instability Tax − All-In AI Cost = Net Annual Benefit</span>
             </div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <div class="flex-wrap-center gap-8">
               <span id="cfoCapBadge" class="badge badge-GREEN">≤ $350 / dev / mo</span>
               <span id="cfoConservativeBadge" class="badge badge-AMBER hidden">Conservative Mode</span>
             </div>
           </div>
-          <div class="grid-cards-3" style="margin-bottom:12px;">
+          <div class="grid-cards-3 mb-12">
             <div class="kpi-box">
               <div class="kpi-label">CFO Net Annual Benefit</div>
               <div class="kpi-value" id="cfoNetBenefit">$0</div>
@@ -491,16 +492,16 @@
               <button type="button" id="btnDownloadMemo">Download .md</button>
               <button type="button" id="btnDownloadJson">Download .json</button>
               <button type="button" id="btnPrint">Print / Save PDF</button>
-              <span id="copyToast" class="toast hidden">Copied!</span>
+              <span id="copyToast" class="toast hidden" role="status" aria-live="polite">Copied!</span>
             </div>
           </div>
           <div id="waterfallBars"></div>
           <p class="formula-note">
             <strong>How we avoid double-counting:</strong> Any avoided junior hires are subtracted from freed-up team hours before counting remaining capacity, so the same saved hour is never counted twice.
           </p>
-          <details class="formula-note" style="margin-top:4px;">
-            <summary style="cursor:pointer; font-weight:600; color:var(--primary);">Show exact technical formula</summary>
-            <div style="margin-top:4px;">Net Value = Σ(N · A<sub>active</sub> · W<sub>p</sub> · G<sub>p</sub> · R<sub>recapture</sub> · C<sub>hr</sub>) + S<sub>hard</sub> − C<sub>rework</sub>(M) − C<sub>TCO</sub></div>
+          <details class="formula-note mt-4">
+            <summary class="cursor-pointer fw-600 text-primary">Show exact technical formula</summary>
+            <div class="mt-4">Net Value = Σ(N · A<sub>active</sub> · W<sub>p</sub> · G<sub>p</sub> · R<sub>recapture</sub> · C<sub>hr</sub>) + S<sub>hard</sub> − C<sub>rework</sub>(M) − C<sub>TCO</sub></div>
           </details>
         </div>
 
@@ -510,18 +511,20 @@
               <h3>Stage 1: Time Saved by Work Area</h3>
               <span class="muted" id="weeklySavedSub">3.9 hrs/wk saved per seat</span>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Work Area</th>
-                  <th>Share</th>
-                  <th>Saved %</th>
-                  <th>Hrs/Yr</th>
-                  <th>Paper Value</th>
-                </tr>
-              </thead>
-              <tbody id="phaseTableBody"></tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Work Area</th>
+                    <th>Share</th>
+                    <th>Saved %</th>
+                    <th>Hrs/Yr</th>
+                    <th>Paper Value</th>
+                  </tr>
+                </thead>
+                <tbody id="phaseTableBody"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="card">
@@ -529,16 +532,18 @@
               <h3>Cash Savings, Freed Time &amp; Costs Breakdown</h3>
               <span class="muted" id="tcoPerDevSub">$0/dev/mo all-in AI cost</span>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th>Type</th>
-                  <th>Annual Amount</th>
-                </tr>
-              </thead>
-              <tbody id="dualBucketBody"></tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th>Annual Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="dualBucketBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -548,20 +553,22 @@
             <h3>3-Year Business Case (Ramp-Up, Net Value &amp; Payback)</h3>
             <span class="muted" id="rampSubtitle">Discounted at 10%</span>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Year</th>
-                <th>Team Ramp %</th>
-                <th>Gross Value</th>
-                <th>Friction Cost</th>
-                <th>All-In AI Cost</th>
-                <th>Net Cash Flow</th>
-                <th>Today's Value (PV)</th>
-              </tr>
-            </thead>
-            <tbody id="rampTableBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Team Ramp %</th>
+                  <th>Gross Value</th>
+                  <th>Friction Cost</th>
+                  <th>All-In AI Cost</th>
+                  <th>Net Cash Flow</th>
+                  <th>Today's Value (PV)</th>
+                </tr>
+              </thead>
+              <tbody id="rampTableBody"></tbody>
+            </table>
+          </div>
         </div>
 
         <!-- IT Services Mode: T&M vs Fixed vs Pod -->
@@ -570,19 +577,21 @@
             <h3>IT Services Pricing: Hourly Billing Risk vs. Fixed-Price &amp; Outcome Pods</h3>
             <span class="muted" id="itServicesSub">Faster delivery shrinks hourly billing unless switched to fixed or outcome contracts</span>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Contract Type</th>
-                <th>Annual Revenue</th>
-                <th>Delivery Cost</th>
-                <th>Profit Margin %</th>
-                <th>Effective $/hr</th>
-                <th>Vs. Hourly (T&amp;M)</th>
-              </tr>
-            </thead>
-            <tbody id="itServicesTableBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Contract Type</th>
+                  <th>Annual Revenue</th>
+                  <th>Delivery Cost</th>
+                  <th>Profit Margin %</th>
+                  <th>Effective $/hr</th>
+                  <th>Vs. Hourly (T&amp;M)</th>
+                </tr>
+              </thead>
+              <tbody id="itServicesTableBody"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="card">
@@ -590,22 +599,24 @@
             <h3>What If Things Go Better or Worse? (3-Scenario Range)</h3>
             <span class="muted">Conservative vs. Expected Base vs. Strong Testing Maturity</span>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Scenario</th>
-                <th>Weekly AI Users</th>
-                <th>Usable Time</th>
-                <th>Testing</th>
-                <th>Friction Cost</th>
-                <th>Hard Cash</th>
-                <th>Net Annual Value</th>
-                <th>ROI %</th>
-                <th>Payback</th>
-              </tr>
-            </thead>
-            <tbody id="sensitivityTableBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Weekly AI Users</th>
+                  <th>Usable Time</th>
+                  <th>Testing</th>
+                  <th>Friction Cost</th>
+                  <th>Hard Cash</th>
+                  <th>Net Annual Value</th>
+                  <th>ROI %</th>
+                  <th>Payback</th>
+                </tr>
+              </thead>
+              <tbody id="sensitivityTableBody"></tbody>
+            </table>
+          </div>
         </div>
 
         <!-- Print-Only Sign-Off Block -->
@@ -778,7 +789,9 @@
       function setCommercialMode(mode) {
         activeMode = mode === 'it_services' ? 'it_services' : 'product';
         document.querySelectorAll('[data-mode]').forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-mode') === activeMode);
+          var isSelected = btn.getAttribute('data-mode') === activeMode;
+          btn.classList.toggle('active', isSelected);
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
         });
         el('productDeepDiveCard').classList.toggle('hidden', activeMode !== 'product');
         el('itServicesDeepDiveCard').classList.toggle('hidden', activeMode !== 'it_services');
@@ -805,12 +818,14 @@
         var cm = res.cfoModel;
         var c = res.currency;
         el('cfoNetBenefit').textContent = E.formatCurrency(cm.netAnnualBenefit, c);
-        el('cfoNetBenefit').style.color = cm.netAnnualBenefit >= 0 ? 'var(--green)' : 'var(--red)';
+        el('cfoNetBenefit').classList.toggle('text-pos', cm.netAnnualBenefit >= 0);
+        el('cfoNetBenefit').classList.toggle('text-neg', cm.netAnnualBenefit < 0);
         el('cfoGrossSub').textContent = cm.conservativeModeEnabled
           ? 'Gross 35/65: ' + E.formatCurrency(cm.rawGrossValue, c) + ' × ' + cm.realizationFactor.toFixed(2) + ' = ' + E.formatCurrency(cm.effectiveGrossValue, c)
           : 'Gross 35/65 (' + cm.gain35Pct + '% / ' + cm.gain65Pct + '%): ' + E.formatCurrency(cm.rawGrossValue, c);
         el('cfoRoiPct').textContent = cm.roiPct + '%';
-        el('cfoRoiPct').style.color = cm.roiPct >= 0 ? 'var(--green)' : 'var(--red)';
+        el('cfoRoiPct').classList.toggle('text-pos', cm.roiPct >= 0);
+        el('cfoRoiPct').classList.toggle('text-neg', cm.roiPct < 0);
         el('cfoInvSub').textContent = 'All-in AI cost: ' + E.formatCurrency(cm.totalInvestment, c) + '/yr (' + E.formatCurrency(cm.monthlyAllInPerDev, c) + '/dev/mo)';
         el('cfoPayback').textContent = cm.paybackMonths === null ? 'N/A' : cm.paybackMonths + ' mo';
         el('cfoDipSub').textContent = 'Incl. ' + cm.jCurveDipMonths + ' mo ramp dip (' + cm.jCurveDipPct + '%)';
@@ -1109,8 +1124,8 @@
         var svc = res.itServices;
         var svcRows = [
           ['Hourly Billing (T&amp;M)', E.formatCurrency(svc.tm.revenue, c), E.formatCurrency(svc.tm.deliveryCost, c), svc.tm.grossMarginPct + '%', E.formatCurrency(svc.tm.effectiveHourlyRate, c), 'Baseline (Lost −' + E.formatCurrency(svc.tm.revenueErosion, c) + ')'],
-          ['Fixed-Price Project', E.formatCurrency(svc.fixedPrice.revenue, c), E.formatCurrency(svc.fixedPrice.deliveryCost, c), '<strong>' + svc.fixedPrice.grossMarginPct + '%</strong>', E.formatCurrency(svc.fixedPrice.effectiveHourlyRate, c), '<strong style="color:var(--green)">+' + svc.fixedPrice.marginLiftVsTmPts + ' pts</strong>'],
-          ['Outcome-Based AI Pod', E.formatCurrency(svc.outcomePod.revenue, c), E.formatCurrency(svc.outcomePod.deliveryCost, c), '<strong>' + svc.outcomePod.grossMarginPct + '%</strong>', E.formatCurrency(svc.outcomePod.effectiveHourlyRate, c), '<strong style="color:var(--green)">+' + svc.outcomePod.marginLiftVsTmPts + ' pts</strong>']
+          ['Fixed-Price Project', E.formatCurrency(svc.fixedPrice.revenue, c), E.formatCurrency(svc.fixedPrice.deliveryCost, c), '<strong>' + svc.fixedPrice.grossMarginPct + '%</strong>', E.formatCurrency(svc.fixedPrice.effectiveHourlyRate, c), '<strong class="text-pos">+' + svc.fixedPrice.marginLiftVsTmPts + ' pts</strong>'],
+          ['Outcome-Based AI Pod', E.formatCurrency(svc.outcomePod.revenue, c), E.formatCurrency(svc.outcomePod.deliveryCost, c), '<strong>' + svc.outcomePod.grossMarginPct + '%</strong>', E.formatCurrency(svc.outcomePod.effectiveHourlyRate, c), '<strong class="text-pos">+' + svc.outcomePod.marginLiftVsTmPts + ' pts</strong>']
         ];
         el('itServicesTableBody').innerHTML = svcRows.map(function (r) {
           return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td></tr>';

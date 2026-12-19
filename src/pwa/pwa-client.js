@@ -61,6 +61,8 @@
     badge.title = label;
     badge.setAttribute('aria-label', label);
     badge.textContent = '';
+    var textEl = document.getElementById('pwaSyncText');
+    if (textEl) textEl.textContent = label;
     var dotClass = stateClass === 'pwa-sync-ok' ? 'pwa-dot-ok' : 'pwa-dot-muted';
     badge.className = 'pwa-status-dot ' + dotClass;
   }
