@@ -1,5 +1,7 @@
 .git
 .gitignore
+.wrangler
+.DS_Store
 LICENSE
 README.md
 tests
