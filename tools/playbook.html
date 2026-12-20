@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TPM Playbook — AI Software Delivery ROI</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+  <link rel="icon" href="../favicon.ico">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI ROI Toolkit">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="msapplication-TileColor" content="#0f172a">
+  <meta name="msapplication-TileImage" content="../icons/icon-144.png">
+  <meta name="msapplication-config" content="../browserconfig.xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-audience="internal" data-print-mode="internal">
+  <div class="reading-progress no-print" aria-hidden="true">
+    <div id="readingProgressFill" class="reading-progress-fill"></div>
+  </div>
+
+  <header class="topbar no-print">
+    <div class="topbar-brand">
+      <h1>TPM AI Delivery Playbook</h1>
+      <p>Executive guide to SOW pricing guardrails, 6-month rollout, and cost-effective AI FinOps (≤ $350/dev/mo)</p>
+    </div>
+    <nav class="nav-links">
+      <a href="../index.html">Hub</a>
+      <a href="roi-advisor-agent.html">Ask Advisor</a>
+      <a href="sow-roi-estimator.html">Pricing</a>
+      <a href="process-finops-advisor.html">Readiness</a>
+      <a href="value-funnel-estimator.html">Executive ROI</a>
+      <a href="playbook.html" class="active">Playbook</a>
+      <button type="button" class="btn-glossary no-print" data-open-glossary>Glossary</button>
+      <div class="nav-install-group no-print">
+        <button type="button" id="btnInstallApp" class="btn-install">Install App</button>
+        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" role="img" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncText" class="sr-only">Offline Ready</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container app-container">
+    <!-- Executive Hero & Actions -->
+    <section class="card mb-14">
+      <div class="playbook-hero-grid">
+        <div>
+          <span class="section-kicker">Reference Playbook · 7 Sections</span>
+          <h2 class="m-0 mb-8">AI Software Delivery ROI, SOW Estimation &amp; Process Improvement</h2>
+          <p class="playbook-prose mb-0">
+            Equip Technical Program Managers (TPMs) with a practical decision framework to price short-term Statements of Work (SOWs) safely, unlock <strong>+25%–30% shipped project capacity</strong> over 6 months, and enforce cost-effective AI FinOps (<strong>≤ $350/dev/month</strong>).
+          </p>
+        </div>
+        <div class="btn-row export-actions no-print">
+          <button type="button" id="btnCopyClausesHero" class="btn-primary">
+            <svg class="svg-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copy 5 SOW Clauses
+          </button>
+          <a class="btn" href="../docs/SOLUTION_APPROACH.md" download="TPM_AI_DELIVERY_PLAYBOOK.md">
+            <svg class="svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Download .md
+          </a>
+          <button type="button" id="btnPrintPlaybook">
+            <svg class="svg-icon" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Print / Save PDF
+          </button>
+          <span id="copyToast" class="toast hidden" role="status" aria-live="polite">Copied!</span>
+        </div>
+      </div>
+
+      <div class="grid-cards-4 kpi-grid mt-8">
+        <div class="kpi-box">
+          <div class="kpi-label">SDLC Effort Split</div>
+          <div class="kpi-value">35% / 65%</div>
+          <div class="kpi-sub">Coding vs. planning, review, QA &amp; launch</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">6-Month Capacity Target</div>
+          <div class="kpi-value text-pos">+25%–30%</div>
+          <div class="kpi-sub">More shipped projects with CI guardrails</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Smart AI Budget Split</div>
+          <div class="kpi-value">60 / 40</div>
+          <div class="kpi-sub">Code gen vs. verification &amp; safety checks</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Monthly FinOps Cap</div>
+          <div class="kpi-value">≤ $350 / dev</div>
+          <div class="kpi-sub">Tiered routing + 75% / 100% spend caps</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="card mb-14 no-print playbook-toolbar">
+      <div class="playbook-tabs" role="tablist" aria-label="Filter playbook by focus area">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-filter="all">All Sections (7)</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="sow">Short-Term SOWs</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="rollout">6-Month Rollout</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="finops">FinOps &amp; Budget</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="cfo">CFO &amp; Executive ROI</button>
+      </div>
+      <div class="playbook-search-wrap">
+        <label for="playbookSearch" class="sr-only">Search playbook</label>
+        <input type="search" id="playbookSearch" placeholder="Search playbook (e.g. J-curve, 350, PR cap, CFR)..." autocomplete="off">
+        <button type="button" id="btnClearSearch" class="btn-link-subtle">Reset</button>
+      </div>
+      <span id="searchStatus" class="muted fw-600" role="status" aria-live="polite">Showing 7 of 7 sections</span>
+    </div>
+
+    <div class="playbook-layout">
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="playbook-sidebar no-print" aria-label="Playbook navigation">
+        <div class="card mb-0">
+          <div class="kpi-label mb-8">On This Page</div>
+          <ul class="toc-list" id="playbookToc">
+            <li><a class="toc-link active" href="#sec-1" data-toc-link="sec-1" aria-current="location"><span class="toc-num">1</span>Amdahl's Law &amp; ROI Split</a></li>
+            <li><a class="toc-link" href="#sec-2" data-toc-link="sec-2"><span class="toc-num">2</span>Short-Term SOW Guardrails</a></li>
+            <li><a class="toc-link" href="#sec-3" data-toc-link="sec-3"><span class="toc-num">3</span>6-Month Rollout &amp; Pillars</a></li>
+            <li><a class="toc-link" href="#sec-4" data-toc-link="sec-4"><span class="toc-num">4</span>AI FinOps &amp; Routing</a></li>
+            <li><a class="toc-link" href="#sec-5" data-toc-link="sec-5"><span class="toc-num">5</span>Monthly Health Scorecard</a></li>
+            <li><a class="toc-link" href="#sec-6" data-toc-link="sec-6"><span class="toc-num">6</span>Top Risks &amp; Mitigations</a></li>
+            <li><a class="toc-link" href="#sec-7" data-toc-link="sec-7"><span class="toc-num">7</span>CFO 4-Stage Value Funnel</a></li>
+          </ul>
+        </div>
+
+        <div class="card mb-0">
+          <div class="kpi-label mb-8">Interactive Calculators</div>
+          <div class="tool-jump-list">
+            <a class="tool-jump-card" href="sow-roi-estimator.html">
+              <svg class="svg-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="12" x2="10" y2="12"></line><line x1="14" y1="12" x2="16" y2="12"></line><line x1="8" y1="16" x2="10" y2="16"></line><line x1="14" y1="16" x2="16" y2="16"></line></svg>
+              Tool 1: Project Pricing
+            </a>
+            <a class="tool-jump-card" href="process-finops-advisor.html">
+              <svg class="svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              Tool 2: Readiness &amp; FinOps
+            </a>
+            <a class="tool-jump-card" href="value-funnel-estimator.html">
+              <svg class="svg-icon" aria-hidden="true" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              Tool 3: Executive ROI
+            </a>
+            <a class="tool-jump-card" href="roi-advisor-agent.html">
+              <svg class="svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              Guided Q&amp;A Advisor
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Playbook Content -->
+      <div class="playbook-main results-panel">
+        <div class="print-only memo-header">
+          <div>
+            <h1>TPM AI Delivery Playbook</h1>
+            <div>Document: <strong id="print-project-name">AI Software Delivery ROI, SOW Estimation &amp; Process Improvement</strong></div>
+          </div>
+          <div class="memo-meta">
+            <div>Date: <span id="print-date"></span></div>
+            <div>Mode: <span id="print-audience">Internal Delivery Review</span></div>
+          </div>
+        </div>
+
+        <div id="playbookEmpty" class="card hidden playbook-empty">
+          <h3>No matching playbook sections</h3>
+          <p class="muted mb-12">Try a different keyword or reset the focus filter.</p>
+          <button type="button" id="btnResetEmpty" class="btn-primary">Show All 7 Sections</button>
+        </div>
+
+        <!-- SECTION 1 -->
+        <article id="sec-1" class="card playbook-section" data-tags="sow finops cfo">
+          <div class="card-header">
+            <div>
+              <span class="section-kicker">Section 1 · Core Economics</span>
+              <h2>Executive Summary &amp; Amdahl's Law of Software Delivery</h2>
+            </div>
+            <span class="badge badge-GREEN">Foundation</span>
+          </div>
+
+          <p class="playbook-prose">
+            Tripling developer coding speed (<strong>3x</strong>) <strong>does not</strong> triple project delivery. Under Amdahl's Law, coding accounts for only <strong>35%</strong> of total Software Development Lifecycle (SDLC) effort, while <strong>65%</strong> sits outside typing code.
+          </p>
+
+          <div class="stacked-bar" aria-label="SDLC effort split: 35% coding versus 65% non-coding">
+            <div class="stacked-seg stacked-seg-coding w-35">35% Coding (3x faster)</div>
+            <div class="stacked-seg stacked-seg-noncoding w-65">65% Specs (15%) · Reviews (20%) · QA (20%) · Release (10%)</div>
+          </div>
+
+          <div class="formula-card">
+            New Cycle Time = 0.65 + (0.35 / 3) ≈ <strong>0.7667</strong> &nbsp;→&nbsp; Max Throughput Gain = 1 / 0.7667 ≈ <strong class="text-pos">+30.4%</strong>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SDLC Phase</th>
+                  <th>Share of Effort</th>
+                  <th>AI Coding Impact</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Product Spec &amp; Architecture</td>
+                  <td>15%</td>
+                  <td>Unchanged unless AI is applied to PRDs and discovery</td>
+                </tr>
+                <tr>
+                  <td><strong>Developer Implementation (Coding)</strong></td>
+                  <td><strong>35%</strong></td>
+                  <td><strong class="text-pos">3x faster with AI coding assistants</strong></td>
+                </tr>
+                <tr>
+                  <td>PR Review &amp; Collaboration</td>
+                  <td>20%</td>
+                  <td>Often <strong class="text-neg">+91% slower</strong> if PR volume spikes without automation</td>
+                </tr>
+                <tr>
+                  <td>QA &amp; Automated Verification</td>
+                  <td>20%</td>
+                  <td>Rework risk rises if tests lag behind code generation</td>
+                </tr>
+                <tr>
+                  <td>Release &amp; Deployment</td>
+                  <td>10%</td>
+                  <td>Bottlenecked unless feature flags &amp; rollback exist</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-section-title-top mt-8">The Two-Path ROI Split (10-Developer Benchmark Team, $1.5M Payroll)</h3>
+          <div class="scenario-split">
+            <div class="scenario-card scenario-card-good">
+              <div class="kpi-label">Scenario A · Disciplined Delivery</div>
+              <div class="scenario-stat text-pos">+300% ROI</div>
+              <div class="text-sm"><strong>+$300,000 net value</strong> · 13 projects shipped (+30%) · ~$123,000 cost/project (-18% unit cost)</div>
+            </div>
+            <div class="scenario-card scenario-card-bad">
+              <div class="kpi-label">Scenario B · Uncontrolled 3x Coding</div>
+              <div class="scenario-stat text-neg">-83% to -13% ROI</div>
+              <div class="text-sm"><strong>-$125,000 to -$20,000 net</strong> · 11.5 stalled projects · $161k–$170k/project (+7%–13% unit cost)</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric (Annual)</th>
+                  <th>Scenario A: Disciplined (+Guardrails)</th>
+                  <th>Scenario B: Uncontrolled (No Pipeline Upgrades)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Shipped Output</td>
+                  <td><strong>+30% (13 projects vs. 10)</strong></td>
+                  <td>+15% (11.5 projects, stalled in PR/QA queues)</td>
+                </tr>
+                <tr>
+                  <td>Realized Delivery Value</td>
+                  <td><strong>$450,000</strong></td>
+                  <td>$225,000</td>
+                </tr>
+                <tr>
+                  <td>AI Tool &amp; Token Spend</td>
+                  <td>$70,000 (tiered routing &amp; caps)</td>
+                  <td>$150,000 (uncapped frontier agents + gov)</td>
+                </tr>
+                <tr>
+                  <td>Automated QA / Verification</td>
+                  <td>$30,000</td>
+                  <td>$0</td>
+                </tr>
+                <tr>
+                  <td>Escaped Defect Rework Cost</td>
+                  <td>$50,000 (contained)</td>
+                  <td>$200,000–$320,000</td>
+                </tr>
+                <tr>
+                  <td><strong>Net Financial Value</strong></td>
+                  <td><strong class="text-pos">+$300,000</strong></td>
+                  <td><strong class="text-neg">-$125,000 to -$20,000</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Net ROI</strong></td>
+                  <td><span class="badge badge-GREEN">+300% ROI</span></td>
+                  <td><span class="badge badge-RED">-83% to -13%</span></td>
+                </tr>
+                <tr>
+                  <td>Cost per Shipped Project</td>
+                  <td><strong>~$123,000 (-18% unit cost)</strong></td>
+                  <td>$161,000–$170,000 (+7%–13% unit cost)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout-plain">
+            <strong>Core TPM Rule:</strong> Direct AI tool cost rarely kills ROI — <strong>downstream PR review latency, escaped defects, and uncapped frontier token loops</strong> do.
+          </div>
+        </article>
+
+        <!-- SECTION 2 -->
+        <article id="sec-2" class="card playbook-section" data-tags="sow">
+          <div class="card-header">
+            <div>
+              <span class="section-kicker">Section 2 · Horizon 1</span>
+              <h2>Short-Term SOW Estimation Framework</h2>
+            </div>
+            <a class="btn btn-primary no-print" href="sow-roi-estimator.html">Open Pricing Tool →</a>
+          </div>
+
+          <p class="playbook-prose">
+            Use <strong>Tool 1: Project Pricing</strong> before signing fixed-fee or milestone SOWs where AI efficiency is expected. Apply these four commercial guardrails on every quote:
+          </p>
+
+          <div class="playbook-rule-grid">
+            <div class="info-tile">
+              <h4>1. Apply the J-Curve Maturity Haircut</h4>
+              <ul class="list-tight">
+                <li><strong>Cold Start (Months 1–3):</strong> Flat or negative velocity — offer <strong>0% client discount</strong> and hold minimum margin floor.</li>
+                <li><strong>Ramping (Months 4–6):</strong> Break-even to ~15%–20% cycle compression as CI gates &amp; <code>AGENTS.md</code> stabilize.</li>
+                <li><strong>Steady State (Month 6+):</strong> Reliable +20%–30% capacity when beyond-coding AI is active.</li>
+              </ul>
+            </div>
+            <div class="info-tile">
+              <h4>2. Discount for Codebase &amp; Pipeline Maturity</h4>
+              <ul class="list-tight">
+                <li><strong>Legacy + Low CI:</strong> Effective AI coding lift drops from <code>3.0x</code> to <code>~1.9x</code> or lower; keep full rework reserve.</li>
+                <li><strong>Modern / Greenfield + High CI:</strong> Safe to model <code>2.5x–3.0x</code> coding lift with lower rework risk.</li>
+              </ul>
+            </div>
+            <div class="info-tile">
+              <h4>3. Price the Full 60 / 40 Enablement Cost</h4>
+              <p>Never budget AI licenses alone. Include <strong>60%</strong> for code generation (seats + tokens), <strong>40%</strong> for platform verification, CI test automation, and gateway governance, plus a <strong>10% rework contingency</strong>.</p>
+            </div>
+            <div class="info-tile">
+              <h4>4. Protect Gross Margin (40–50% Pass-Through Cap)</h4>
+              <p>Pass <strong>at most 40%–50%</strong> of conservative, risk-adjusted net savings to the client (capped at <strong>≤ 12%</strong> total SOW discount). Retain the remainder to absorb AI spend variance.</p>
+            </div>
+          </div>
+
+          <div class="flex-between-wrap gap-8 mt-8">
+            <h3 class="sub-section-title m-0">Copy-Ready SOW Assumptions &amp; Exclusions</h3>
+            <button type="button" id="btnCopyClauses" class="no-print">
+              <svg class="svg-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              Copy 5 Clauses
+            </button>
+          </div>
+          <ol class="clause-list" id="sowClausesList">
+            <li class="clause-item"><span class="toc-num">1</span><span>AI-assisted delivery requires client-approved automated CI gates, advisory AI PR pre-review, and repository context files (<code>AGENTS.md</code> / coding rules) prior to Sprint 1.</span></li>
+            <li class="clause-item"><span class="toc-num">2</span><span>Pull requests are capped at ≤ 350–400 changed lines with mandatory changed-line test coverage and human <code>CODEOWNERS</code> sign-off.</span></li>
+            <li class="clause-item"><span class="toc-num">3</span><span>Efficiency assumptions apply to eligible implementation and test-scaffolding tasks; discovery, architecture sign-off, UAT, and security compliance gates remain time-boxed.</span></li>
+            <li class="clause-item"><span class="toc-num">4</span><span>Model usage operates under tiered routing with monthly spend caps; uncapped autonomous agent runs are excluded from fixed-fee commitments.</span></li>
+            <li class="clause-item"><span class="toc-num">5</span><span>Estimate assumes the stated team rollout stage and includes a risk/rework reserve calibrated to current CI maturity.</span></li>
+          </ol>
+        </article>
+
+        <!-- SECTION 3 -->
+        <article id="sec-3" class="card playbook-section" data-tags="rollout">
+          <div class="card-header">
+            <div>
+              <span class="section-kicker">Section 3 · Horizon 2</span>
+              <h2>Long-Term Process &amp; Productivity Improvements</h2>
+            </div>
+            <a class="btn btn-primary no-print" href="process-finops-advisor.html">Open Readiness Tool →</a>
+          </div>
+
+          <h3 class="sub-section-title">3.1 6-Month (24-Week) Phased Rollout Roadmap</h3>
+          <p class="muted mb-8">Select any phase to inspect its objective, deliverables, and Go/No-Go exit gate.</p>
+
+          <div class="phase-stepper no-print" role="group" aria-label="24-week rollout phases">
+            <button type="button" class="phase-step-btn active" data-phase="1" aria-pressed="true">
+              <span class="phase-step-weeks">Weeks 1–4</span>
+              <span>1. Baseline &amp; Guardrails</span>
+            </button>
+            <button type="button" class="phase-step-btn" data-phase="2" aria-pressed="false">
+              <span class="phase-step-weeks">Weeks 5–10</span>
+              <span>2. Controlled Pilot</span>
+            </button>
+            <button type="button" class="phase-step-btn" data-phase="3" aria-pressed="false">
+              <span class="phase-step-weeks">Weeks 11–14</span>
+              <span>3. Bottleneck Cleanup</span>
+            </button>
+            <button type="button" class="phase-step-btn" data-phase="4" aria-pressed="false">
+              <span class="phase-step-weeks">Weeks 15–20</span>
+              <span>4. Team-Wide Scale</span>
+            </button>
+            <button type="button" class="phase-step-btn" data-phase="5" aria-pressed="false">
+              <span class="phase-step-weeks">Weeks 21–24</span>
+              <span>5. Capacity Reallocation</span>
+            </button>
+          </div>
+
+          <div id="phaseDetailCard" class="phase-detail-card no-print">
+            <div class="flex-between-wrap gap-8">
+              <strong id="phaseDetailTitle" class="text-md">Phase 1: Baseline &amp; Guardrails (Weeks 1–4)</strong>
+              <span id="phaseDetailBadge" class="badge badge-AMBER">Gate 1 · Week 4</span>
+            </div>
+            <div class="phase-detail-grid">
+              <div>
+                <div class="phase-detail-label">Objective</div>
+                <div id="phaseDetailObj" class="text-sm">Lock baseline &amp; stop bad code early</div>
+              </div>
+              <div>
+                <div class="phase-detail-label">Key Deliverables</div>
+                <div id="phaseDetailDeliv" class="text-sm">Cycle time/bug/PR wait dashboard; approved AI security policy; 75%/100% spend caps; CI audit</div>
+              </div>
+              <div>
+                <div class="phase-detail-label">Go / No-Go Exit Gate</div>
+                <div id="phaseDetailGate" class="text-sm">Baseline locked; pilot repos run deterministic CI checks</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-14">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Phase</th>
+                    <th>Timeline</th>
+                    <th>Objective</th>
+                    <th>Key Deliverables</th>
+                    <th>Go / No-Go Exit Gate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Baseline &amp; Guardrails</strong></td>
+                    <td>Weeks 1–4</td>
+                    <td>Lock baseline &amp; stop bad code early</td>
+                    <td>Cycle time/bug/PR wait dashboard; approved AI security policy; 75%/100% spend caps; CI audit</td>
+                    <td>Baseline locked; pilot repos run deterministic CI checks</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Controlled Pilot</strong></td>
+                    <td>Weeks 5–10</td>
+                    <td>Validate on 1–2 squads (15–20% of org)</td>
+                    <td>AI coding + advisory AI PR pre-review; <code>AGENTS.md</code> rules; tiered model routing</td>
+                    <td>Bug rate flat or improved; task cycle time cut 15%–20%</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Bottleneck Cleanup</strong></td>
+                    <td>Weeks 11–14</td>
+                    <td>Clear downstream PR/QA jams</td>
+                    <td>Automated regression expansion; &lt;350–400 LOC PR caps; AI Engineering Playbook</td>
+                    <td>PR wait time flat or dropping; pilot cost &lt; value gained</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Team-Wide Scale</strong></td>
+                    <td>Weeks 15–20</td>
+                    <td>Roll out in waves + compress non-coding</td>
+                    <td>Wave onboarding; AI Champions mentoring; AI for PRDs, test creation, docs, bug triage</td>
+                    <td>&gt;80% active adoption; CI/CD stability holds steady</td>
+                  </tr>
+                  <tr>
+                    <td><strong>5. Capacity Reallocation</strong></td>
+                    <td>Weeks 21–24</td>
+                    <td>Bank +30% shipped roadmap items</td>
+                    <td>Intake 25%–30% more initiatives without hiring; retire low-value tools; quarterly ROI audit</td>
+                    <td>Confirmed +25%–30% delivery lift; stable prod incidents</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">3.2 Four Execution Workstreams &amp; Team Productivity Levers</h3>
+          <div class="playbook-rule-grid">
+            <div class="info-tile">
+              <h4>WS1 · Verification &amp; Testing First</h4>
+              <div class="muted mb-8">Owner: Eng / QA Lead</div>
+              <p>Mandatory lint, type-check, SAST, secret scanning, changed-line coverage (flagging weakened assertions), advisory AI PR pre-review, and strict &lt;350–400 LOC PR caps.</p>
+            </div>
+            <div class="info-tile">
+              <h4>WS2 · AI Tooling &amp; Budget Control</h4>
+              <div class="muted mb-8">Owner: Platform / Ops Lead</div>
+              <p>Zero-data-retention enterprise agreements, centralized AI gateway, tiered model routing, hard spend caps, and shared repository context files.</p>
+            </div>
+            <div class="info-tile">
+              <h4>WS3 · Compressing the 65% Non-Coding SDLC</h4>
+              <div class="muted mb-8">Owner: Product / Delivery Lead</div>
+              <p>Use AI for PRDs/acceptance criteria, test scaffolds from specs, legacy onboarding summaries, release notes, and bug triage. Load freed hours into prioritized backlog projects.</p>
+            </div>
+            <div class="info-tile">
+              <h4>WS4 · People &amp; Change Management</h4>
+              <div class="muted mb-8">Owner: Engineering Manager</div>
+              <p>Nominate 1–2 pragmatic <strong>AI Champions</strong> per squad; shift from <em>"typing every line"</em> to <em>"spec-first directing and strict verification"</em>; drop vanity metrics (LOC, commit count).</p>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title mt-8">3.3 Six Platform Capabilities Mapped to ROI</h3>
+          <div class="mb-14">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tier &amp; Timeline</th>
+                    <th>Platform Capability</th>
+                    <th>Financial ROI Lever</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge badge-GREEN">Tier 1 · Mo 1</span> Almost Free</td>
+                    <td>1. Deterministic CI Gates &amp; Changed-Line Coverage</td>
+                    <td>Unlocks +30% shipped projects by filtering AI bugs before human review</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-GREEN">Tier 1 · Mo 1</span> Free</td>
+                    <td>2. PR Size Caps (&lt;350 LOC) &amp; Ephemeral Previews</td>
+                    <td>Prevents senior engineer review burnout and shortens review wait times</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-GREEN">Tier 1–2 · Wk 2–6</span></td>
+                    <td>3. Golden Paths &amp; Context (<code>AGENTS.md</code>, ADRs, MCP)</td>
+                    <td>Cuts rework and wasted token retries by getting architecture right first pass</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-AMBER">Tier 2 · Mo 2–3</span> Self-Funding</td>
+                    <td>4. Centralized AI Gateway (Routing + Caps + DLP)</td>
+                    <td>Cuts AI token bills by 30%–50%; prevents runaway loops and secret leaks</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-AMBER">Tier 2 · Mo 2–3</span></td>
+                    <td>5. Scoped Agent Identities, Feature Flags &amp; Auto-Rollback</td>
+                    <td>Protects ROI from wipeout; neutralizes escaped prod bugs in seconds</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-AMBER">Tier 3 · Mo 4–6</span> Gain-Funded</td>
+                    <td>6. AI Provenance &amp; Delivery Telemetry</td>
+                    <td>Links token spend to Lead Time, CFR, and post-merge code churn (&lt;1.3x baseline)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">3.4 Buy vs. Build Strategy by Team Size</h3>
+          <div class="grid-cards-3">
+            <div class="info-tile">
+              <div class="kpi-label">&lt; 15 Developers</div>
+              <h4 class="mt-4">Buy / Configure Off-the-Shelf</h4>
+              <p>Use GitHub/GitLab branch rules, <code>AGENTS.md</code>, and a managed AI gateway. Custom infra build effort eats Year 1 ROI.</p>
+            </div>
+            <div class="info-tile">
+              <div class="kpi-label">15–50 Developers</div>
+              <h4 class="mt-4">Hybrid (Configure + Light Glue)</h4>
+              <p>Pair off-the-shelf gateway/pre-review tools with 0.5–1 platform engineer building shared Golden Paths and telemetry.</p>
+            </div>
+            <div class="info-tile">
+              <div class="kpi-label">&gt; 50 Developers</div>
+              <h4 class="mt-4">Dedicated Platform Engineering</h4>
+              <p>Build guardrails once to accelerate every developer: internal MCP registry, ephemeral previews, and Policy-as-Code.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- SECTION 4 -->
+        <article id="sec-4" class="card playbook-section" data-tags="finops">
+          <div class="card-header">
+            <div>
+              <span class="section-kicker">Section 4 · FinOps</span>
+              <h2>Cost-Effective AI FinOps Strategy</h2>
+            </div>
+            <span class="badge badge-GREEN">≤ $350 / dev / mo</span>
+          </div>
+
+          <p class="playbook-prose">
+            AI billing shifted from flat ~$20/seat to consumption tokens, where uncapped autonomous frontier loops reach $40–$100/day (&gt;$1,000–$2,000/month). Keep spend under <strong>$350/dev/month</strong> (target <strong>$250–$400</strong>) using tiered routing and circuit breakers.
+          </p>
+
+          <div class="stacked-bar" aria-label="Recommended 60 30 10 model routing mix">
+            <div class="stacked-seg stacked-seg-coding w-60">60% Tier 1 · Small / Fast (~$4/day)</div>
+            <div class="stacked-seg stacked-seg-tier2 w-30">30% Tier 2 (~$14/day)</div>
+            <div class="stacked-seg stacked-seg-tier3 w-10">10%</div>
+          </div>
+
+          <h3 class="sub-section-title">4.1 Tiered Model Routing Matrix</h3>
+          <div class="mb-14">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tier</th>
+                    <th>Typical Daily Cost / Dev</th>
+                    <th>Target Usage Share</th>
+                    <th>Assigned Engineering Tasks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Tier 1: Small / Fast</strong></td>
+                    <td>$1 – $8 / day (avg ~$4)</td>
+                    <td><strong>60% – 75%</strong></td>
+                    <td>Autocomplete, boilerplate, unit test scaffolding, docstrings, simple bug triage</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tier 2: Mid-Tier</strong></td>
+                    <td>$10 – $20 / day (avg ~$14)</td>
+                    <td><strong>20% – 30%</strong></td>
+                    <td>Multi-file feature edits, advisory PR pre-review, integration tests, PRDs</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tier 3: Frontier</strong></td>
+                    <td>$40 – $100 / day (avg ~$60)</td>
+                    <td><strong>5% – 10%</strong></td>
+                    <td>Complex architecture, cross-module refactoring, root-cause debugging</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="callout-plain mb-14">
+            With a <strong>60% / 30% / 10%</strong> mix and shared <code>AGENTS.md</code> + MCP context hygiene (~25% fewer wasted retry loops), blended AI spend drops by <strong>&gt;70%</strong> versus uncapped frontier usage.
+          </div>
+
+          <h3 class="sub-section-title">4.2 Budget Rules &amp; Circuit Breakers</h3>
+          <div class="grid-cards-3">
+            <div class="info-tile">
+              <div class="kpi-label">Circuit Breakers</div>
+              <h4 class="mt-4">75% Soft Alert / 100% Hard Cap</h4>
+              <p>Alert developer &amp; TPM at 75% of monthly token cap; hard-stop or downgrade to Tier 1 at 100% to block runaway loops.</p>
+            </div>
+            <div class="info-tile">
+              <div class="kpi-label">Allocation Rule</div>
+              <h4 class="mt-4">60 / 40 AI Budget Split</h4>
+              <p><strong>60%</strong> to code generation (seats + tokens) and <strong>40%</strong> to platform safety &amp; verification (CI automation, gateway, pre-review, flags).</p>
+            </div>
+            <div class="info-tile">
+              <div class="kpi-label">Avoided-Hiring Guardrail</div>
+              <h4 class="mt-4">&lt; 35% of Extra Capacity</h4>
+              <p>Keep total AI + QA enablement spend below <strong>35%</strong> of the salaries of the 30% extra headcount you avoided hiring.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- SECTION 5 -->
+        <article id="sec-5" class="card playbook-section" data-tags="rollout finops cfo">
+          <div class="card-header">
+            <div>
+              <span class="section-kicker">Section 5 · Governance</span>
+              <h2>Monthly TPM Health &amp; ROI Scorecard</h2>
+            </div>
+            <span class="badge badge-AMBER">Monthly Review</span>
+          </div>
+
+          <p class="playbook-prose">
+            Track these five numbers monthly. When the first two improve while the bottom three stay green, ROI is compounding safely.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Target at Month 6</th>
+                  <th>Red-Flag Threshold</th>
+                  <th>Immediate TPM Corrective Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Shipped Projects Lift</strong></td>
+                  <td><span class="badge badge-GREEN">+30% vs. baseline</span></td>
+                  <td><span class="badge badge-RED">&lt; +15%</span></td>
+                  <td>Apply AI to PRDs/QA; lock sprint scope; allocate freed hours to backlog</td>
+                </tr>
+                <tr>
+                  <td><strong>PR Review Wait Time</strong></td>
+                  <td><span class="badge badge-GREEN">&lt; 24 hrs</span></td>
+                  <td><span class="badge badge-RED">&gt; 36 hrs</span></td>
+                  <td>Enforce &lt;350 LOC PR caps + mandatory advisory AI pre-review</td>
+                </tr>
+                <tr>
+                  <td><strong>Change Failure Rate</strong></td>
+                  <td><span class="badge badge-GREEN">&lt; 3%</span></td>
+                  <td><span class="badge badge-RED">&gt; 6%</span></td>
+                  <td>Require changed-line coverage, feature flags, and automated canary rollback</td>
+                </tr>
+                <tr>
+                  <td><strong>Defect Rework Time</strong></td>
+                  <td><span class="badge badge-GREEN">&lt; 10% of eng time</span></td>
+                  <td><span class="badge badge-RED">&gt; 15%</span></td>
+                  <td>Harden SAST/CI blocking gates; update <code>AGENTS.md</code> and golden path templates</td>
+                </tr>
+                <tr>
+                  <td><strong>Monthly AI Cost / Dev</strong></td>
+                  <td><span class="badge badge-GREEN">≤ $350/dev/mo</span></td>
+                  <td><span class="badge badge-RED">&gt; $500/dev/mo</span></td>
+                  <td>Enforce 60/30/10 tiered routing and 75%/100% token circuit breakers</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- SECTION 6 -->
+        <article id="sec-6" class="card playbook-section" data-tags="sow rollout">
+          <div class="card-header">
+            <div>
+              <span class="section-kicker">Section 6 · Risk Control</span>
+              <h2>Top Risks &amp; Mitigations</h2>
+            </div>
+            <span class="badge badge-AMBER">5 Key Risks</span>
+          </div>
+
+          <div class="risk-grid">
+            <div class="risk-card">
+              <div class="risk-title">Senior engineers burn out reviewing AI code dumps</div>
+              <div class="risk-mitigation">Require deterministic CI + advisory AI pre-review to pass <em>before</em> human assignment; cap PR diffs at ≤ 350–400 LOC.</div>
+            </div>
+            <div class="risk-card">
+              <div class="risk-title">Token bills spike unexpectedly during experimentation</div>
+              <div class="risk-mitigation">Enforce centralized AI gateway with 75% soft alerts, 100% hard caps, and Tier 1 default routing.</div>
+            </div>
+            <div class="risk-card">
+              <div class="risk-title">Productivity gains vanish into scope creep</div>
+              <div class="risk-mitigation">Lock SOW/sprint scope up front and formally pull incremental roadmap projects into the backlog.</div>
+            </div>
+            <div class="risk-card">
+              <div class="risk-title">Leadership cancels program during Month 2 J-Curve dip</div>
+              <div class="risk-mitigation">Set expectations at kickoff that Months 1–3 are setup/learning; hold a formal pilot gate review at Week 14.</div>
+            </div>
+            <div class="risk-card">
+              <div class="risk-title">Coding agents weaken tests or leak secrets</div>
+              <div class="risk-mitigation">Enforce scoped non-human agent identities (feature branches only), secret scanning, and review checks on modified test assertions.</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- SECTION 7 -->
+        <article id="sec-7" class="card playbook-section" data-tags="cfo">
+          <div class="card-header">
+            <div>
+              <span class="section-kicker">Section 7 · CFO Model</span>
+              <h2>CFO-Grade 4-Stage Phase-Weighted Value Funnel</h2>
+            </div>
+            <a class="btn btn-primary no-print" href="value-funnel-estimator.html">Open Executive ROI →</a>
+          </div>
+
+          <p class="playbook-prose">
+            For executive and CFO reviews, avoid multiplying total developer payroll by a flat coding-speedup percentage. Instead, model how LLM speedups survive the SDLC pipeline:
+          </p>
+
+          <div class="formula-card">
+            Net Value = Σ(N · A<sub>active</sub> · W<sub>p</sub> · G<sub>p</sub> · R<sub>recapture</sub> · C<sub>hr</sub>) + S<sub>hard</sub> − C<sub>rework</sub>(M) − C<sub>TCO</sub>
+          </div>
+
+          <div class="funnel-stage-grid">
+            <div class="info-tile">
+              <span class="badge badge-GREEN mb-8">Stage 1</span>
+              <h4>SDLC Phase-Weighted Effort Funnel</h4>
+              <p>Apply phase-specific compression (<code>G<sub>p</sub></code>) and weekly active adoption (<code>50–65% WAU</code>) separately to Coding (<code>34%</code>), Testing (<code>20%</code>), Code Review (<code>16%</code>), Specs (<code>15%</code>), and Ops (<code>15%</code>).</p>
+            </div>
+            <div class="info-tile">
+              <span class="badge badge-GREEN mb-8">Stage 2</span>
+              <h4>Recapture &amp; Maturity Ramp Haircut</h4>
+              <p>Apply Productivity Recapture (<code>50%</code> default per Forrester TEI), a <code>-10%</code> risk haircut, and a 3-year adoption ramp (<code>45% → 85% → 100%</code>).</p>
+            </div>
+            <div class="info-tile">
+              <span class="badge badge-AMBER mb-8">Stage 3</span>
+              <h4>Downstream Friction Tax (C<sub>rework</sub>)</h4>
+              <p>Subtract senior PR review overload and defect/refactoring debt calibrated by <code>Low</code> / <code>Moderate</code> / <code>High</code> CI maturity, exposing pyramid-to-diamond bottlenecks.</p>
+            </div>
+            <div class="info-tile">
+              <span class="badge badge-AMBER mb-8">Stage 4</span>
+              <h4>Full-Stack TCO &amp; Dual-Bucket Output</h4>
+              <p>Price seats, token overages, CI/PR tooling, training, and governance. Separate anti-double-counted <strong>Hard Cash</strong> (avoided hires, contractors, retired tools) from <strong>Soft Capacity</strong>; compare Product Org (3-Yr NPV, Payback, Break-Even WAU %) vs. IT Services (T&amp;M erosion vs. Fixed/Outcome Pod).</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="print-only memo-signoff">
+          <div>
+            <div class="signoff-line"></div>
+            <div class="signoff-label">Prepared By (TPM / Architect)</div>
+          </div>
+          <div>
+            <div class="signoff-line"></div>
+            <div class="signoff-label">Delivery Lead / Sponsor Approval</div>
+          </div>
+          <div>
+            <div class="signoff-line"></div>
+            <div class="signoff-label">Date Approved</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../src/ui/glossary.js"></script>
+  <script src="../src/ui/print-memo.js"></script>
+  <script src="../src/pwa/pwa-client.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var PHASES = {
+        '1': {
+          title: 'Phase 1: Baseline & Guardrails (Weeks 1–4)',
+          badge: 'Gate 1 · Week 4',
+          obj: 'Lock baseline & stop bad code early',
+          deliv: 'Cycle time/bug/PR wait dashboard; approved AI security policy; 75%/100% spend caps; CI audit',
+          gate: 'Baseline locked; pilot repos run deterministic CI checks'
+        },
+        '2': {
+          title: 'Phase 2: Controlled Pilot (Weeks 5–10)',
+          badge: 'Gate 2 · Week 10',
+          obj: 'Validate on 1–2 squads (15–20% of org)',
+          deliv: 'AI coding + advisory AI PR pre-review; AGENTS.md rules; tiered model routing',
+          gate: 'Bug rate flat or improved; task cycle time cut 15%–20%'
+        },
+        '3': {
+          title: 'Phase 3: Bottleneck Cleanup (Weeks 11–14)',
+          badge: 'Gate 3 · Week 14',
+          obj: 'Clear downstream PR/QA jams',
+          deliv: 'Automated regression expansion; <350–400 LOC PR caps; AI Engineering Playbook',
+          gate: 'PR wait time flat or dropping; pilot cost < value gained'
+        },
+        '4': {
+          title: 'Phase 4: Team-Wide Scale (Weeks 15–20)',
+          badge: 'Gate 4 · Week 20',
+          obj: 'Roll out in waves + compress non-coding',
+          deliv: 'Wave onboarding; AI Champions mentoring; AI for PRDs, test creation, docs, bug triage',
+          gate: '>80% active adoption; CI/CD stability holds steady'
+        },
+        '5': {
+          title: 'Phase 5: Capacity Reallocation (Weeks 21–24)',
+          badge: 'Gate 5 · Week 24',
+          obj: 'Bank +30% shipped roadmap items',
+          deliv: 'Intake 25%–30% more initiatives without hiring; retire low-value tools; quarterly ROI audit',
+          gate: 'Confirmed +25%–30% delivery lift; stable prod incidents'
+        }
+      };
+
+      var SOW_CLAUSES = [
+        '1. AI-assisted delivery requires client-approved automated CI gates, advisory AI PR pre-review, and repository context files (AGENTS.md / coding rules) prior to Sprint 1.',
+        '2. Pull requests are capped at ≤ 350–400 changed lines with mandatory changed-line test coverage and human CODEOWNERS sign-off.',
+        '3. Efficiency assumptions apply to eligible implementation and test-scaffolding tasks; discovery, architecture sign-off, UAT, and security compliance gates remain time-boxed.',
+        '4. Model usage operates under tiered routing with monthly spend caps; uncapped autonomous agent runs are excluded from fixed-fee commitments.',
+        '5. Estimate assumes the stated team rollout stage and includes a risk/rework reserve calibrated to current CI maturity.'
+      ].join('\n');
+
+      var activeFilter = 'all';
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.playbook-section'));
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll('[data-toc-link]'));
+      var searchInput = document.getElementById('playbookSearch');
+      var searchStatus = document.getElementById('searchStatus');
+      var emptyCard = document.getElementById('playbookEmpty');
+      var copyToast = document.getElementById('copyToast');
+      var progressFill = document.getElementById('readingProgressFill');
+
+      function showToast(msg) {
+        if (!copyToast) return;
+        copyToast.textContent = msg || 'Copied!';
+        copyToast.classList.remove('hidden');
+        window.setTimeout(function () {
+          copyToast.classList.add('hidden');
+        }, 1800);
+      }
+
+      function copyClauses() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(SOW_CLAUSES).then(function () {
+            showToast('5 SOW clauses copied!');
+          });
+          return;
+        }
+        var ta = document.createElement('textarea');
+        ta.value = SOW_CLAUSES;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_e) { /* noop */ }
+        document.body.removeChild(ta);
+        showToast('5 SOW clauses copied!');
+      }
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var visibleCount = 0;
+
+        sections.forEach(function (sec) {
+          var tags = (sec.getAttribute('data-tags') || '').split(/\s+/);
+          var matchesTab = activeFilter === 'all' || tags.indexOf(activeFilter) !== -1;
+          var matchesQuery = !q || sec.textContent.toLowerCase().indexOf(q) !== -1;
+          var show = matchesTab && matchesQuery;
+          sec.classList.toggle('hidden', !show);
+          if (show) visibleCount += 1;
+
+          var tocLink = document.querySelector('[data-toc-link="' + sec.id + '"]');
+          if (tocLink && tocLink.parentElement) {
+            tocLink.parentElement.classList.toggle('hidden', !show);
+          }
+        });
+
+        searchStatus.textContent = 'Showing ' + visibleCount + ' of ' + sections.length + ' sections';
+        emptyCard.classList.toggle('hidden', visibleCount > 0);
+      }
+
+      function setFilter(filter) {
+        activeFilter = filter || 'all';
+        document.querySelectorAll('[data-filter]').forEach(function (btn) {
+          var selected = btn.getAttribute('data-filter') === activeFilter;
+          btn.classList.toggle('active', selected);
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+        });
+        applyFilters();
+      }
+
+      function selectPhase(phaseKey) {
+        var data = PHASES[phaseKey];
+        if (!data) return;
+        document.querySelectorAll('[data-phase]').forEach(function (btn) {
+          var isAct = btn.getAttribute('data-phase') === phaseKey;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+        document.getElementById('phaseDetailTitle').textContent = data.title;
+        document.getElementById('phaseDetailBadge').textContent = data.badge;
+        document.getElementById('phaseDetailObj').textContent = data.obj;
+        document.getElementById('phaseDetailDeliv').textContent = data.deliv;
+        document.getElementById('phaseDetailGate').textContent = data.gate;
+      }
+
+      function setActiveToc(id) {
+        tocLinks.forEach(function (link) {
+          var isAct = link.getAttribute('data-toc-link') === id;
+          link.classList.toggle('active', isAct);
+          if (isAct) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function updateProgress() {
+        var docEl = document.documentElement;
+        var scrollMax = docEl.scrollHeight - docEl.clientHeight;
+        var pct = scrollMax > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollMax) * 100)) : 0;
+        if (progressFill) {
+          progressFill.style.width = pct.toFixed(1) + '%';
+        }
+      }
+
+      document.querySelectorAll('[data-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setFilter(btn.getAttribute('data-filter'));
+        });
+      });
+
+      document.querySelectorAll('[data-phase]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectPhase(btn.getAttribute('data-phase'));
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      document.getElementById('btnClearSearch').addEventListener('click', function () {
+        searchInput.value = '';
+        setFilter('all');
+        searchInput.focus();
+      });
+      document.getElementById('btnResetEmpty').addEventListener('click', function () {
+        searchInput.value = '';
+        setFilter('all');
+      });
+
+      document.getElementById('btnCopyClauses').addEventListener('click', copyClauses);
+      document.getElementById('btnCopyClausesHero').addEventListener('click', copyClauses);
+      document.getElementById('btnPrintPlaybook').addEventListener('click', function () {
+        if (window.printMemo) {
+          window.printMemo('internal');
+        } else {
+          window.print();
+        }
+      });
+
+      tocLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+          setActiveToc(link.getAttribute('data-toc-link'));
+        });
+      });
+
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.id);
+            }
+          });
+        }, { rootMargin: '-15% 0px -65% 0px', threshold: 0 });
+
+        sections.forEach(function (sec) {
+          observer.observe(sec);
+        });
+      }
+
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+      applyFilters();
+    }());
+  </script>
+</body>
+</html>

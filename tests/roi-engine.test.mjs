@@ -499,4 +499,166 @@ test('generateFunnelMarkdown includes 4 stages, Break-Even WAU %, and Sensitivit
   assert.match(md, /Break-Even WAU %/);
   assert.match(md, /Dual-Bucket Value Split/);
   assert.match(md, /3-Scenario Sensitivity Band/);
+  assert.match(md, /CFO-Ready 35\/65 \+ DORA Bridge Model/);
+});
+
+test('calculateCfoRoi computes exact 35/65 gross value, J-curve dip, instability tax/savings, conservative R, and throughput revenue', () => {
+  const base = engine.calculateCfoRoi({
+    currency: 'USD',
+    teamSize: 50,
+    annualCostPerDev: 150000,
+    gain35Pct: 25,
+    gain65Pct: 8,
+    jCurveDipPct: 10,
+    jCurveDipMonths: 2,
+    cfrBeforePct: 4,
+    cfrAfterPct: 5,
+    deploysPerYear: 200,
+    mttrHours: 2,
+    downtimeCostPerHour: 5000,
+    licenseAnnualPerDev: 480,
+    tokenAnnualPerDev: 1200,
+    infraAnnual: 20000,
+    trainingAnnual: 40000
+  });
+
+  // V_gross = 50 * 150000 * (0.35*0.25 + 0.65*0.08) = 7,500,000 * 0.1395 = 1,046,250
+  assert.equal(base.rawGrossValue, 1046250);
+  // Dip = 50 * (150000/12) * 0.10 * 2 = 125,000
+  assert.equal(base.jCurveDipCost, 125000);
+  // Delta failures = (5-4)/100 * 200 = 2; tax = 2 * 2 * 5000 = 20,000
+  assert.equal(base.deltaFailures, 2);
+  assert.equal(base.instabilityTax, 20000);
+  // Investment = 50 * (480 + 1200) + 20000 + 40000 = 84,000 + 60,000 = 144,000
+  assert.equal(base.totalInvestment, 144000);
+  // Net = (1046250 - 125000 - 20000) - 144000 = 757,250
+  assert.equal(base.netAnnualBenefit, 757250);
+  assert.equal(base.exceedsCap, false);
+  assert.ok(base.paybackMonths > base.jCurveDipMonths);
+
+  // Conservative mode applies R = 0.6
+  const cons = engine.calculateCfoRoi({
+    teamSize: 50,
+    annualCostPerDev: 150000,
+    gain35Pct: 25,
+    gain65Pct: 8,
+    conservativeModeEnabled: true,
+    realizationFactor: 0.6,
+    jCurveDipPct: 0,
+    jCurveDipMonths: 0,
+    cfrBeforePct: 4,
+    cfrAfterPct: 2, // Improved CFR -> negative tax = stability savings!
+    deploysPerYear: 200,
+    mttrHours: 2,
+    downtimeCostPerHour: 5000,
+    throughputRevenueEnabled: true,
+    portfolioRevenueAnnual: 50000000,
+    ideaSuccessRatePct: 30,
+    featureRevenueImpactPct: 5,
+    unlockedFteRatio: 0.1,
+    licenseAnnualPerDev: 480,
+    tokenAnnualPerDev: 1200,
+    infraAnnual: 0,
+    trainingAnnual: 0
+  });
+  assert.equal(cons.effectiveGrossValue, Math.round(1046250 * 0.6));
+  assert.equal(cons.instabilityTax, -40000); // savings
+  assert.equal(cons.throughputRevenueValue, 75000); // 50M * 0.1 * 0.3 * 0.05
+});
+
+test('validateFunnelInputs validates optional DORA fields and rejects invalid ranges', () => {
+  const bad = engine.validateFunnelInputs({
+    seniorCount: 5,
+    midCount: 5,
+    juniorCount: 5,
+    seniorAnnualCost: 180000,
+    midAnnualCost: 140000,
+    juniorAnnualCost: 100000,
+    annualHoursPerFte: 2000,
+    wauPct: 60,
+    recapturePct: 50,
+    riskHaircutPct: 10,
+    seatCostPerUserMo: 39,
+    tokenOveragePerActiveMo: 100,
+    ciToolingPerUserMo: 20,
+    trainingEnablementAnnual: 10000,
+    governanceAnnual: 10000,
+    avoidedJuniorHires: 0,
+    avoidedContractorAnnual: 0,
+    toolConsolidationAnnual: 0,
+    discountRatePct: 10,
+    jCurveDipPct: 95,
+    jCurveDipMonths: 30,
+    cfrAfterPct: 120,
+    realizationFactor: 0.95
+  });
+  assert.equal(bad.valid, false);
+  assert.ok(bad.errors.some((e) => e.field === 'jCurveDipPct'));
+  assert.ok(bad.errors.some((e) => e.field === 'jCurveDipMonths'));
+  assert.ok(bad.errors.some((e) => e.field === 'cfrAfterPct'));
+  assert.ok(bad.errors.some((e) => e.field === 'realizationFactor'));
+});
+
+test('generateClientSowMarkdown follows Section 5.4 template and leaks zero internal cost/margin fields', () => {
+  const sow = engine.calculateSowEstimate({
+    sowName: 'Modern Platform Expansion',
+    baselineEffortPM: 48,
+    teamSize: 8,
+    monthlyLoadedRate: 12500,
+    targetMarginPct: 25,
+    codebaseType: 'modern',
+    pipelineMaturity: 'high',
+    rolloutStage: 'steady_state',
+    codingSpeedup: 3.0,
+    beyondCodingEnabled: true,
+    aiCostPerDevMo: 210,
+    enablementSplitPct: 40
+  });
+
+  const md = engine.generateClientSowMarkdown(sow, {
+    clientName: 'Acme Corp',
+    date: '2026-12-19',
+    kickoffDate: '2027-01-15'
+  });
+
+  assert.match(md, /# AI-Accelerated Delivery Proposal & SOW Summary/);
+  assert.match(md, /Acme Corp/);
+  assert.match(md, /2027-01-15/);
+  assert.match(md, /Human-in-the-Loop Code Ownership/);
+  assert.match(md, /Pull Request Size & Quality Gates/);
+  assert.match(md, /IP & Data Privacy Protection/);
+  assert.match(md, /Milestone-Based Acceptance/);
+  assert.match(md, /Scope & Change Control/);
+  assert.match(md, /Client Sponsor/);
+  // Must NOT leak internal labor cost, floor price, margin %, or uncontrolled overrun
+  assert.equal(/labor cost/i.test(md), false);
+  assert.equal(/floor price|minimum margin/i.test(md), false);
+  assert.equal(/gross margin|profit margin/i.test(md), false);
+  assert.equal(/rushed ai|uncontrolled/i.test(md), false);
+  assert.equal(/rework reserve/i.test(md), false);
+  assert.equal(md.includes(engine.formatCurrency(sow.disciplined.laborCost, 'USD')), false);
+  assert.equal(md.includes(engine.formatCurrency(sow.pricing.minMarginPreservingQuote, 'USD')), false);
+});
+
+test('generateSowBlurb produces 5 lines and respects internal vs client redaction', () => {
+  const sow = engine.calculateSowEstimate({
+    sowName: 'Checkout Modernization',
+    baselineEffortPM: 48,
+    teamSize: 8,
+    monthlyLoadedRate: 12500,
+    codebaseType: 'modern',
+    pipelineMaturity: 'high',
+    rolloutStage: 'steady_state',
+    beyondCodingEnabled: true
+  });
+
+  const internalBlurb = engine.generateSowBlurb(sow, 'internal');
+  assert.equal(internalBlurb.split('\n').length, 5);
+  assert.match(internalBlurb, /Margin:/);
+  assert.match(internalBlurb, /Floor:/);
+
+  const clientBlurb = engine.generateSowBlurb(sow, 'client', { clientName: 'Beta Ltd' });
+  assert.equal(clientBlurb.split('\n').length, 5);
+  assert.match(clientBlurb, /Beta Ltd/);
+  assert.equal(/Margin:|Floor:|AI Spend:/i.test(clientBlurb), false);
 });

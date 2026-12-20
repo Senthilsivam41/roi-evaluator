@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TPM AI Delivery ROI &amp; Process Improvement Hub</title>
+  <title>AI Software Delivery ROI Calculator</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="icon" href="favicon.ico">
@@ -21,116 +21,224 @@
 <body>
   <header class="topbar">
     <div class="topbar-brand">
-      <h1>TPM AI Software Delivery ROI &amp; Process Toolkit</h1>
-      <p>Short-Term SOW Margin Protection · Long-Term +30% Project Delivery · Cost-Effective AI FinOps</p>
+      <h1>AI Software Delivery ROI Calculator</h1>
+      <p>Plain-English guide to pricing AI projects, estimating real savings, and controlling AI tool costs</p>
     </div>
     <nav class="nav-links">
       <a href="index.html" class="active">Hub</a>
-      <a href="tools/sow-roi-estimator.html">Tool 1: SOW Estimator</a>
-      <a href="tools/process-finops-advisor.html">Tool 2: Process &amp; FinOps</a>
-      <a href="tools/value-funnel-estimator.html">Tool 3: Value Funnel (CFO)</a>
-      <a href="docs/SOLUTION_APPROACH.md">TPM Playbook</a>
-      <button type="button" id="btnInstallApp" class="btn-install no-print">Install App</button>
-      <span id="pwaSyncBadge" class="pwa-sync-pill no-print">PWA</span>
+      <a href="tools/roi-advisor-agent.html">Ask Advisor</a>
+      <a href="tools/sow-roi-estimator.html">Pricing</a>
+      <a href="tools/process-finops-advisor.html">Readiness</a>
+      <a href="tools/value-funnel-estimator.html">Executive ROI</a>
+      <a href="tools/playbook.html">Playbook</a>
+      <button type="button" class="btn-glossary no-print" data-open-glossary>Glossary</button>
+      <div class="nav-install-group no-print">
+        <button type="button" id="btnInstallApp" class="btn-install">Install App</button>
+        <span id="pwaSyncBadge" class="pwa-status-dot pwa-dot-muted" role="img" title="Offline Ready" aria-label="Offline Ready"></span>
+        <span id="pwaSyncText" class="sr-only">Offline Ready</span>
+      </div>
     </nav>
   </header>
 
   <main class="container">
-    <div class="grid-cards-4" style="margin-bottom:18px;">
+    <div class="grid-cards-4 mb-14">
       <div class="kpi-box">
-        <div class="kpi-label">Amdahl's Law Ceiling</div>
-        <div class="kpi-value">+30.4%</div>
-        <div class="kpi-sub">3x coding on 35% SDLC share = 0.7667 cycle time</div>
+        <div class="kpi-label">Realistic Project Speedup</div>
+        <div class="kpi-value">+30% more projects</div>
+        <div class="kpi-sub">Coding is only 35% of the job — 3x faster coding ≠ 3x faster delivery</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-label">Disciplined Benchmark ROI</div>
-        <div class="kpi-value" style="color:var(--green);">+300%</div>
-        <div class="kpi-sub">+$300k net value vs. negative ROI without CI/QA</div>
+        <div class="kpi-label">With vs. Without Quality Checks</div>
+        <div class="kpi-value text-pos">+300% ROI</div>
+        <div class="kpi-sub">Pairing AI with automated testing delivers big gains; skipping tests loses money</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-label">AI Budget Split Rule</div>
+        <div class="kpi-label">Smart AI Budget Split</div>
         <div class="kpi-value">60 / 40</div>
-        <div class="kpi-sub">60% code gen tokens · 40% platform safety &amp; QA</div>
+        <div class="kpi-sub">60% on AI coding tools · 40% on automated testing &amp; safety checks</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-label">FinOps Target / Dev</div>
-        <div class="kpi-value">&lt;= $350/mo</div>
-        <div class="kpi-sub">Tiered model routing + 75% soft / 100% hard caps</div>
+        <div class="kpi-label">Monthly AI Cost Target</div>
+        <div class="kpi-value">≤ $350 / dev</div>
+        <div class="kpi-sub">Use smaller AI models for everyday work to prevent runaway bills</div>
       </div>
     </div>
 
-    <div class="grid-cards-2" style="margin-bottom:16px;">
+    <div class="hero-cta-row">
+      <div class="hero-cta-copy">
+        <strong>Start in 60 seconds — works fully offline, no login needed</strong>
+        <span class="muted">Use Guided Q&amp;A for plain-language setup, or jump straight into pricing a project.</span>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="tools/roi-advisor-agent.html">Start Guided Q&amp;A →</a>
+        <a class="btn" href="tools/sow-roi-estimator.html">Jump to Pricing Tool →</a>
+      </div>
+    </div>
+
+    <div class="card mb-14 p-preview">
+      <div class="mini-preview-grid">
+        <div>
+          <label for="hubTeamSize" class="mb-2">Live Preview · Team Size: <strong id="hubTeamSizeLabel">25 devs</strong></label>
+          <input type="range" id="hubTeamSize" min="5" max="200" step="1" value="25">
+          <div class="range-meta"><span>5</span><span>Assumes $150k/dev loaded cost</span><span>200</span></div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Projected Yearly Net Value</div>
+          <div class="mini-stat-val text-pos" id="hubNetSavings">$750,000</div>
+          <div class="field-hint mt-0" id="hubNetNote">Disciplined +30% model (+300% ROI)</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Extra Projects / Year</div>
+          <div class="mini-stat-val" id="hubExtraProjects">+7.5</div>
+          <div class="field-hint mt-0" id="hubCapHint">AI budget cap ≤ $8,750/mo</div>
+        </div>
+        <div class="flex-col-start">
+          <a id="hubDeepDiveLink" class="btn btn-primary" href="tools/value-funnel-estimator.html?devs=25">Fine-tune in Executive ROI →</a>
+          <span class="field-hint mt-0">Add J-curve dip, CFR &amp; risk haircut</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-16">
+      <div class="card-header">
+        <div>
+          <h2>How This Calculation Works (In 60 Seconds)</h2>
+          <span class="muted">The 3 simple rules behind every calculator in this toolkit</span>
+        </div>
+        <button type="button" class="btn no-print" data-open-glossary>Open Plain-English Glossary</button>
+      </div>
+
+      <div class="stacked-bar" aria-label="How software project time is spent">
+        <div class="stacked-seg stacked-seg-coding w-35">35% Writing Code</div>
+        <div class="stacked-seg stacked-seg-noncoding w-65">65% Planning (15%) · Reviews (20%) · Testing (20%) · Launch (10%)</div>
+      </div>
+
+      <div class="explainer-steps">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Typing code is only 35% of building software</div>
+            Even if AI makes writing code 3x faster, the other 65% of the work (planning, code reviews, testing, and launching) still takes time. Overall project delivery speeds up by about 23% — which lets a team ship roughly <strong>+30% more projects per year</strong>, not 3x as many.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Speed without automated checks creates traffic jams and bug rework</div>
+            If developers generate 3x more code without automated testing and size limits, senior engineers get buried in reviews (+91% wait times) and bugs slip through. Funding quality checks alongside AI tools protects the savings.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Months 1–3 have a learning dip — never discount early contracts</div>
+            New teams take 3–6 months to build habits and test guardrails. Early projects often break even or run slightly slower at first, so offering client discounts upfront erodes profit margin.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-cards-2 mb-16">
       <div class="card">
         <div class="card-header">
-          <h2>Tool 1: SOW ROI Estimator</h2>
-          <span class="badge badge-GREEN">Horizon 1</span>
+          <h2>Tool 1: Price a Client Project (SOW)</h2>
+          <span class="badge badge-GREEN">Project Quotes</span>
         </div>
-        <p>Price short-term SOWs without eroding gross margin. Models J-Curve ramp dips (Months 1–3), codebase legacy drag, CI maturity, and 60/40 enablement costs against uncontrolled brute-force coding.</p>
-        <ul class="list-tight" style="margin-bottom:16px;">
-          <li>Instant <strong>GO / GUARDRAILS / CAUTION</strong> pricing verdict</li>
-          <li>Max safe client discount (0% on cold-start SOWs)</li>
-          <li>Copy-ready SOW Assumptions &amp; Markdown brief</li>
+        <p>Set a safe fixed quote accounting for the Months 1–3 learning dip, codebase age, and testing maturity.</p>
+        <ul class="list-tight mb-16">
+          <li><strong>Safe to Proceed / Hold Price</strong> verdict</li>
+          <li>Internal margin vs. client-safe SOW split</li>
+          <li>Shareable link, blurb &amp; 1-page PDF memo</li>
         </ul>
-        <a class="btn btn-primary" href="tools/sow-roi-estimator.html">Open SOW Estimator →</a>
+        <a class="btn btn-primary card-cta-bottom" href="tools/sow-roi-estimator.html">Open Pricing Tool →</a>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Tool 2: Process &amp; FinOps Advisor</h2>
-          <span class="badge badge-AMBER">Horizon 2</span>
+          <h2>Tool 2: Team Readiness &amp; AI Budget</h2>
+          <span class="badge badge-AMBER">6-Month Plan &amp; Spend</span>
         </div>
-        <p>Diagnose downstream bottlenecks across 6 platform pillars and turn coding speed into +30% shipped projects over 6 months while cutting token spend by &gt;70% via tiered routing.</p>
-        <ul class="list-tight" style="margin-bottom:16px;">
-          <li>6-Pillar Platform Readiness &amp; Buy-vs-Build guide</li>
-          <li>Monthly 5-Metric RAG Scorecard &amp; 6-Month Roadmap</li>
-          <li>Tiered Model Routing (60/30/10) &amp; 75%/100% spend caps</li>
+        <p>Spot delivery bottlenecks, plan a 6-month rollout, and cap monthly AI spend with tiered model routing.</p>
+        <ul class="list-tight mb-16">
+          <li>6-area readiness check &amp; Buy-vs-Build guide</li>
+          <li>Monthly Red/Amber/Green health scorecard</li>
+          <li>75% soft alert / 100% hard spend caps</li>
         </ul>
-        <a class="btn btn-primary" href="tools/process-finops-advisor.html">Open Process &amp; FinOps →</a>
+        <a class="btn btn-primary card-cta-bottom" href="tools/process-finops-advisor.html">Open Readiness Tool →</a>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Tool 3: Phase-Weighted Value Funnel</h2>
-          <span class="badge badge-GREEN">CFO Model</span>
+          <h2>Tool 3: Executive &amp; CFO ROI</h2>
+          <span class="badge badge-GREEN">CFO ROI Model</span>
         </div>
-        <p>CFO-grade 4-stage ROI model: SDLC phase-weighted effort funnel, 50% recapture &amp; 3-year ramp haircut, downstream friction tax, role-mix senior review load, and dual-bucket Hard Cash vs. Soft Capacity.</p>
-        <ul class="list-tight" style="margin-bottom:16px;">
-          <li>Product Org (3-Yr NPV, Payback) vs. IT Services (T&amp;M vs. Pod)</li>
-          <li>Anti-double-counted Hard Cash vs. Soft Capacity</li>
-          <li>Break-Even WAU % &amp; 3-Scenario Sensitivity Band</li>
+        <p>Build a board-ready ROI case separating hard cash from freed time, J-curve dip, and instability tax.</p>
+        <ul class="list-tight mb-16">
+          <li>35/65 formula + DORA J-curve &amp; CFR waterfall</li>
+          <li>Conservative mode (R = 0.5–0.8) &amp; revenue toggle</li>
+          <li>Product 3-yr NPV or IT Services outcome pod</li>
         </ul>
-        <a class="btn btn-primary" href="tools/value-funnel-estimator.html">Open Value Funnel (CFO) →</a>
+        <a class="btn btn-primary card-cta-bottom" href="tools/value-funnel-estimator.html">Open Executive ROI →</a>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>TPM Solution Playbook</h2>
-          <span class="badge badge-GREEN">Reference</span>
+          <h2>Full TPM Playbook</h2>
+          <span class="badge badge-GREEN">Reference Guide</span>
         </div>
-        <p>Complete executive framework for TPMs covering Amdahl SDLC compression, beyond-coding AI (PRDs, tests, AI pre-review), AI Champions change management, and risk controls.</p>
-        <ul class="list-tight" style="margin-bottom:16px;">
-          <li>5-Phase 24-Week Roadmap with Go/No-Go exit gates</li>
-          <li>4 Execution Workstreams &amp; role shift playbook</li>
-          <li>6 Platform Capabilities mapped to financial ROI</li>
+        <p>Rollout playbook covering AI beyond coding (specs, tests, pre-reviews), team roles, and risk controls.</p>
+        <ul class="list-tight mb-16">
+          <li>5-phase 24-week plan with Go/No-Go gates</li>
+          <li>4 execution workstreams &amp; AI Champions</li>
+          <li>Platform capabilities mapped to ROI</li>
         </ul>
-        <a class="btn" href="docs/SOLUTION_APPROACH.md">Read SOLUTION_APPROACH.md →</a>
+        <a class="btn card-cta-bottom" href="tools/playbook.html">Read Playbook →</a>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <h3>Five Non-Negotiable TPM Guardrails</h3>
-        <span class="muted">From the 2026 AI Developer ROI Math Brief</span>
+        <h3>Five Golden Rules for AI Delivery ROI</h3>
+        <span class="muted">Plain-English summary of the 2026 ROI Brief</span>
       </div>
       <ol class="list-tight">
-        <li><strong>Never pass J-Curve gains early:</strong> Months 1–3 yield flat or negative net velocity—offer 0% client discount on cold-start SOWs and quote &gt;= the minimum margin-preserving floor.</li>
-        <li><strong>Fund verification alongside seats:</strong> Unchecked 3x coding causes +91% PR review delays and escaped defects; allocate 40% of AI spend to CI gates, AI pre-review, and QA.</li>
-        <li><strong>Attack the 65% non-coding SDLC:</strong> Reaching +30% shipped projects requires AI in PRDs, test scaffolding, legacy comprehension, and release notes.</li>
-        <li><strong>Enforce tiered model routing:</strong> Route 60%–75% of routine work to fast/cheap models ($1–$8/day), reserving frontier models ($40–$100/day) for architecture and complex debugging.</li>
-        <li><strong>Measure shipped outcomes, not code volume:</strong> Drop lines-of-code and commit metrics; track Shipped Projects, Lead Time, PR Wait (&lt;24h), Change Failure Rate (&lt;3%), and Monthly Spend/Dev (&lt;=$350).</li>
+        <li><strong>Do not discount early projects:</strong> Months 1–3 bring a learning dip with flat or slower speed — offer 0% upfront discount on cold-start contracts and protect your target profit margin.</li>
+        <li><strong>Budget for testing alongside AI seats:</strong> Fast coding without automated tests causes +91% code review delays and expensive bug fixes; put 40% of your AI budget toward quality checks.</li>
+        <li><strong>Use AI outside of coding too:</strong> To ship +30% more projects, apply AI to requirements, test writing, legacy code explanations, and release prep (the other 65% of the work).</li>
+        <li><strong>Use small models for routine tasks:</strong> Route 60%–75% of daily coding to fast, low-cost models ($1–$8/day) and save expensive frontier models ($40–$100/day) for complex architecture and hard bugs.</li>
+        <li><strong>Measure shipped work, not lines of code:</strong> Track finished projects, delivery time, code review wait (&lt;24h), bug/failure rate (&lt;3%), and monthly AI spend per developer (≤ $350).</li>
       </ol>
     </div>
   </main>
+  <script src="src/core/roi-engine.js"></script>
+  <script src="src/ui/glossary.js"></script>
   <script src="src/pwa/pwa-client.js"></script>
+  <script>
+    (function () {
+      var E = window.AiRoiEngine;
+      var slider = document.getElementById('hubTeamSize');
+      if (!slider || !E) return;
+
+      function updatePreview() {
+        var teamSize = Math.max(1, Number(slider.value) || 25);
+        var bench = E.calculateBenchmarkComparison({
+          teamSize: teamSize,
+          annualLoadedCostPerDev: 150000,
+          baselineProjectsPerYear: teamSize
+        });
+        var extraProj = Math.round((bench.disciplined.projects - bench.baselineProjectsPerYear) * 10) / 10;
+        var monthlyCap = teamSize * E.AI_SPEND_CAP_USD_PER_DEV_MO;
+        document.getElementById('hubTeamSizeLabel').textContent = teamSize + ' devs';
+        document.getElementById('hubNetSavings').textContent = E.formatCurrency(bench.disciplined.netFinancialValue, 'USD');
+        document.getElementById('hubNetNote').textContent = 'Disciplined +30% model (+' + bench.disciplined.netRoiPct + '% ROI)';
+        document.getElementById('hubExtraProjects').textContent = '+' + extraProj;
+        document.getElementById('hubCapHint').textContent = 'AI budget cap ≤ ' + E.formatCurrency(monthlyCap, 'USD') + '/mo';
+        document.getElementById('hubDeepDiveLink').setAttribute('href', 'tools/value-funnel-estimator.html?devs=' + teamSize);
+      }
+
+      slider.addEventListener('input', updatePreview);
+      updatePreview();
+    }());
+  </script>
 </body>
 </html>
