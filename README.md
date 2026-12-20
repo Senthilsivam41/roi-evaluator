@@ -23,7 +23,7 @@ Grounded in empirical 2026 software delivery economics:
 | Deliverable | Purpose | Audience / Horizon |
 | :--- | :--- | :--- |
 | [index.html](index.html) | Root launchpad with core TPM rules & quick links | All TPMs & Leadership |
-| [docs/SOLUTION_APPROACH.md](docs/SOLUTION_APPROACH.md) | Complete executive playbook: SOW guardrails, 6-month roadmap, 6 platform pillars, FinOps routing | Program & Delivery Leadership |
+| [tools/playbook.html](tools/playbook.html) | **Interactive TPM Playbook:** Sticky TOC, focus filters, live search, 24-week phase stepper, copyable SOW clauses ([source MD](docs/SOLUTION_APPROACH.md)) | Program & Delivery Leadership |
 | [tools/roi-advisor-agent.html](tools/roi-advisor-agent.html) | **Guided Advisor:** Plain-language Q&A intake agent (offline or free BYOK small LLM) | New / Non-Expert Users |
 | [tools/sow-roi-estimator.html](tools/sow-roi-estimator.html) | **Tool 1:** Interactive SOW Estimator, J-Curve & Margin Guardrail Workbench + Markdown/PDF export | Horizon 1 (Short-Term SOWs) |
 | [tools/process-finops-advisor.html](tools/process-finops-advisor.html) | **Tool 2:** 6-Pillar Platform Readiness Diagnostic, RAG Scorecard, Roadmap & Token FinOps Calculator | Horizon 2 (Long-Term Process & Cost) |
@@ -51,11 +51,12 @@ Grounded in empirical 2026 software delivery economics:
 Open **`tools/roi-advisor-agent.html`** (or click **Ask Advisor** in the top bar) if you are new to the ROI formulas:
 
 - **Offline Guided Mode (Default, Zero Key):** Walks you through one plain-language question at a time, explains unfamiliar terms (e.g., *person-month*, *loaded cost*, *J-curve*), flags ambiguous answers, confirms all inputs, and runs the verified calculator.
+- **Automated SOW / PRD & Supporting PDF Upload:** Upload up to 8 files (`.pdf`, `.docx`, `.md`, `.txt`, `.csv`, `.tsv`, `.json`, `.html`, `.rtf`; PDF ≤ 4 MB, DOCX ≤ 3 MB, MD/TXT/HTML/RTF/CSV/TSV/JSON ≤ 1 MB; 12 MB batch total across up to 8 files, 60k-char per-doc parse cap) — or click **Load Sample PRD + Rate Card** — to automatically extract inputs, size PRDs when person-months are omitted, run deterministic ROI math, inspect per-field provenance (`from doc` / `PRD-sized` / `assumed`), copy a Client SOW Markdown summary, or deep-link straight into Tool 1 / Tool 3. Supports searchable text PDFs (image-only scanned PDFs are flagged to re-upload as searchable PDF, DOCX, Markdown, or CSV; text-only extraction, no multimodal binary uploads).
 - **Free BYOK Small LLM Mode:**
   - **Google Gemini (Default):** Get a free API key at [Google AI Studio](https://aistudio.google.com/apikey) (default model: `gemini-2.5-flash-lite`).
   - **OpenRouter / Groq / Local Ollama:** Switch provider in the settings panel for free-tier `:free` OpenRouter models, Groq (`llama-3.1-8b-instant`), or local Ollama (`llama3.2:3b`, start Ollama with `OLLAMA_ORIGINS=*`).
 - **LLM Never Does the Math:** The LLM only extracts structured inputs from natural language, flags unclear responses so it can ask follow-up questions, and summarizes results in plain English. All numbers are validated and computed deterministically by `src/core/roi-engine.js`.
-- **Privacy:** Your API key stays in your browser (`sessionStorage` by default, or `localStorage` only if you check *Remember on this device*) and is sent only to your chosen provider. Free tiers may use prompts to improve models — avoid entering confidential client names.
+- **Privacy:** Your API key stays in your browser (`sessionStorage` by default, or `localStorage` only if you check *Remember on this device*) and is sent only to your chosen provider. Uploaded SOW, PRD, and supporting PDF files are **never stored on a server** — their contents are read locally solely to extract requirements, and derived session state lives only in temporary browser `sessionStorage` (never `localStorage`, no raw file bytes or full text) until you click **Clear Session** / **Start Over**, close the browser session, or clear browser data. Free tiers may use prompts to improve models — avoid entering confidential client names.
 
 ---
 

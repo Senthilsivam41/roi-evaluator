@@ -140,6 +140,7 @@
       var system = typeof p.system === 'string' ? p.system : '';
       var msgs = normalizeMessages(p.messages);
       var jsonMode = p.json !== undefined ? Boolean(p.json) : true;
+      var maxTokens = (typeof p.maxTokens === 'number' && p.maxTokens > 0) ? Math.round(p.maxTokens) : 600;
 
       if (preset.protocol === 'gemini') {
         var geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' +
@@ -154,7 +155,7 @@
           }),
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 600,
+            maxOutputTokens: maxTokens,
             responseMimeType: jsonMode ? 'application/json' : 'text/plain'
           }
         };
@@ -220,7 +221,7 @@
       var oaiBody = {
         model: model,
         temperature: 0.2,
-        max_tokens: 600,
+        max_tokens: maxTokens,
         messages: oaiMessages
       };
 

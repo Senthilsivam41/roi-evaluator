@@ -778,7 +778,7 @@
     return missing;
   }
 
-  function getEffectiveInputs(toolId, slots, engine) {
+  function getEffectiveInputs(toolId, slots, engine, slotSources, slotEvidence) {
     var schema = getSchema(toolId);
     var values = {};
     var sources = {};
@@ -786,14 +786,19 @@
     if (!schema) return { values: values, sources: sources, rows: rows };
 
     var userSlots = slots || {};
+    var srcMap = slotSources || {};
+    var evMap = slotEvidence || {};
     for (var i = 0; i < schema.slots.length; i++) {
       var slot = schema.slots[i];
       var req = isSlotRequired(slot, userSlots);
       var hasUser = userSlots[slot.key] !== undefined;
       if (hasUser) {
+        var src = srcMap[slot.key] || 'user';
         values[slot.key] = userSlots[slot.key];
-        sources[slot.key] = 'user';
-        rows.push({ key: slot.key, label: slot.label, value: userSlots[slot.key], source: 'user', required: req });
+        sources[slot.key] = src;
+        var row = { key: slot.key, label: slot.label, value: userSlots[slot.key], source: src, required: req };
+        if (evMap[slot.key]) row.evidence = evMap[slot.key];
+        rows.push(row);
       } else {
         var defVal = getSlotDefault(slot, userSlots, engine);
         if (defVal !== undefined) {
@@ -1048,6 +1053,9 @@
       toolId: null,
       chooseStep: null,
       slots: {},
+      slotSources: {},
+      slotEvidence: {},
+      docMeta: null,
       pendingSlot: null,
       askCount: {},
       history: [],
@@ -1061,6 +1069,9 @@
         toolId: null,
         chooseStep: null,
         slots: {},
+        slotSources: {},
+        slotEvidence: {},
+        docMeta: null,
         pendingSlot: null,
         askCount: {},
         history: [],
@@ -1079,7 +1090,9 @@
 
     function buildTurn(reply, chips, notice) {
       var missing = state.toolId ? getMissingRequired(state.toolId, state.slots) : [];
-      var effective = state.toolId ? getEffectiveInputs(state.toolId, state.slots, engine) : { values: {}, sources: {}, rows: [] };
+      var effective = state.toolId
+        ? getEffectiveInputs(state.toolId, state.slots, engine, state.slotSources, state.slotEvidence)
+        : { values: {}, sources: {}, rows: [] };
       var turn = {
         reply: reply,
         chips: chips || [],
@@ -1088,6 +1101,9 @@
         inputs: effective,
         missing: missing
       };
+      if (state.docMeta) {
+        turn.docMeta = state.docMeta;
+      }
       if (state.result) {
         turn.result = state.result;
       }
@@ -1127,6 +1143,9 @@
         phase: state.phase,
         toolId: state.toolId,
         slots: clone(state.slots),
+        slotSources: clone(state.slotSources),
+        slotEvidence: clone(state.slotEvidence),
+        docMeta: state.docMeta ? clone(state.docMeta) : null,
         pendingSlot: state.pendingSlot,
         askCount: clone(state.askCount),
         lastQuestion: state.lastQuestion,
@@ -1299,6 +1318,8 @@
             var hadOld = state.slots[k] !== undefined && state.slots[k] !== check.value;
             var oldDisp = hadOld ? formatDisplayValue(slot, state.slots[k]) : null;
             state.slots[k] = check.value;
+            state.slotSources[k] = 'user';
+            delete state.slotEvidence[k];
             if (hadOld) {
               updatedMsgs.push('Updated ' + slot.label + ' from ' + oldDisp + ' to ' + formatDisplayValue(slot, check.value) + '.');
             }
@@ -1456,6 +1477,8 @@
               var vInline = validateSlotValue(state.toolId, inline.slot, pInline.value, state.slots, engine);
               if (vInline.ok) {
                 state.slots[inline.slot.key] = vInline.value;
+                state.slotSources[inline.slot.key] = 'user';
+                delete state.slotEvidence[inline.slot.key];
                 return buildConfirmTurn('Updated ' + inline.slot.label + ' to ' + formatDisplayValue(inline.slot, vInline.value) + '.');
               }
               return askSlot(inline.slot.key, [vInline.reason]);
@@ -1508,6 +1531,8 @@
             if (vDone.ok) {
               var oldVal = state.slots[inlineDone.slot.key];
               state.slots[inlineDone.slot.key] = vDone.value;
+              state.slotSources[inlineDone.slot.key] = 'user';
+              delete state.slotEvidence[inlineDone.slot.key];
               return executeCalculationAndSummarize('Updated ' + inlineDone.slot.label + ' (' + formatDisplayValue(inlineDone.slot, oldVal) + ' -> ' + formatDisplayValue(inlineDone.slot, vDone.value) + ') and recalculated:');
             }
             state.returnToDoneAfterEdit = true;
@@ -1630,6 +1655,8 @@
         var prevExists = state.slots[activeSlot.key] !== undefined && state.slots[activeSlot.key] !== checked.value;
         var prevVal = state.slots[activeSlot.key];
         state.slots[activeSlot.key] = checked.value;
+        state.slotSources[activeSlot.key] = 'user';
+        delete state.slotEvidence[activeSlot.key];
         if (prevExists) {
           prefixMsgs.push('Updated ' + activeSlot.label + ' from ' + formatDisplayValue(activeSlot, prevVal) + ' to ' + formatDisplayValue(activeSlot, checked.value) + '.');
         }
@@ -1678,9 +1705,260 @@
       return nextTurn;
     }
 
+    function setSlotWithSource(key, value, source, evidence) {
+      state.slots[key] = value;
+      state.slotSources[key] = source || 'user';
+      if (evidence) {
+        state.slotEvidence[key] = evidence;
+      } else {
+        delete state.slotEvidence[key];
+      }
+    }
+
+    function buildDocExtractionPrompt(toolId, combinedText) {
+      var schema = getSchema(toolId);
+      var fieldLines = [];
+      if (schema) {
+        for (var i = 0; i < schema.slots.length; i++) {
+          var sl = schema.slots[i];
+          fieldLines.push(sl.key + ' | ' + sl.type + ' | ' + formatOptionRange(sl) + ' | ' + sl.label);
+        }
+      }
+      var system = [
+        'Extract ROI calculator inputs from the uploaded SOW, PRD, and supporting documents. NEVER compute or invent ROI results. Return ONLY JSON:',
+        '{"tool":"sow"|"funnel","sowName":"","clientName":"","kickoffDate":"","values":{},"notes":""}',
+        'Rules:',
+        '- Include a field in "values" ONLY when supported by the documents (exact keys, plain numbers, allowed enum values).',
+        '- If the document is a PRD without explicit person-months, do not fabricate margins or rates — omit uncertain fields.',
+        'TARGET TOOL: ' + toolId,
+        'FIELDS (key | type | allowed/range | meaning):',
+        fieldLines.join('\n')
+      ].join('\n');
+
+      return {
+        system: system,
+        text: String(combinedText || '').slice(0, 24000)
+      };
+    }
+
+    async function ingestDocuments(extractionResult) {
+      var res = extractionResult || {};
+      resetState();
+
+      var toolId = (res.toolId === 'funnel' || res.toolId === 'sow') ? res.toolId : 'sow';
+      state.toolId = toolId;
+
+      var docSignals = res.signals || {};
+      var docSources = res.sources || {};
+      var docEvidence = res.evidence || {};
+      var clientName = res.clientName || null;
+      var kickoffDate = res.kickoffDate || null;
+      var llmNotice = null;
+      var llmNotes = '';
+
+      // Apply deterministic extracted signals first (validated strictly)
+      var sigKeys = Object.keys(docSignals);
+      for (var i = 0; i < sigKeys.length; i++) {
+        var sk = sigKeys[i];
+        var sSlot = findSlot(toolId, sk);
+        if (!sSlot) continue;
+        var sCheck = validateSlotValue(toolId, sSlot, docSignals[sk], state.slots, engine);
+        if (sCheck.ok) {
+          setSlotWithSource(sk, sCheck.value, docSources[sk] || 'doc', docEvidence[sk]);
+        }
+      }
+
+      // Optional text-only LLM structured extraction pass (skipped if no selectable text)
+      var hasSelectableText = Array.isArray(res.files) && res.files.length > 0
+        ? res.files.some(function (f) { return !f.isScannedOrEmpty && (f.textLength || 0) >= 10; })
+        : Boolean(res.combinedText && String(res.combinedText).trim());
+
+      if (llm && typeof llm.complete === 'function' && hasSelectableText) {
+        try {
+          var prompt = buildDocExtractionPrompt(toolId, res.combinedText || '');
+          var raw = await llm.complete({
+            system: prompt.system,
+            messages: [{ role: 'user', text: prompt.text }],
+            json: true,
+            maxTokens: 900
+          });
+          var parsed = parseLlmJson(raw);
+          if (parsed) {
+            if (parsed.sowName && typeof parsed.sowName === 'string' && parsed.sowName.trim() && findSlot(toolId, 'sowName')) {
+              setSlotWithSource('sowName', parsed.sowName.trim(), 'doc', 'Extracted by LLM from uploaded documents');
+            }
+            if (parsed.clientName && typeof parsed.clientName === 'string' && parsed.clientName.trim()) {
+              clientName = parsed.clientName.trim();
+            }
+            if (parsed.kickoffDate && typeof parsed.kickoffDate === 'string' && parsed.kickoffDate.trim()) {
+              kickoffDate = parsed.kickoffDate.trim();
+            }
+            if (parsed.notes && typeof parsed.notes === 'string') {
+              llmNotes = parsed.notes.trim();
+            }
+            if (parsed.values && typeof parsed.values === 'object' && !Array.isArray(parsed.values)) {
+              var lKeys = Object.keys(parsed.values);
+              for (var lk = 0; lk < lKeys.length; lk++) {
+                var key = lKeys[lk];
+                var lSlot = findSlot(toolId, key);
+                if (!lSlot) continue;
+                var val = parsed.values[key];
+                if (val === undefined || val === null || val === '') continue;
+                if ((lSlot.type === 'number' || lSlot.type === 'integer') && typeof val === 'string') {
+                  val = normalizeNumber(val);
+                } else if (lSlot.type === 'boolean' && typeof val === 'string') {
+                  var bp = parseAnswerForSlot(lSlot, val);
+                  if (bp.ok) val = bp.value;
+                }
+                var lCheck = validateSlotValue(toolId, lSlot, val, state.slots, engine);
+                if (lCheck.ok) {
+                  setSlotWithSource(key, lCheck.value, 'doc', 'Extracted by LLM from uploaded documents');
+                }
+              }
+            }
+          } else {
+            llmNotice = 'LLM returned invalid JSON for document extraction — used deterministic parser.';
+          }
+        } catch (err) {
+          llmNotice = mapLlmErrorNotice(err);
+        }
+      }
+
+      // Fill any remaining missing required inputs with conservative toolkit defaults
+      var cur = state.slots.currency || 'USD';
+      var fx = (engine && engine.CURRENCY_CONFIG && engine.CURRENCY_CONFIG[cur])
+        ? engine.CURRENCY_CONFIG[cur].fxPerUsd
+        : 1;
+
+      var fallbackDefaults = toolId === 'sow'
+        ? {
+            currency: 'USD',
+            baselineEffortPM: 24,
+            teamSize: 6,
+            monthlyLoadedRate: Math.round(12500 * fx),
+            codebaseType: 'modern',
+            pipelineMaturity: 'medium',
+            rolloutStage: 'ramping'
+          }
+        : {
+            commercialMode: 'product',
+            currency: 'USD',
+            seniorCount: 5,
+            midCount: 8,
+            juniorCount: 5,
+            seniorAnnualCost: Math.round(190000 * fx),
+            midAnnualCost: Math.round(150000 * fx),
+            juniorAnnualCost: Math.round(110000 * fx),
+            wauPct: 60,
+            deliveryMaturity: 'moderate',
+            billableHourlyRate: Math.round(150 * fx),
+            avoidedJuniorHires: 0,
+            avoidedContractorAnnual: 0,
+            toolConsolidationAnnual: 0
+          };
+
+      var fKeys = Object.keys(fallbackDefaults);
+      for (var fk = 0; fk < fKeys.length; fk++) {
+        var fKey = fKeys[fk];
+        if (state.slots[fKey] === undefined) {
+          // Leave fallback as 'default' source without overwriting slotEvidence
+          state.slots[fKey] = fallbackDefaults[fKey];
+          state.slotSources[fKey] = 'default';
+        }
+      }
+
+      // Ensure Funnel headcount >= 1
+      if (toolId === 'funnel' && (state.slots.seniorCount + state.slots.midCount + state.slots.juniorCount) < 1) {
+        state.slots.seniorCount = 5;
+        state.slots.midCount = 8;
+        state.slots.juniorCount = 5;
+        state.slotSources.seniorCount = 'default';
+        state.slotSources.midCount = 'default';
+        state.slotSources.juniorCount = 'default';
+      }
+
+      var eff = getEffectiveInputs(toolId, state.slots, engine, state.slotSources, state.slotEvidence);
+      var extractedCount = 0;
+      var derivedCount = 0;
+      var assumedCount = 0;
+      for (var ri = 0; ri < eff.rows.length; ri++) {
+        var rs = eff.rows[ri].source;
+        if (rs === 'doc') extractedCount += 1;
+        else if (rs === 'derived') derivedCount += 1;
+        else if (rs === 'default') assumedCount += 1;
+      }
+
+      var fileNames = Array.isArray(res.files) ? res.files.map(function (f) { return f.fileName; }) : [];
+      state.docMeta = {
+        files: fileNames,
+        docType: res.docType || toolId,
+        clientName: clientName,
+        kickoffDate: kickoffDate,
+        extractedCount: extractedCount,
+        derivedCount: derivedCount,
+        assumedCount: assumedCount,
+        evidenceByKey: clone(state.slotEvidence)
+      };
+
+      var prefix = 'Analyzed ' + (fileNames.length || 1) + ' document(s) (' +
+        extractedCount + ' extracted, ' + derivedCount + ' derived/sized, ' + assumedCount + ' conservative defaults)' +
+        (res.prdSizing ? ' — ' + res.prdSizing.evidence + '.' : '.') +
+        (llmNotes ? ' ' + llmNotes : '');
+
+      var turn = await executeCalculationAndSummarize(prefix);
+      var warnings = Array.isArray(res.warnings) ? res.warnings.filter(Boolean) : [];
+      var combinedNotice = [llmNotice].concat(warnings).filter(Boolean).join(' ');
+      if (combinedNotice) {
+        turn.notice = combinedNotice;
+      }
+      return turn;
+    }
+
+    function restoreSession(snap) {
+      if (!snap || (snap.toolId !== 'sow' && snap.toolId !== 'funnel')) {
+        return null;
+      }
+      resetState();
+      state.phase = snap.phase || 'done';
+      state.toolId = snap.toolId;
+      state.slots = clone(snap.slots || {});
+      state.slotSources = clone(snap.slotSources || {});
+      state.slotEvidence = clone(snap.slotEvidence || {});
+      state.docMeta = snap.docMeta ? clone(snap.docMeta) : null;
+      state.result = snap.result ? clone(snap.result) : null;
+      state.lastQuestion = snap.reply || '';
+
+      var effective = getEffectiveInputs(state.toolId, state.slots, engine, state.slotSources, state.slotEvidence);
+      var missing = getMissingRequired(state.toolId, state.slots);
+      var chips = Array.isArray(snap.chips) && snap.chips.length > 0
+        ? clone(snap.chips)
+        : [
+            { label: 'What-if: change an input', value: '__change__' },
+            { label: 'Copy brief', value: '__copy__' },
+            { label: 'Start over', value: '__reset__' }
+          ];
+      var turn = {
+        reply: state.lastQuestion || 'Restored your temporary browser session estimate.',
+        chips: chips,
+        phase: state.phase,
+        toolId: state.toolId,
+        inputs: effective,
+        missing: missing
+      };
+      if (state.docMeta) {
+        turn.docMeta = state.docMeta;
+      }
+      if (state.result) {
+        turn.result = state.result;
+      }
+      return turn;
+    }
+
     return {
       start: start,
       handleUserMessage: handleUserMessage,
+      ingestDocuments: ingestDocuments,
+      restoreSession: restoreSession,
       setLlm: setLlm,
       reset: start,
       getState: getState

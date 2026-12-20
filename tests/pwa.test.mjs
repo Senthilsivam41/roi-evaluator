@@ -97,7 +97,7 @@ test('browserconfig.xml references 48, 150, 256 icons and #0f172a tile color', (
 });
 
 test('HTML pages include PWA metas, install button, pwa-client.js, and valid scripts/links', () => {
-  const htmlFiles = ['index.html', 'tools/roi-advisor-agent.html', 'tools/sow-roi-estimator.html', 'tools/process-finops-advisor.html', 'tools/value-funnel-estimator.html'];
+  const htmlFiles = ['index.html', 'tools/roi-advisor-agent.html', 'tools/sow-roi-estimator.html', 'tools/process-finops-advisor.html', 'tools/value-funnel-estimator.html', 'tools/playbook.html'];
   for (const rel of htmlFiles) {
     const fullPath = path.join(ROOT, rel);
     const html = fs.readFileSync(fullPath, 'utf8');
@@ -135,16 +135,19 @@ test('HTML pages include PWA metas, install button, pwa-client.js, and valid scr
   new vm.Script(swCode, { filename: 'sw.js' });
   assert.match(swCode, /\/tools\/roi-advisor-agent\.html/);
   assert.match(swCode, /\/src\/agent\/llm-client\.js/);
+  assert.match(swCode, /\/src\/agent\/doc-extractor\.js/);
   assert.match(swCode, /\/src\/agent\/advisor-agent\.js/);
   assert.match(swCode, /\/src\/ui\/glossary\.js/);
   assert.match(swCode, /\/src\/ui\/print-memo\.js/);
+  assert.match(swCode, /\/tools\/playbook\.html/);
   new vm.Script(fs.readFileSync(path.join(ROOT, 'src/pwa/pwa-client.js'), 'utf8'), { filename: 'src/pwa/pwa-client.js' });
+  new vm.Script(fs.readFileSync(path.join(ROOT, 'src/agent/doc-extractor.js'), 'utf8'), { filename: 'src/agent/doc-extractor.js' });
   new vm.Script(fs.readFileSync(path.join(ROOT, 'src/ui/glossary.js'), 'utf8'), { filename: 'src/ui/glossary.js' });
   new vm.Script(fs.readFileSync(path.join(ROOT, 'src/ui/print-memo.js'), 'utf8'), { filename: 'src/ui/print-memo.js' });
 });
 
 test('all HTML pages use decluttered nav labels and Unicode ≤ symbol', () => {
-  const htmlFiles = ['index.html', 'tools/roi-advisor-agent.html', 'tools/sow-roi-estimator.html', 'tools/process-finops-advisor.html', 'tools/value-funnel-estimator.html'];
+  const htmlFiles = ['index.html', 'tools/roi-advisor-agent.html', 'tools/sow-roi-estimator.html', 'tools/process-finops-advisor.html', 'tools/value-funnel-estimator.html', 'tools/playbook.html'];
   for (const rel of htmlFiles) {
     const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.match(html, />Pricing<\/a>/, `${rel} missing short Pricing nav label`);
@@ -160,6 +163,22 @@ test('all HTML pages use decluttered nav labels and Unicode ≤ symbol', () => {
   const sowHtml = fs.readFileSync(path.join(ROOT, 'tools/sow-roi-estimator.html'), 'utf8');
   assert.match(sowHtml, /el\('decisionBanner'\)\.className = 'banner banner-red internal-only';/);
   assert.match(sowHtml, /banner\.className = 'banner internal-only '/);
+
+  const advisorHtml = fs.readFileSync(path.join(ROOT, 'tools/roi-advisor-agent.html'), 'utf8');
+  assert.match(advisorHtml, /id="docPrivacyNote"/);
+  assert.match(advisorHtml, /id="docSizeLimits"/);
+  assert.match(advisorHtml, /PDF ≤ 4 MB/);
+  assert.match(advisorHtml, /DOCX ≤ 3 MB/);
+  assert.match(advisorHtml, /≤ 12 MB batch/);
+  assert.match(advisorHtml, /id="btnClearDocSession"/);
+  assert.match(advisorHtml, /sessionStorage\.setItem\(DOC_SESSION_STORAGE_NAME/);
+  assert.match(advisorHtml, /sessionStorage\.removeItem\(DOC_SESSION_STORAGE_NAME/);
+  assert.equal(/localStorage\.setItem\(DOC_SESSION_STORAGE_NAME/.test(advisorHtml), false);
+  assert.equal(/style="/.test(advisorHtml), false, 'roi-advisor-agent.html should not use static inline styles');
+  for (const rel of ['tools/roi-advisor-agent.html', 'src/agent/llm-client.js', 'src/agent/doc-extractor.js', 'src/agent/advisor-agent.js']) {
+    const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.equal(/inlineData|inlineBase64|multimodal/i.test(content), false, `${rel} should not contain multimodal references`);
+  }
 });
 
 test('all HTML pages and styles satisfy must-fix accessibility checks', () => {
@@ -176,7 +195,8 @@ test('all HTML pages and styles satisfy must-fix accessibility checks', () => {
     'tools/roi-advisor-agent.html',
     'tools/sow-roi-estimator.html',
     'tools/process-finops-advisor.html',
-    'tools/value-funnel-estimator.html'
+    'tools/value-funnel-estimator.html',
+    'tools/playbook.html'
   ];
   for (const rel of htmlFiles) {
     const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -193,7 +213,7 @@ test('all HTML pages and styles satisfy must-fix accessibility checks', () => {
     }
   }
 
-  for (const rel of ['tools/value-funnel-estimator.html', 'tools/process-finops-advisor.html']) {
+  for (const rel of ['tools/value-funnel-estimator.html', 'tools/process-finops-advisor.html', 'tools/playbook.html']) {
     const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.match(html, /role="tablist"/, `${rel} missing role="tablist"`);
     assert.match(html, /role="tab"[^>]*aria-selected="true"/, `${rel} missing active tab aria-selected`);
@@ -217,6 +237,24 @@ test('styles.css enforces tokens, >=12px font size, radius scale, reduced motion
   assert.deepEqual(afterRoot.match(/#[0-9a-fA-F]{3,6}\b/g) || [], [], 'Found raw hex color outside :root/@media print');
   assert.deepEqual(noPrint.match(/font-size:\s*(?:[0-9]|1[01])(?:\.\d+)?px/g) || [], [], 'Found font-size below 12px');
   assert.deepEqual(noPrint.match(/border-radius:\s*\d+px/g) || [], [], 'Found hardcoded border-radius px outside token vars');
+});
+
+test('playbook.html provides interactive navigation and all pages link to it', () => {
+  const playbook = fs.readFileSync(path.join(ROOT, 'tools/playbook.html'), 'utf8');
+  for (let i = 1; i <= 7; i += 1) {
+    assert.match(playbook, new RegExp(`id="sec-${i}"`), `Missing playbook section #sec-${i}`);
+  }
+  assert.match(playbook, /id="playbookSearch"/);
+  assert.match(playbook, /id="btnCopyClauses"/);
+  assert.equal((playbook.match(/data-phase="/g) || []).length, 5);
+  assert.equal(/style="/.test(playbook), false, 'playbook.html should not use static inline styles');
+
+  const hub = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(hub, /href="tools\/playbook\.html"/);
+  for (const rel of ['tools/roi-advisor-agent.html', 'tools/sow-roi-estimator.html', 'tools/process-finops-advisor.html', 'tools/value-funnel-estimator.html', 'tools/playbook.html']) {
+    const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.match(html, /href="playbook\.html"[^>]*>Playbook<\/a>/, `${rel} Playbook nav link should target playbook.html`);
+  }
 });
 
 test('git-app-update script prints valid SHA-256 hash for local folder', () => {

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'roi-toolkit-snapshot-';
-const DEFAULT_CACHE = 'roi-toolkit-snapshot-v6';
+const DEFAULT_CACHE = 'roi-toolkit-snapshot-v12';
 let activeCacheName = null;
 
 const PRECACHE_URLS = [
@@ -14,8 +14,10 @@ const PRECACHE_URLS = [
   '/tools/sow-roi-estimator.html',
   '/tools/process-finops-advisor.html',
   '/tools/value-funnel-estimator.html',
+  '/tools/playbook.html',
   '/src/core/roi-engine.js',
   '/src/agent/llm-client.js',
+  '/src/agent/doc-extractor.js',
   '/src/agent/advisor-agent.js',
   '/src/pwa/pwa-client.js',
   '/src/ui/glossary.js',
@@ -136,6 +138,17 @@ self.addEventListener('fetch', (event) => {
         return cachedPage;
       }
     } else {
+      if (cacheName === DEFAULT_CACHE && /\.(?:js|css|html|md|json)$/i.test(url.pathname)) {
+        try {
+          const freshAsset = await fetch(request, { cache: 'no-cache' });
+          if (freshAsset && freshAsset.ok && freshAsset.type === 'basic') {
+            cache.put(url.pathname, freshAsset.clone());
+            return freshAsset;
+          }
+        } catch (_assetErr) {
+          // Offline — fall through to cache
+        }
+      }
       const cachedAsset = await cache.match(url.pathname, { ignoreSearch: true });
       if (cachedAsset) return cachedAsset;
     }

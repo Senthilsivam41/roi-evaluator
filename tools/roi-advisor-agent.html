@@ -30,7 +30,7 @@
       <a href="sow-roi-estimator.html">Pricing</a>
       <a href="process-finops-advisor.html">Readiness</a>
       <a href="value-funnel-estimator.html">Executive ROI</a>
-      <a href="../docs/SOLUTION_APPROACH.md">Playbook</a>
+      <a href="playbook.html">Playbook</a>
       <button type="button" class="btn-glossary no-print" data-open-glossary>Glossary</button>
       <div class="nav-install-group no-print">
         <button type="button" id="btnInstallApp" class="btn-install">Install App</button>
@@ -42,25 +42,76 @@
 
   <main class="container">
     <div class="grid-2">
-      <!-- Left Column: Chat -->
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <h2>Advisor Conversation</h2>
-            <span class="muted" id="modeStatusText">Mode: Guided (offline, no key)</span>
+      <!-- Left Column: Document Upload + Chat -->
+      <div class="advisor-col-stack">
+        <section class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2>Auto-Estimate from SOW / PRD &amp; Supporting Docs</h2>
+              <span class="muted">Up to 8 files (≤ 12 MB batch) · Per-file size caps control processing speed &amp; AI cost</span>
+            </div>
+            <button type="button" id="btnLoadSampleDocs">Load Sample PRD + Rate Card</button>
           </div>
-          <button type="button" id="btnResetChat">Start Over</button>
-        </div>
 
-        <div id="advisorNotice" class="notice hidden"></div>
-        <div id="chatLog" class="chat-log" aria-live="polite"></div>
-        <div id="chipRow" class="chip-row"></div>
+          <div id="docDropzone" class="doc-dropzone" role="region" aria-label="Document upload dropzone">
+            <input type="file" id="docFileInput" class="sr-only" multiple accept=".pdf,.docx,.md,.markdown,.txt,.csv,.tsv,.json,.html,.htm,.rtf">
+            <p class="doc-dropzone-title">Drop SOW, PRD, rate card, or supporting PDFs here</p>
+            <p class="muted mb-12">Text-only local reading — never uploaded or stored on our servers (use searchable text PDFs, DOCX, MD, TXT, or CSV).</p>
+            <div id="docSizeLimits" class="doc-limits-row" aria-label="Maximum file size limits by format">
+              <span class="doc-limit-pill">PDF ≤ 4 MB</span>
+              <span class="doc-limit-pill">DOCX ≤ 3 MB</span>
+              <span class="doc-limit-pill">MD / TXT / HTML / RTF ≤ 1 MB</span>
+              <span class="doc-limit-pill">CSV / TSV / JSON ≤ 1 MB</span>
+            </div>
+            <button type="button" id="btnChooseDocs">Choose SOW / PRD &amp; Supporting PDFs</button>
+          </div>
 
-        <form id="chatForm" class="chat-compose">
-          <input type="text" id="chatInput" placeholder="Type your answer or ask e.g. 'what is a person-month?'..." autocomplete="off">
-          <button type="submit" id="btnSend" class="btn-primary">Send</button>
-        </form>
-      </section>
+          <div id="docPrivacyNote" class="doc-privacy-note" role="note">
+            <strong>Privacy &amp; Zero File Storage:</strong> We do <strong>not</strong> store your SOW, PRD, or PDF files — they are read locally in your browser solely to understand requirements and derive ROI inputs. Derived session data stays only in your temporary browser session cache and is removed automatically when you click <strong>Clear Session</strong>, close the browser session, or clear browser data, so sensitive information never persists. <span class="muted">(In Guided offline mode, zero text leaves your device; if Free LLM BYOK is enabled, extracted text goes only to your selected AI provider.)</span>
+          </div>
+
+          <ul id="docFileList" class="doc-file-list" aria-live="polite"></ul>
+
+          <div id="docUploadNotice" class="validation-box hidden mt-6" role="alert"></div>
+
+          <div class="form-row align-center mt-6">
+            <div class="form-group">
+              <label for="docTargetTool">Target Model</label>
+              <select id="docTargetTool">
+                <option value="auto" selected>Auto-Detect (SOW/PRD vs. CFO)</option>
+                <option value="sow">Tool 1: Project Pricing (SOW / PRD)</option>
+                <option value="funnel">Tool 3: Executive &amp; CFO ROI</option>
+              </select>
+            </div>
+            <div>
+              <div class="btn-row">
+                <button type="button" id="btnAnalyzeDocs" class="btn-primary" disabled>Analyze Docs &amp; Derive ROI</button>
+                <button type="button" id="btnClearDocSession" disabled>Clear Session</button>
+              </div>
+              <div id="docUploadStatus" class="muted mt-6" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Advisor Conversation</h2>
+              <span class="muted" id="modeStatusText">Mode: Guided (offline, no key)</span>
+            </div>
+            <button type="button" id="btnResetChat">Start Over</button>
+          </div>
+
+          <div id="advisorNotice" class="notice hidden" role="alert"></div>
+          <div id="chatLog" class="chat-log" aria-live="polite"></div>
+          <div id="chipRow" class="chip-row"></div>
+
+          <form id="chatForm" class="chat-compose">
+            <input type="text" id="chatInput" placeholder="Type your answer or ask e.g. 'what is a person-month?'..." autocomplete="off">
+            <button type="submit" id="btnSend" class="btn-primary">Send</button>
+          </form>
+        </section>
+      </div>
 
       <!-- Right Column: Settings, Collected Inputs, Result -->
       <section>
@@ -154,7 +205,9 @@
             <h3>Calculated Result</h3>
             <div class="btn-row no-print">
               <button type="button" id="btnCopyBrief" class="btn-primary">Copy Brief (MD)</button>
+              <button type="button" id="btnCopyClientSow" class="hidden">Copy Client SOW (MD)</button>
               <button type="button" id="btnDownloadBrief">Download .md</button>
+              <a id="btnOpenInTool" class="btn hidden" href="sow-roi-estimator.html">Open in Calculator →</a>
               <span id="copyToast" class="toast hidden" role="status" aria-live="polite">Copied!</span>
             </div>
           </div>
@@ -168,6 +221,7 @@
 
   <script src="../src/core/roi-engine.js"></script>
   <script src="../src/agent/llm-client.js"></script>
+  <script src="../src/agent/doc-extractor.js"></script>
   <script src="../src/agent/advisor-agent.js"></script>
   <script>
     (function () {
@@ -175,14 +229,19 @@
 
       var engine = window.AiRoiEngine;
       var llmMod = window.AiRoiLlmClient;
+      var docMod = window.AiRoiDocExtractor;
       var advisorMod = window.AiRoiAdvisor;
 
       var KEY_STORAGE_NAME = 'roi_advisor_byok_key';
       var SETTINGS_STORAGE_NAME = 'roi_advisor_byok_settings';
+      var DOC_SESSION_STORAGE_NAME = 'roi_advisor_doc_session';
 
       var agent = advisorMod.createAgent({ engine: engine, llm: null });
       var busy = false;
       var lastMarkdown = '';
+      var lastClientSowMarkdown = '';
+      var stagedFiles = [];
+      var hasActiveDocSession = false;
 
       var chatLogEl = document.getElementById('chatLog');
       var chipRowEl = document.getElementById('chipRow');
@@ -214,8 +273,221 @@
       var resultLinesEl = document.getElementById('resultLines');
       var resultMarkdownEl = document.getElementById('resultMarkdown');
       var btnCopyBriefEl = document.getElementById('btnCopyBrief');
+      var btnCopyClientSowEl = document.getElementById('btnCopyClientSow');
       var btnDownloadBriefEl = document.getElementById('btnDownloadBrief');
+      var btnOpenInToolEl = document.getElementById('btnOpenInTool');
       var copyToastEl = document.getElementById('copyToast');
+
+      var docDropzoneEl = document.getElementById('docDropzone');
+      var docFileInputEl = document.getElementById('docFileInput');
+      var btnChooseDocsEl = document.getElementById('btnChooseDocs');
+      var btnLoadSampleDocsEl = document.getElementById('btnLoadSampleDocs');
+      var docFileListEl = document.getElementById('docFileList');
+      var docUploadNoticeEl = document.getElementById('docUploadNotice');
+      var docTargetToolEl = document.getElementById('docTargetTool');
+      var btnAnalyzeDocsEl = document.getElementById('btnAnalyzeDocs');
+      var btnClearDocSessionEl = document.getElementById('btnClearDocSession');
+      var docUploadStatusEl = document.getElementById('docUploadStatus');
+
+      function syncDocActionButtons() {
+        btnAnalyzeDocsEl.disabled = busy || stagedFiles.length === 0;
+        btnClearDocSessionEl.disabled = busy || (stagedFiles.length === 0 && !hasActiveDocSession);
+      }
+
+      function saveDocSessionSnapshot(turn, fileNames) {
+        try {
+          var st = agent.getState();
+          var snapshot = {
+            fileNames: Array.isArray(fileNames) ? fileNames : [],
+            reply: turn.reply || '',
+            chips: turn.chips || [],
+            state: st
+          };
+          sessionStorage.setItem(DOC_SESSION_STORAGE_NAME, JSON.stringify(snapshot));
+          hasActiveDocSession = true;
+          syncDocActionButtons();
+        } catch (_e) {
+          // Ignore sessionStorage restrictions
+        }
+      }
+
+      function restoreDocSessionSnapshot() {
+        try {
+          var raw = sessionStorage.getItem(DOC_SESSION_STORAGE_NAME);
+          if (!raw) return;
+          var snap = JSON.parse(raw);
+          if (!snap || !snap.state) return;
+          var restored = agent.restoreSession({
+            phase: snap.state.phase,
+            toolId: snap.state.toolId,
+            slots: snap.state.slots,
+            slotSources: snap.state.slotSources,
+            slotEvidence: snap.state.slotEvidence,
+            docMeta: snap.state.docMeta,
+            result: snap.state.result,
+            reply: snap.reply,
+            chips: snap.chips
+          });
+          if (!restored) return;
+          var names = Array.isArray(snap.fileNames) ? snap.fileNames : [];
+          hasActiveDocSession = true;
+          appendMessage('user', 'Restored browser session documents: ' + (names.length ? names.join(', ') : 'uploaded docs'));
+          appendMessage('bot', restored.reply);
+          renderChips(restored.chips);
+          renderCollectedInputs(restored);
+          renderResult(restored);
+          docUploadStatusEl.textContent = 'Active browser session restored (' + names.length + ' doc(s)) — cleared when browser session ends or via Clear Session.';
+          syncDocActionButtons();
+        } catch (_e) {
+          // Ignore malformed/restricted sessionStorage
+        }
+      }
+
+      function clearDocSession(announce) {
+        stagedFiles = [];
+        docFileInputEl.value = '';
+        hasActiveDocSession = false;
+        try {
+          sessionStorage.removeItem(DOC_SESSION_STORAGE_NAME);
+        } catch (_e) {
+          // Ignore storage restrictions
+        }
+        showDocNotice('');
+        renderStagedFiles();
+        startConversation();
+        if (announce) {
+          docUploadStatusEl.textContent = 'Browser session cleared — uploaded document data removed.';
+        }
+      }
+
+      function showToast(label) {
+        copyToastEl.textContent = label || 'Copied!';
+        copyToastEl.classList.remove('hidden');
+        setTimeout(function () { copyToastEl.classList.add('hidden'); }, 1800);
+      }
+
+      function showDocNotice(text) {
+        if (!text) {
+          docUploadNoticeEl.textContent = '';
+          docUploadNoticeEl.classList.add('hidden');
+          return;
+        }
+        docUploadNoticeEl.textContent = text;
+        docUploadNoticeEl.classList.remove('hidden');
+      }
+
+      function formatBytes(bytes) {
+        if (docMod && typeof docMod.formatBytesLabel === 'function') {
+          return docMod.formatBytesLabel(bytes);
+        }
+        if (!Number.isFinite(bytes) || bytes < 1024) return (bytes || 0) + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        var mb = bytes / (1024 * 1024);
+        return (Math.abs(mb - Math.round(mb)) < 1e-6 ? String(Math.round(mb)) : mb.toFixed(2)) + ' MB';
+      }
+
+      function renderStagedFiles() {
+        docFileListEl.textContent = '';
+        var totalStagedBytes = 0;
+        for (var i = 0; i < stagedFiles.length; i++) {
+          totalStagedBytes += Number(stagedFiles[i].size || 0);
+          (function (idx, item) {
+            var li = document.createElement('li');
+            li.className = 'doc-file-chip';
+
+            var meta = document.createElement('div');
+            meta.className = 'doc-file-meta';
+
+            var nameSpan = document.createElement('strong');
+            nameSpan.textContent = item.name;
+            meta.appendChild(nameSpan);
+
+            var sizeSpan = document.createElement('span');
+            sizeSpan.className = 'muted';
+            var capBytes = docMod && typeof docMod.getMaxBytesForFile === 'function'
+              ? docMod.getMaxBytesForFile(item.name)
+              : 0;
+            sizeSpan.textContent = formatBytes(item.size) + (capBytes ? ' / ' + formatBytes(capBytes) + ' max' : '');
+            meta.appendChild(sizeSpan);
+
+            if (item.isSample) {
+              var sampleBadge = document.createElement('span');
+              sampleBadge.className = 'source-badge source-badge-derived';
+              sampleBadge.textContent = 'sample';
+              meta.appendChild(sampleBadge);
+            }
+
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.textContent = 'Remove';
+            removeBtn.setAttribute('aria-label', 'Remove ' + item.name);
+            removeBtn.disabled = busy;
+            removeBtn.addEventListener('click', function () {
+              stagedFiles.splice(idx, 1);
+              showDocNotice('');
+              renderStagedFiles();
+            });
+
+            li.appendChild(meta);
+            li.appendChild(removeBtn);
+            docFileListEl.appendChild(li);
+          }(i, stagedFiles[i]));
+        }
+        syncDocActionButtons();
+        if (stagedFiles.length === 0) {
+          if (!hasActiveDocSession) docUploadStatusEl.textContent = '';
+        } else {
+          docUploadStatusEl.textContent = stagedFiles.length + ' file(s) ready (' + formatBytes(totalStagedBytes) + ' / ' + formatBytes(docMod.MAX_TOTAL_BYTES) + ' batch max)';
+        }
+      }
+
+      function addStagedItems(items) {
+        if (!items || !items.length) return;
+        var candidate = stagedFiles.concat(items);
+        var check = docMod.validateFileBatch(candidate);
+        if (!check.ok) {
+          showDocNotice(check.error || 'Invalid file selection.');
+          return;
+        }
+        showDocNotice('');
+        stagedFiles = candidate;
+        renderStagedFiles();
+      }
+
+      function buildCalculatorHref(turn) {
+        if (!turn || !turn.inputs || !turn.inputs.values) return '';
+        var vals = turn.inputs.values;
+        var meta = turn.docMeta || {};
+        if (turn.toolId === 'sow') {
+          var q = new URLSearchParams();
+          var sowFields = [
+            'sowName', 'currency', 'baselineEffortPM', 'teamSize',
+            'monthlyLoadedRate', 'codebaseType', 'pipelineMaturity',
+            'rolloutStage', 'targetMarginPct', 'riskContingencyPct',
+            'aiCostPerDevMo', 'enablementSplitPct'
+          ];
+          for (var i = 0; i < sowFields.length; i++) {
+            var k = sowFields[i];
+            if (vals[k] !== undefined && vals[k] !== null && vals[k] !== '') {
+              q.set(k, String(vals[k]));
+            }
+          }
+          if (vals.beyondCodingEnabled !== undefined) {
+            q.set('beyondCodingEnabled', vals.beyondCodingEnabled ? '1' : '0');
+          }
+          if (meta.clientName) q.set('clientName', meta.clientName);
+          if (meta.kickoffDate) q.set('kickoffDate', meta.kickoffDate);
+          q.set('view', 'internal');
+          return 'sow-roi-estimator.html?' + q.toString();
+        }
+        if (turn.toolId === 'funnel') {
+          var totalDevs = (Number(vals.seniorCount) || 0) + (Number(vals.midCount) || 0) + (Number(vals.juniorCount) || 0);
+          var fq = new URLSearchParams();
+          if (totalDevs >= 1) fq.set('devs', String(Math.round(totalDevs)));
+          return 'value-funnel-estimator.html?' + fq.toString();
+        }
+        return '';
+      }
 
       function showNotice(text) {
         if (!text) {
@@ -288,12 +560,30 @@
           }
 
           var tdStatus = document.createElement('td');
-          if (r.source === 'user') {
-            tdStatus.textContent = '✓ you';
+          var badge = document.createElement('span');
+          badge.className = 'source-badge ';
+          if (r.source === 'doc') {
+            badge.className += 'source-badge-doc';
+            badge.textContent = '✓ from doc';
+          } else if (r.source === 'derived') {
+            badge.className += 'source-badge-derived';
+            badge.textContent = r.evidence && r.evidence.indexOf('PRD') !== -1 ? 'PRD-sized' : 'derived';
+          } else if (r.source === 'user') {
+            badge.className += 'source-badge-user';
+            badge.textContent = '✓ you';
           } else if (r.source === 'default') {
-            tdStatus.textContent = '~ assumed';
+            badge.className += 'source-badge-assumed';
+            badge.textContent = '~ assumed';
           } else {
-            tdStatus.textContent = '… missing';
+            badge.className += 'source-badge-user';
+            badge.textContent = '… missing';
+          }
+          tdStatus.appendChild(badge);
+          if (r.evidence) {
+            var ev = document.createElement('span');
+            ev.className = 'evidence-hint';
+            ev.textContent = r.evidence;
+            tdStatus.appendChild(ev);
           }
 
           tr.appendChild(tdLabel);
@@ -306,7 +596,10 @@
       function renderResult(turn) {
         if (!turn || turn.phase !== 'done' || !turn.result) {
           resultCardEl.classList.add('hidden');
+          btnOpenInToolEl.classList.add('hidden');
+          btnCopyClientSowEl.classList.add('hidden');
           lastMarkdown = '';
+          lastClientSowMarkdown = '';
           return;
         }
         resultCardEl.classList.remove('hidden');
@@ -321,15 +614,95 @@
         }
         lastMarkdown = sum.markdown || '';
         resultMarkdownEl.textContent = lastMarkdown;
+
+        var href = buildCalculatorHref(turn);
+        if (href) {
+          btnOpenInToolEl.href = href;
+          btnOpenInToolEl.classList.remove('hidden');
+        } else {
+          btnOpenInToolEl.classList.add('hidden');
+        }
+
+        if (turn.toolId === 'sow' && engine && typeof engine.generateClientSowMarkdown === 'function') {
+          var meta = turn.docMeta || {};
+          lastClientSowMarkdown = engine.generateClientSowMarkdown(turn.result.data, {
+            clientName: meta.clientName || '',
+            kickoffDate: meta.kickoffDate || ''
+          });
+          btnCopyClientSowEl.classList.remove('hidden');
+        } else {
+          lastClientSowMarkdown = '';
+          btnCopyClientSowEl.classList.add('hidden');
+        }
       }
 
       function setBusy(isBusy) {
         busy = isBusy;
         chatInputEl.disabled = isBusy;
         btnSendEl.disabled = isBusy;
+        btnChooseDocsEl.disabled = isBusy;
+        btnLoadSampleDocsEl.disabled = isBusy;
+        syncDocActionButtons();
         var chipBtns = chipRowEl.querySelectorAll('button');
         for (var i = 0; i < chipBtns.length; i++) {
           chipBtns[i].disabled = isBusy;
+        }
+        var fileRemoveBtns = docFileListEl.querySelectorAll('button');
+        for (var j = 0; j < fileRemoveBtns.length; j++) {
+          fileRemoveBtns[j].disabled = isBusy;
+        }
+      }
+
+      async function analyzeStagedDocs() {
+        if (busy || stagedFiles.length === 0) return;
+        var check = docMod.validateFileBatch(stagedFiles);
+        if (!check.ok) {
+          showDocNotice(check.error || 'Invalid file selection.');
+          return;
+        }
+
+        setBusy(true);
+        showDocNotice('');
+        showNotice('');
+        docUploadStatusEl.textContent = 'Parsing ' + stagedFiles.length + ' document(s)…';
+
+        try {
+          var parsedDocs = [];
+          for (var i = 0; i < stagedFiles.length; i++) {
+            var item = stagedFiles[i];
+            var bytes = item.bytes;
+            if (!bytes && item.file && typeof item.file.arrayBuffer === 'function') {
+              bytes = new Uint8Array(await item.file.arrayBuffer());
+            }
+            var parsed = await docMod.parseDocumentBytes(item.name, bytes || new Uint8Array(0));
+            parsedDocs.push(parsed);
+          }
+
+          var targetVal = docTargetToolEl.value;
+          var targetTool = targetVal === 'auto' ? '' : targetVal;
+          var extraction = docMod.extractSignalsFromDocuments(parsedDocs, targetTool);
+
+          var names = stagedFiles.map(function (f) { return f.name; }).join(', ');
+          appendMessage('user', 'Uploaded for automated ROI estimation: ' + names);
+          docUploadStatusEl.textContent = 'Computing ROI estimate…';
+
+          var turn = await agent.ingestDocuments(extraction);
+          saveDocSessionSnapshot(turn, stagedFiles.map(function (f) { return f.name; }));
+          appendMessage('bot', turn.reply);
+          renderChips(turn.chips);
+          renderCollectedInputs(turn);
+          renderResult(turn);
+          if (turn.notice) {
+            showNotice(turn.notice);
+          }
+          docUploadStatusEl.textContent = 'Done — ' + stagedFiles.length + ' document(s) analyzed.';
+          resultCardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (err) {
+          var msg = (err && err.message) || 'Could not analyze the uploaded documents.';
+          showDocNotice(msg);
+          docUploadStatusEl.textContent = '';
+        } finally {
+          setBusy(false);
         }
       }
 
@@ -485,7 +858,7 @@
       });
 
       btnResetEl.addEventListener('click', function () {
-        startConversation();
+        clearDocSession(false);
       });
 
       modeOfflineEl.addEventListener('change', applyLlmConfig);
@@ -515,10 +888,74 @@
         if (!lastMarkdown) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(lastMarkdown).then(function () {
-            copyToastEl.classList.remove('hidden');
-            setTimeout(function () { copyToastEl.classList.add('hidden'); }, 1800);
+            showToast('Copied!');
           });
         }
+      });
+
+      btnCopyClientSowEl.addEventListener('click', function () {
+        if (!lastClientSowMarkdown) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastClientSowMarkdown).then(function () {
+            showToast('Client SOW copied!');
+          });
+        }
+      });
+
+      btnChooseDocsEl.addEventListener('click', function () {
+        docFileInputEl.value = '';
+        docFileInputEl.click();
+      });
+
+      docFileInputEl.addEventListener('change', function () {
+        var files = docFileInputEl.files;
+        if (!files || !files.length) return;
+        var items = [];
+        for (var i = 0; i < files.length; i++) {
+          items.push({ name: files[i].name, size: files[i].size, file: files[i], isSample: false });
+        }
+        addStagedItems(items);
+      });
+
+      ['dragenter', 'dragover'].forEach(function (evName) {
+        docDropzoneEl.addEventListener(evName, function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          docDropzoneEl.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (evName) {
+        docDropzoneEl.addEventListener(evName, function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          docDropzoneEl.classList.remove('dragover');
+        });
+      });
+
+      docDropzoneEl.addEventListener('drop', function (event) {
+        var files = event.dataTransfer && event.dataTransfer.files;
+        if (!files || !files.length) return;
+        var items = [];
+        for (var i = 0; i < files.length; i++) {
+          items.push({ name: files[i].name, size: files[i].size, file: files[i], isSample: false });
+        }
+        addStagedItems(items);
+      });
+
+      btnLoadSampleDocsEl.addEventListener('click', function () {
+        var encoder = new TextEncoder();
+        var items = docMod.SAMPLE_DOC_PACK.map(function (sample) {
+          var bytes = encoder.encode(sample.content);
+          return { name: sample.fileName, size: bytes.length, bytes: bytes, isSample: true };
+        });
+        stagedFiles = [];
+        addStagedItems(items);
+      });
+
+      btnAnalyzeDocsEl.addEventListener('click', analyzeStagedDocs);
+      btnClearDocSessionEl.addEventListener('click', function () {
+        clearDocSession(true);
       });
 
       btnDownloadBriefEl.addEventListener('click', function () {
@@ -537,6 +974,7 @@
       loadStoredSettings();
       applyLlmConfig();
       startConversation();
+      restoreDocSessionSnapshot();
     }());
   </script>
   <script src="../src/ui/glossary.js"></script>
